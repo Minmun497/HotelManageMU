@@ -1,0 +1,88 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Danh sách đặt phòng</title></head>
+<body>
+    <h2>Danh sách đặt phòng</h2>
+    <p style="color:red">${loi}</p>
+    <p style="color:green">${param.dat == 'ok' ? 'Đặt phòng thành công' : ''}</p>
+
+    <form action="${base}" method="get">
+        Trạng thái:
+        <select name="trangThai">
+            <option value="">Tất cả</option>
+            <option value="CHO_XAC_NHAN" ${trangThai == 'CHO_XAC_NHAN' ? 'selected' : ''}>Chờ xác nhận</option>
+            <option value="DA_XAC_NHAN" ${trangThai == 'DA_XAC_NHAN' ? 'selected' : ''}>Đã xác nhận</option>
+            <option value="DA_NHAN_PHONG" ${trangThai == 'DA_NHAN_PHONG' ? 'selected' : ''}>Đã nhận phòng</option>
+            <option value="DA_TRA_PHONG" ${trangThai == 'DA_TRA_PHONG' ? 'selected' : ''}>Đã trả phòng</option>
+            <option value="HUY" ${trangThai == 'HUY' ? 'selected' : ''}>Đã hủy</option>
+        </select>
+        <button type="submit">Lọc</button>
+        <a href="${timPhongUrl}">+ Đặt phòng mới</a>
+    </form>
+
+    <c:if test="${empty dsDatPhong}"><p>Chưa có đặt phòng nào.</p></c:if>
+    <c:if test="${not empty dsDatPhong}">
+        <table border="1" cellpadding="6">
+            <tr><th>ID</th><th>Khách</th><th>Phòng</th><th>Nhận phòng</th><th>Trả phòng</th>
+                <th>Tiền cọc</th><th>Trạng thái</th><th>Nguồn</th><th></th></tr>
+            <c:forEach var="b" items="${dsDatPhong}">
+                <tr>
+                    <td>${b.id}</td>
+                    <td><c:out value="${b.tenKhach}"/></td>
+                    <td>${b.soPhong}</td>
+                    <td>${b.ngayDenHienThi}</td>
+                    <td>${b.ngayDiHienThi}</td>
+                    <td>${b.tienCoc}</td>
+                    <td>${b.trangThaiHienThi}</td>
+                    <td>${b.nguon}</td>
+                    <td><c:if test="${b.trangThai == 'CHO_XAC_NHAN'}">
+                            <form action="${base}" method="post" style="display:inline">
+                                <input type="hidden" name="action" value="xacnhan">
+                                <input type="hidden" name="id" value="${b.id}">
+                                <button type="submit">Xác nhận</button>
+                            </form>
+                            <form action="${base}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Từ chối đặt phòng này?')">
+                                <input type="hidden" name="action" value="tuchoi">
+                                <input type="hidden" name="id" value="${b.id}">
+                                <button type="submit">Từ chối</button>
+                            </form>
+                        </c:if>
+
+                        <c:if test="${b.trangThai == 'DA_XAC_NHAN'}">
+                            <c:if test="${b.denNgayNhan}">
+                                <form action="${base}" method="post" style="display:inline">
+                                    <input type="hidden" name="action" value="nhanphong">
+                                    <input type="hidden" name="id" value="${b.id}">
+                                    <button type="submit">Nhận phòng</button>
+                                </form>
+                            </c:if>
+                            <form action="${base}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Hủy đặt phòng này?')">
+                                <input type="hidden" name="action" value="huy">
+                                <input type="hidden" name="id" value="${b.id}">
+                                <button type="submit">Hủy</button>
+                            </form>
+                        </c:if>
+
+                        <c:if test="${b.trangThai == 'DA_NHAN_PHONG'}">
+                            <a href="${dichVuUrl}?datPhongId=${b.id}">Gọi dịch vụ</a>
+                            <form action="${base}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Trả phòng cho khách này?')">
+                                <input type="hidden" name="action" value="traphong">
+                                <input type="hidden" name="id" value="${b.id}">
+                                <button type="submit">Trả phòng</button>
+                            </form>
+                        </c:if>
+                        <c:if test="${b.trangThai == 'DA_TRA_PHONG'}">
+                            <a href="${hoaDonUrl}?datPhongId=${b.id}">Hóa đơn</a>
+                        </c:if>
+                    </td>
+                </tr>
+            </c:forEach>
+        </table>
+    </c:if>
+</body>
+</html>

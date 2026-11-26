@@ -17,9 +17,13 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @WebServlet({"/quanly/datphong", "/letan/datphong"})
 public class ManageBookingServlet extends HttpServlet {
+
+    private static final List<String> TRANG_THAI =
+            List.of("CHO_XAC_NHAN", "DA_XAC_NHAN", "DA_NHAN_PHONG", "DA_TRA_PHONG", "HUY");
 
     private final RoomDAO roomDao = new RoomDAO();
     private final CustomerDAO customerDao = new CustomerDAO();
@@ -30,7 +34,11 @@ public class ManageBookingServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
         try {
-            if (!chuanBi(req)) {
+            if (req.getParameter("phongId") == null) {      // không có phòng -> xem danh sách
+                hienDanhSach(req, resp);
+                return;
+            }
+            if (!chuanBi(req)) {                            // có phòng -> mở form đặt phòng
                 resp.sendRedirect(diTimPhong(req));
                 return;
             }
@@ -45,6 +53,13 @@ public class ManageBookingServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
         try {
+            String action = req.getParameter("action");
+            if (action != null) {                           // xacnhan / tuchoi / huy
+                doiTrangThai(req, resp, action);
+                return;
+            }
+
+            // Không có action -> lưu đặt phòng mới (như STT 20)
             if (!chuanBi(req)) {
                 resp.sendRedirect(diTimPhong(req));
                 return;
@@ -88,13 +103,61 @@ public class ManageBookingServlet extends HttpServlet {
                 baoLoi(req, resp, "Phòng không còn trống trong khoảng ngày này (có thể vừa có người đặt)", khachId, cocStr);
                 return;
             }
-            resp.sendRedirect(diTimPhong(req) + "?dat=ok");
+            resp.sendRedirect(req.getContextPath() + req.getServletPath() + "?dat=ok");   // về danh sách
         } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
 
-    // Đọc phòng + ngày từ địa chỉ/form, kiểm tra, tính tạm tính. Sai thì trả false.
+    private void doiTrangThai(HttpServletRequest req, HttpServletResponse resp, String action)
+            throws SQLException, ServletException, IOException {
+        int id = soNguyen(req.getParameter("id"), 0);
+            if ("nhanphong".equals(action) || "traphong".equals(action)) {
+            String loi = "nhanphong".equals(action) ? bookingDao.nhanPhong(id) : bookingDao.traPhong(id);
+            if (loi != null) {
+                req.setAttribute("loi", loi);
+                hienDanhSach(req, resp);
+                return;
+            }
+            if ("traphong".equals(action)) {
+                resp.sendRedirect(req.getContextPath()
+                        + req.getServletPath().replace("datphong", "hoadon") + "?datPhongId=" + id);
+            } else {
+                resp.sendRedirect(req.getContextPath() + req.getServletPath());
+            }
+            return;
+        }
+        boolean ok = false;
+        switch (action) {
+            case "xacnhan" -> ok = bookingDao.doiTrangThai(id, "DA_XAC_NHAN", "CHO_XAC_NHAN");
+            case "tuchoi" -> ok = bookingDao.doiTrangThai(id, "HUY", "CHO_XAC_NHAN");
+            case "huy" -> ok = bookingDao.doiTrangThai(id, "HUY", "CHO_XAC_NHAN", "DA_XAC_NHAN");
+            default -> {
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+        }
+        if (!ok) {
+            req.setAttribute("loi", "Không thực hiện được: đặt phòng không còn ở trạng thái phù hợp (có thể vừa được đổi)");
+            hienDanhSach(req, resp);
+            return;
+        }
+        resp.sendRedirect(req.getContextPath() + req.getServletPath());
+    }
+
+    private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
+            throws SQLException, ServletException, IOException {
+        String trangThai = req.getParameter("trangThai");
+        if (trangThai == null || !TRANG_THAI.contains(trangThai)) trangThai = "";
+        req.setAttribute("dsDatPhong", bookingDao.timKiem(trangThai));
+        req.setAttribute("trangThai", trangThai);
+        req.setAttribute("timPhongUrl", diTimPhong(req));
+        req.setAttribute("dichVuUrl", req.getContextPath() + req.getServletPath().replace("datphong", "goidichvu"));
+        req.setAttribute("hoaDonUrl", req.getContextPath() + req.getServletPath().replace("datphong", "hoadon"));
+        req.getRequestDispatcher("/WEB-INF/views/datphong/datphong.jsp").forward(req, resp);
+    }
+
+    // Đọc phòng + ngày, kiểm tra, tính tạm tính. Sai thì trả false.
     private boolean chuanBi(HttpServletRequest req) throws SQLException {
         try {
             int phongId = Integer.parseInt(req.getParameter("phongId"));

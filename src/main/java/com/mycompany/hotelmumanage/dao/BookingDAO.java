@@ -3,6 +3,10 @@ package com.mycompany.hotelmumanage.dao;
 import com.mycompany.hotelmumanage.model.Booking;
 import com.mycompany.hotelmumanage.util.DBConnection;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List; 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class BookingDAO {
 
@@ -64,5 +68,184 @@ public class BookingDAO {
                 throw e;
             }
         }
+    }
+    
+    public List<Booking> timKiem(String trangThai) throws SQLException {
+    String sql = "SELECT d.*, k.ho_ten, p.so_phong FROM dat_phong d "
+            + "JOIN khach_hang k ON d.khach_hang_id = k.id "
+            + "JOIN phong p ON d.phong_id = p.id "
+            + (trangThai.isEmpty() ? "" : "WHERE d.trang_thai = ? ")
+            + "ORDER BY d.id DESC";
+    List<Booking> ds = new ArrayList<>();
+    try (Connection c = DBConnection.getConnection();
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        if (!trangThai.isEmpty()) ps.setString(1, trangThai);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Booking b = new Booking();
+                b.setId(rs.getInt("id"));
+                b.setKhachHangId(rs.getInt("khach_hang_id"));
+                b.setPhongId(rs.getInt("phong_id"));
+                int nv = rs.getInt("nhan_vien_id");
+                b.setNhanVienId(rs.wasNull() ? null : nv);
+                b.setNgayDen(rs.getTimestamp("ngay_den").toLocalDateTime());
+                b.setNgayDi(rs.getTimestamp("ngay_di").toLocalDateTime());
+                b.setTienCoc(rs.getLong("tien_coc"));
+                b.setTrangThai(rs.getString("trang_thai"));
+                b.setNguon(rs.getString("nguon"));
+                b.setTenKhach(rs.getString("ho_ten"));
+                b.setSoPhong(rs.getString("so_phong"));
+                ds.add(b);
+            }
+        }
+    }
+    return ds;
+    }
+
+// Đổi trạng thái chỉ khi trạng thái hiện tại nằm trong danh sách cho phép. Trả về true nếu đổi được.
+    public boolean doiTrangThai(int id, String trangThaiMoi, String... trangThaiCu) throws SQLException {
+    StringBuilder in = new StringBuilder();
+    for (int i = 0; i < trangThaiCu.length; i++) in.append(i == 0 ? "?" : ",?");
+    String sql = "UPDATE dat_phong SET trang_thai = ? WHERE id = ? AND trang_thai IN (" + in + ")";
+    try (Connection c = DBConnection.getConnection();
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        ps.setString(1, trangThaiMoi);
+        ps.setInt(2, id);
+        for (int i = 0; i < trangThaiCu.length; i++) ps.setString(3 + i, trangThaiCu[i]);
+        return ps.executeUpdate() > 0;
+    }
+    }
+    
+    // Trả về null nếu nhận phòng thành công, ngược lại trả về câu báo lỗi.
+    public String nhanPhong(int datPhongId) throws SQLException {
+    try (Connection c = DBConnection.getConnection()) {
+        c.setAutoCommit(false);
+        try {
+            String loi = null;
+            int phongId = 0;
+            long donGia = 0;
+
+            // 1. Khóa đặt phòng + phòng, lấy thông tin để kiểm tra
+            String sql = "SELECT d.phong_id, d.trang_thai, d.ngay_den, d.ngay_di, "
+                    + "p.trang_thai AS tt_phong, l.don_gia "
+                    + "FROM dat_phong d JOIN phong p ON d.phong_id = p.id "
+                    + "JOIN loai_phong l ON p.loai_phong_id = l.id WHERE d.id = ? FOR UPDATE";
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setInt(1, datPhongId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        loi = "Không tìm thấy đặt phòng";
+                    } else {
+                        LocalDate homNay = LocalDate.now();
+                        LocalDate ngayDen = rs.getTimestamp("ngay_den").toLocalDateTime().toLocalDate();
+                        LocalDate ngayDi = rs.getTimestamp("ngay_di").toLocalDateTime().toLocalDate();
+                        if (!"DA_XAC_NHAN".equals(rs.getString("trang_thai"))) {
+                            loi = "Chỉ nhận phòng được với đặt phòng đã xác nhận";
+                        } else if (homNay.isBefore(ngayDen)) {
+                            loi = "Chưa đến ngày nhận phòng";
+                        } else if (!homNay.isBefore(ngayDi)) {
+                            loi = "Đã quá ngày trả phòng";
+                        } else if (!"TRONG".equals(rs.getString("tt_phong"))) {
+                            loi = "Phòng chưa sẵn sàng để nhận (đang có khách, đang dọn hoặc bảo trì)";
+                        }
+                        phongId = rs.getInt("phong_id");
+                        donGia = rs.getLong("don_gia");
+                    }
+                }
+            }
+            if (loi != null) {
+                c.rollback();
+                return loi;
+            }
+
+            // 2. Đổi trạng thái đặt phòng và phòng
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE dat_phong SET trang_thai = 'DA_NHAN_PHONG' WHERE id = ?")) {
+                ps.setInt(1, datPhongId);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE phong SET trang_thai = 'DANG_O' WHERE id = ?")) {
+                ps.setInt(1, phongId);
+                ps.executeUpdate();
+            }
+
+            // 3. Ghi lịch sử ở: giờ nhận thực tế, giá một đêm lúc này, chưa có giờ trả
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT INTO lich_su_phong (dat_phong_id, phong_id, tu_ngay, don_gia) VALUES (?, ?, ?, ?)")) {
+                ps.setInt(1, datPhongId);
+                ps.setInt(2, phongId);
+                ps.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now()));
+                ps.setLong(4, donGia);
+                ps.executeUpdate();
+            }
+
+            c.commit();
+            return null;
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        }
+    }
+    }
+
+// Trả về null nếu trả phòng thành công, ngược lại trả về câu báo lỗi.
+    public String traPhong(int datPhongId) throws SQLException {
+    try (Connection c = DBConnection.getConnection()) {
+        c.setAutoCommit(false);
+        try {
+            String loi = null;
+            int phongId = 0;
+
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT phong_id, trang_thai FROM dat_phong WHERE id = ? FOR UPDATE")) {
+                ps.setInt(1, datPhongId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        loi = "Không tìm thấy đặt phòng";
+                    } else if (!"DA_NHAN_PHONG".equals(rs.getString("trang_thai"))) {
+                        loi = "Chỉ trả phòng được với đặt phòng đang ở";
+                    } else {
+                        phongId = rs.getInt("phong_id");
+                    }
+                }
+            }
+            if (loi != null) {
+                c.rollback();
+                return loi;
+            }
+
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE dat_phong SET trang_thai = 'DA_TRA_PHONG' WHERE id = ?")) {
+                ps.setInt(1, datPhongId);
+                ps.executeUpdate();
+            }
+                        // Tạo hóa đơn trong cùng transaction với việc trả phòng
+            try (PreparedStatement ps = c.prepareStatement(
+                    "INSERT IGNORE INTO hoa_don (dat_phong_id) "
+                    + "SELECT id FROM dat_phong WHERE id = ? AND trang_thai = 'DA_TRA_PHONG'")) {
+                ps.setInt(1, datPhongId);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE phong SET trang_thai = 'DANG_DON_DEP' WHERE id = ?")) {
+                ps.setInt(1, phongId);
+                ps.executeUpdate();
+            }
+            // Điền giờ trả vào dòng lịch sử đang mở (den_ngay còn trống)
+            try (PreparedStatement ps = c.prepareStatement(
+                    "UPDATE lich_su_phong SET den_ngay = ? WHERE dat_phong_id = ? AND den_ngay IS NULL")) {
+                ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now()));
+                ps.setInt(2, datPhongId);
+                ps.executeUpdate();
+            }
+
+            c.commit();
+            return null;
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        }
+    }
     }
 }

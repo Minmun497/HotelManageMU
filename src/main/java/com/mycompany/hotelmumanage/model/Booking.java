@@ -38,4 +38,29 @@ public class Booking {
     public void setTenKhach(String tenKhach) { this.tenKhach = tenKhach; }
     public String getSoPhong() { return soPhong; }
     public void setSoPhong(String soPhong) { this.soPhong = soPhong; }
+    
+    private static final java.time.format.DateTimeFormatter DANG_HIEN_THI =
+        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    public String getNgayDenHienThi() { return ngayDen == null ? "" : ngayDen.format(DANG_HIEN_THI); }
+    public String getNgayDiHienThi() { return ngayDi == null ? "" : ngayDi.format(DANG_HIEN_THI); }
+
+    public String getTrangThaiHienThi() {
+    if (trangThai == null) return "";
+    return switch (trangThai) {
+        case "CHO_XAC_NHAN" -> "Chờ xác nhận";
+        case "DA_XAC_NHAN" -> "Đã xác nhận";
+        case "DA_NHAN_PHONG" -> "Đã nhận phòng";
+        case "DA_TRA_PHONG" -> "Đã trả phòng";
+        case "HUY" -> "Đã hủy";
+        default -> trangThai;
+    };
+    }
+    
+    // true nếu hôm nay nằm trong khoảng [ngày đến, ngày đi): được phép nhận phòng
+    public boolean isDenNgayNhan() {
+    if (ngayDen == null || ngayDi == null) return false;
+    java.time.LocalDate homNay = java.time.LocalDate.now();
+    return !homNay.isBefore(ngayDen.toLocalDate()) && homNay.isBefore(ngayDi.toLocalDate());
+    }
 }

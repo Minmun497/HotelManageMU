@@ -70,4 +70,16 @@ public class ServiceDAO {
             ps.executeUpdate();
         }
     }
+    
+    // Dịch vụ phòng đang bán, để khách/nhân viên chọn khi gọi dịch vụ
+    public List<Service> layDichVuPhong() throws SQLException {
+    List<Service> ds = new ArrayList<>();
+    try (Connection c = DBConnection.getConnection();
+         PreparedStatement ps = c.prepareStatement(
+             "SELECT * FROM dich_vu WHERE loai = 'PHONG' AND dang_ban = 1 ORDER BY id");
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) ds.add(doc(rs));
+    }
+    return ds;
+    }
 }
