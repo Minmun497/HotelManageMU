@@ -1,0 +1,1618 @@
+diff --git a/src/main/java/com/mycompany/hotelmumanage/controller/ManageInvoiceServlet.java b/src/main/java/com/mycompany/hotelmumanage/controller/ManageInvoiceServlet.java
+deleted file mode 100644
+index d1e08ac..0000000
+--- a/src/main/java/com/mycompany/hotelmumanage/controller/ManageInvoiceServlet.java
++++ /dev/null
+@@ -1,93 +0,0 @@
+-package com.mycompany.hotelmumanage.controller;
+-
+-import com.mycompany.hotelmumanage.dao.InvoiceDAO;
+-import com.mycompany.hotelmumanage.model.User;
+-import jakarta.servlet.ServletException;
+-import jakarta.servlet.annotation.WebServlet;
+-import jakarta.servlet.http.HttpServlet;
+-import jakarta.servlet.http.HttpServletRequest;
+-import jakarta.servlet.http.HttpServletResponse;
+-import jakarta.servlet.http.HttpSession;
+-import java.io.IOException;
+-
+-@WebServlet(name = "ManageInvoiceServlet", urlPatterns = {"/ManageInvoiceServlet"})
+-public class ManageInvoiceServlet extends HttpServlet {
+-
+-    private final InvoiceDAO invoiceDAO = new InvoiceDAO();
+-
+-    @Override
+-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+-            throws ServletException, IOException {
+-        HttpSession session = request.getSession(false);
+-        User u = (session != null) ? (User) session.getAttribute("user") : null;
+-        if (u == null) {
+-            response.sendRedirect(request.getContextPath() + "/login");
+-            return;
+-        }
+-        boolean quanLy = "QUAN_LY".equals(u.getVaiTro());
+-        response.sendRedirect(request.getContextPath() + (quanLy ? "/quanly/home?trang=hoadon" : "/letan/home?trang=hoadon"));
+-    }
+-
+-    @Override
+-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+-            throws ServletException, IOException {
+-        request.setCharacterEncoding("UTF-8");
+-        HttpSession session = request.getSession(false);
+-        User u = (session != null) ? (User) session.getAttribute("user") : null;
+-        if (u == null) {
+-            response.sendRedirect(request.getContextPath() + "/login");
+-            return;
+-        }
+-
+-        boolean quanLy = "QUAN_LY".equals(u.getVaiTro());
+-        String redirectUrl = request.getContextPath() + (quanLy ? "/quanly/home?trang=hoadon" : "/letan/home?trang=hoadon");
+-        String action = request.getParameter("action");
+-
+-        if ("createInvoice".equals(action)) {
+-            try {
+-                int datPhongId = Integer.parseInt(request.getParameter("datPhongId"));
+-                double tienDichVu = 0;
+-                double giamGia = 0;
+-                String dvStr = request.getParameter("tienDichVu");
+-                String ggStr = request.getParameter("giamGia");
+-                if (dvStr != null && !dvStr.trim().isEmpty()) {
+-                    tienDichVu = Math.max(0, Double.parseDouble(dvStr.trim()));
+-                }
+-                if (ggStr != null && !ggStr.trim().isEmpty()) {
+-                    giamGia = Math.max(0, Double.parseDouble(ggStr.trim()));
+-                }
+-                String phuongThuc = request.getParameter("phuongThuc");
+-                String trangThai = request.getParameter("trangThai");
+-                String ghiChu = request.getParameter("ghiChu");
+-
+-                if (invoiceDAO.createInvoice(
+-                        datPhongId,
+-                        tienDichVu,
+-                        giamGia,
+-                        phuongThuc != null ? phuongThuc : "TIEN_MAT",
+-                        trangThai != null ? trangThai : "CHUA_THANH_TOAN",
+-                        ghiChu != null ? ghiChu.trim() : "")) {
+-                    session.setAttribute("invoiceSuccess", "Lập hoá đơn thành công!");
+-                } else {
+-                    session.setAttribute("invoiceError", "Đơn đặt phòng này đã có hoá đơn hoặc không hợp lệ.");
+-                }
+-            } catch (Exception e) {
+-                session.setAttribute("invoiceError", "Vui lòng kiểm tra lại dữ liệu nhập hoá đơn.");
+-            }
+-        } else if ("payInvoice".equals(action)) {
+-            try {
+-                int invoiceId = Integer.parseInt(request.getParameter("invoiceId"));
+-                String phuongThuc = request.getParameter("phuongThuc");
+-                if (invoiceDAO.markAsPaid(invoiceId, phuongThuc != null ? phuongThuc : "TIEN_MAT")) {
+-                    session.setAttribute("invoiceSuccess", "Đã xác nhận thanh toán hoá đơn HD" + String.format("%03d", invoiceId) + "!");
+-                } else {
+-                    session.setAttribute("invoiceError", "Cập nhật thanh toán thất bại.");
+-                }
+-            } catch (Exception e) {
+-                session.setAttribute("invoiceError", "Dữ liệu thanh toán không hợp lệ.");
+-            }
+-        }
+-
+-        response.sendRedirect(redirectUrl);
+-    }
+-}
+\ No newline at end of file
+diff --git a/src/main/java/com/mycompany/hotelmumanage/model/ServiceUsage.java b/src/main/java/com/mycompany/hotelmumanage/model/ServiceUsage.java
+deleted file mode 100644
+index 6993f18..0000000
+--- a/src/main/java/com/mycompany/hotelmumanage/model/ServiceUsage.java
++++ /dev/null
+@@ -1,117 +0,0 @@
+-package com.mycompany.hotelmumanage.model;
+-
+-import java.sql.Timestamp;
+-
+-public class ServiceUsage {
+-    private int id;
+-    private int datPhongId;
+-    private String soPhong;
+-    private String tenKhachHang;
+-    private int dichVuId;
+-    private String tenDichVu;
+-    private String loaiDichVu;
+-    private int soLuong;
+-    private double donGia;
+-    private double thanhTien;
+-    private Timestamp ngaySuDung;
+-    private String ghiChu;
+-
+-    public ServiceUsage() {
+-    }
+-
+-    public int getId() {
+-        return id;
+-    }
+-
+-    public void setId(int id) {
+-        this.id = id;
+-    }
+-
+-    public int getDatPhongId() {
+-        return datPhongId;
+-    }
+-
+-    public void setDatPhongId(int datPhongId) {
+-        this.datPhongId = datPhongId;
+-    }
+-
+-    public String getSoPhong() {
+-        return soPhong;
+-    }
+-
+-    public void setSoPhong(String soPhong) {
+-        this.soPhong = soPhong;
+-    }
+-
+-    public String getTenKhachHang() {
+-        return tenKhachHang;
+-    }
+-
+-    public void setTenKhachHang(String tenKhachHang) {
+-        this.tenKhachHang = tenKhachHang;
+-    }
+-
+-    public int getDichVuId() {
+-        return dichVuId;
+-    }
+-
+-    public void setDichVuId(int dichVuId) {
+-        this.dichVuId = dichVuId;
+-    }
+-
+-    public String getTenDichVu() {
+-        return tenDichVu;
+-    }
+-
+-    public void setTenDichVu(String tenDichVu) {
+-        this.tenDichVu = tenDichVu;
+-    }
+-
+-    public String getLoaiDichVu() {
+-        return loaiDichVu;
+-    }
+-
+-    public void setLoaiDichVu(String loaiDichVu) {
+-        this.loaiDichVu = loaiDichVu;
+-    }
+-
+-    public int getSoLuong() {
+-        return soLuong;
+-    }
+-
+-    public void setSoLuong(int soLuong) {
+-        this.soLuong = soLuong;
+-    }
+-
+-    public double getDonGia() {
+-        return donGia;
+-    }
+-
+-    public void setDonGia(double donGia) {
+-        this.donGia = donGia;
+-    }
+-
+-    public double getThanhTien() {
+-        return thanhTien;
+-    }
+-
+-    public void setThanhTien(double thanhTien) {
+-        this.thanhTien = thanhTien;
+-    }
+-
+-    public Timestamp getNgaySuDung() {
+-        return ngaySuDung;
+-    }
+-
+-    public void setNgaySuDung(Timestamp ngaySuDung) {
+-        this.ngaySuDung = ngaySuDung;
+-    }
+-
+-    public String getGhiChu() {
+-        return ghiChu;
+-    }
+-
+-    public void setGhiChu(String ghiChu) {
+-        this.ghiChu = ghiChu;
+-    }
+-}
+\ No newline at end of file
+diff --git a/src/main/webapp/WEB-INF/views/.LCKhome.jsp~ b/src/main/webapp/WEB-INF/views/.LCKhome.jsp~
+deleted file mode 100644
+index ca69e92..0000000
+--- a/src/main/webapp/WEB-INF/views/.LCKhome.jsp~
++++ /dev/null
+@@ -1 +0,0 @@
+-C:\Users\DELL\Downloads\Code-nguyennam--main\HotelManageMU-main\src\main\webapp\WEB-INF\views\home.jsp
+\ No newline at end of file
+diff --git a/src/main/webapp/WEB-INF/views/home.jsp b/src/main/webapp/WEB-INF/views/home.jsp
+index 084b153..62da0e8 100644
+--- a/src/main/webapp/WEB-INF/views/home.jsp
++++ b/src/main/webapp/WEB-INF/views/home.jsp
+@@ -1,1189 +1,17 @@
+-<%@page contentType="text/html" pageEncoding="UTF-8"%>
+-<%@page import="com.mycompany.hotelmumanage.model.User"%>
+-<%@page import="java.util.List"%>
+-<%@page import="java.text.SimpleDateFormat"%>
+-<%@page import="com.mycompany.hotelmumanage.model.Room"%>
+-<%@page import="com.mycompany.hotelmumanage.model.RoomType"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.RoomDAO"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.RoomTypeDAO"%>
+-<%@page import="com.mycompany.hotelmumanage.model.Customer"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.CustomerDAO"%>
+-<%@page import="com.mycompany.hotelmumanage.model.Booking"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.BookingDAO"%>
+-<%@page import="com.mycompany.hotelmumanage.model.Invoice"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.InvoiceDAO"%>
+-<%@page import="com.mycompany.hotelmumanage.model.Service"%>
+-<%@page import="com.mycompany.hotelmumanage.model.ServiceUsage"%>
+-<%@page import="com.mycompany.hotelmumanage.dao.ServiceDAO"%>
+-<%
+-    User u = (User) session.getAttribute("user");
+-    boolean quanLy = u != null && "QUAN_LY".equals(u.getVaiTro());
+-    String ctx = request.getContextPath();
+-    String home = ctx + (quanLy ? "/quanly" : "/letan") + "/home";
+-
+-    String[][] menu = {
+-        {"tongquan", quanLy ? "Dashboard" : "Trang chủ", quanLy ? "Bảng điều khiển quản lý" : "Quầy lễ tân"},
+-        {"phong", "Phòng", "Quản lý phòng"},
+-        {"datphong", "Đặt phòng", "Quản lý đặt phòng"},
+-        {"checkin", "Check-in / Check-out", "Check-in / Check-out"},
+-        {"khachhang", "Khách hàng", "Quản lý khách hàng"},
+-        {"dichvu", "Dịch vụ", "Quản lý dịch vụ"},
+-        {"hoadon", "Hoá đơn", "Hoá đơn và thanh toán"},
+-        {"nhanvien", "Nhân viên", "Quản lý nhân viên"}
+-    };
+-
+-    String trang = request.getParameter("trang");
+-    boolean hopLe = false;
+-    for (String[] m : menu) {
+-        if (m[0].equals(trang) && !("nhanvien".equals(m[0]) && !quanLy)) hopLe = true;
+-    }
+-    if (!hopLe) trang = "tongquan";
+-
+-    String title = "";
+-    for (String[] m : menu) { if (m[0].equals(trang)) title = m[2]; }
++<%-- 
++    Document   : home
++    Created on : 2 thg 11, 2026, 16:12:11
++    Author     : Dell
++--%>
+ 
+-    SimpleDateFormat fmtDate = new SimpleDateFormat("dd/MM/yyyy");
+-    SimpleDateFormat fmtDateTime = new SimpleDateFormat("HH:mm dd/MM/yyyy");
+-    String todayStr = new SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
+-%>
++<%@page contentType="text/html" pageEncoding="UTF-8"%>
+ <!DOCTYPE html>
+-<html lang="vi">
++<html>
+     <head>
+-        <meta charset="UTF-8">
+-        <meta name="viewport" content="width=device-width, initial-scale=1">
+-        <title><%= title %> - VĂN THỌ HOTEL</title>
+-        <link rel="stylesheet" href="<%= ctx %>/static/css/style.css">
+-        <style>
+-            .alert-ok { background: #e8f5e9; color: #2e7d32; padding: 10px 14px; border-radius: 4px; margin-bottom: 14px; border: 1px solid #c8e6c9; }
+-            .alert-err { background: #ffebee; color: #c62828; padding: 10px 14px; border-radius: 4px; margin-bottom: 14px; border: 1px solid #ffcdd2; }
+-            .badge-status { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+-            .st-trong { background: #e8f5e9; color: #2e7d32; }
+-            .st-dadat { background: #e3f2fd; color: #1565c0; }
+-            .st-dango { background: #fff3e0; color: #ef6c00; }
+-            .st-baotri { background: #ffebee; color: #c62828; }
+-            .st-xong { background: #f3f4f6; color: #4b5563; }
+-            .btn-act { border: none; padding: 5px 11px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+-            .btn-in { background: #2e7d32; color: #fff; }
+-            .btn-in:hover { background: #1b5e20; }
+-            .btn-out { background: #ef6c00; color: #fff; }
+-            .btn-out:hover { background: #e65100; }
+-            .btn-view { background: #5d4037; color: #fff; margin-left: 4px; }
+-            .btn-view:hover { background: #3e2723; }
+-            .btn-del { background: #e5e7eb; color: #374151; margin-left: 4px; }
+-            .btn-del:hover { background: #fee2e2; color: #b91c1c; }
+-            .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 999; align-items: center; justify-content: center; }
+-            .modal-bg.open { display: flex; }
+-            .modal-card { background: #fff; width: 460px; max-width: 92%; border-radius: 6px; padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+-            .modal-card h3 { margin: 0 0 14px; color: #2b1e16; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+-            .f-group { margin-bottom: 12px; }
+-            .f-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #3a2c23; }
+-            .f-group input, .f-group select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+-            .summary-box { background: #faf7f4; border: 1px solid #e6dcd3; border-radius: 4px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
+-            .summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+-            .summary-total { display: flex; justify-content: space-between; border-top: 1px dashed #cbbba0; padding-top: 6px; margin-top: 6px; font-size: 15px; font-weight: 700; color: #2b1e16; }
+-            .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+-            .btn-cancel { background: #e0e0e0; color: #333; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+-            .btn-save { background: #c49a76; color: #2b1e16; font-weight: 600; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+-            .btn-save:hover { background: #b58863; }
+-        </style>
++        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
++        <title>JSP Page</title>
+     </head>
+     <body>
+-        <div class="app">
+-
+-            <aside class="sidebar">
+-                <div class="brand">
+-                    <h1>YOU'LL NEVER WALK ALONE</h1>
+-                    <span>HOTEL</span>
+-                </div>
+-                <% for (String[] m : menu) { if ("nhanvien".equals(m[0]) && !quanLy) continue; %>
+-                    <a href="<%= home %>?trang=<%= m[0] %>" class="<%= m[0].equals(trang) ? "active" : "" %>"><%= m[1] %></a>
+-                <% } %>
+-            </aside>
+-
+-            <div class="main">
+-                <div class="topbar">
+-                    <h2><%= title %></h2>
+-                    <div class="user">
+-                        <span><%= u.getTenDangNhap() %> (<%= quanLy ? "Quản lý" : "Lễ tân" %>)</span>
+-                        <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
+-                    </div>
+-                </div>
+-
+-                <div class="content">
+-
+-                <% if ("tongquan".equals(trang)) {
+-                    List<Room> allRooms = new RoomDAO().getAll();
+-                    List<Booking> allBookings = new BookingDAO().getAll();
+-                    double doanhThuHomNay = new InvoiceDAO().getTodayRevenue();
+-                    int phongTrong = 0, dangO = 0, choXacNhan = 0;
+-                    for (Room r : allRooms) {
+-                        if ("TRONG".equals(r.getTinhTrang())) phongTrong++;
+-                        else if ("DANG_O".equals(r.getTinhTrang())) dangO++;
+-                    }
+-                    for (Booking b : allBookings) {
+-                        if ("CHO_NHAN_PHONG".equals(b.getTrangThai())) choXacNhan++;
+-                    }
+-                %>
+-
+-                    <% if (quanLy) { %>
+-                    <div class="stats">
+-                        <div class="stat"><div class="num"><%= phongTrong %></div><div class="label">Phòng trống</div></div>
+-                        <div class="stat"><div class="num"><%= dangO %></div><div class="label">Đang lưu trú</div></div>
+-                        <div class="stat"><div class="num"><%= choXacNhan %></div><div class="label">Đặt phòng chờ nhận</div></div>
+-                        <div class="stat"><div class="num"><%= String.format("%,.0f", doanhThuHomNay) %> đ</div><div class="label">Doanh thu hôm nay</div></div>
+-                    </div>
+-                    <% } else { %>
+-                    <div class="stats">
+-                        <div class="stat"><div class="num"><%= choXacNhan %></div><div class="label">Chờ check-in</div></div>
+-                        <div class="stat"><div class="num"><%= dangO %></div><div class="label">Đang lưu trú</div></div>
+-                        <div class="stat"><div class="num"><%= phongTrong %></div><div class="label">Phòng trống</div></div>
+-                    </div>
+-                    <% } %>
+-
+-                    <div class="panel">
+-                        <h3>Thao tác nhanh</h3>
+-                        <div class="quick">
+-                            <a href="<%= home %>?trang=datphong">Tạo đặt phòng</a>
+-                            <a href="<%= home %>?trang=checkin">Check-in</a>
+-                            <a href="<%= home %>?trang=checkin">Check-out</a>
+-                            <a href="<%= home %>?trang=khachhang">Thêm khách hàng</a>
+-                            <a href="<%= home %>?trang=hoadon">Tạo hoá đơn</a>
+-                        </div>
+-                    </div>
+-
+-                    <div class="panel">
+-                        <h3>Đặt phòng gần đây</h3>
+-                        <table>
+-                            <tr><th>Mã</th><th>Khách hàng</th><th>Phòng</th><th>Ngày đến</th><th>Trạng thái</th></tr>
+-                            <% if (allBookings.isEmpty()) { %>
+-                                <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                int limit = Math.min(allBookings.size(), 5);
+-                                for (int i = 0; i < limit; i++) {
+-                                    Booking b = allBookings.get(i);
+-                                    String stLabel = "Chờ nhận phòng";
+-                                    String stCls = "st-dadat";
+-                                    if ("DANG_O".equals(b.getTrangThai())) { stLabel = "Đang lưu trú"; stCls = "st-dango"; }
+-                                    else if ("DA_TRA_PHONG".equals(b.getTrangThai())) { stLabel = "Đã trả phòng"; stCls = "st-xong"; }
+-                                    else if ("DA_HUY".equals(b.getTrangThai())) { stLabel = "Đã hủy"; stCls = "st-baotri"; }
+-                            %>
+-                                <tr>
+-                                    <td><strong>DP<%= String.format("%03d", b.getId()) %></strong></td>
+-                                    <td><%= b.getTenKhachHang() %></td>
+-                                    <td><%= b.getSoPhong() %> (<%= b.getTenLoaiPhong() %>)</td>
+-                                    <td><%= fmtDate.format(b.getNgayDen()) %></td>
+-                                    <td><span class="badge-status <%= stCls %>"><%= stLabel %></span></td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                <% } else if ("phong".equals(trang)) {
+-                    List<Room> dsPhong = new RoomDAO().getAll();
+-                    List<RoomType> dsLoaiPhong = new RoomTypeDAO().getAll();
+-                    String roomSuccess = (String) session.getAttribute("roomSuccess");
+-                    String roomError = (String) session.getAttribute("roomError");
+-                    session.removeAttribute("roomSuccess");
+-                    session.removeAttribute("roomError");
+-                %>
+-
+-                    <% if (roomSuccess != null) { %><div class="alert-ok"><%= roomSuccess %></div><% } %>
+-                    <% if (roomError != null) { %><div class="alert-err"><%= roomError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchRoomInput" onkeyup="filterTable('searchRoomInput', '#roomTable .room-row')" placeholder="Tìm số phòng, loại phòng...">
+-                            <div>
+-                                <% if (quanLy) { %>
+-                                    <a href="javascript:void(0)" onclick="openModal('modalAddRoom')" class="btn-sm">+ Thêm phòng</a>
+-                                    <a href="javascript:void(0)" onclick="openModal('modalRoomType')" class="btn-sm">Loại phòng</a>
+-                                <% } else { %>
+-                                    <a href="javascript:void(0)" onclick="openModal('modalStatus')" class="btn-sm">Đổi trạng thái phòng</a>
+-                                <% } %>
+-                            </div>
+-                        </div>
+-                        <table id="roomTable">
+-                            <tr>
+-                                <th>Số phòng</th>
+-                                <th>Loại phòng</th>
+-                                <th>Giá / đêm</th>
+-                                <th>Tình trạng</th>
+-                                <% if (quanLy) { %><th>Thao tác</th><% } %>
+-                            </tr>
+-                            <% if (dsPhong.isEmpty()) { %>
+-                                <tr><td colspan="<%= quanLy ? 5 : 4 %>" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Room r : dsPhong) {
+-                                    String stText = "Phòng trống";
+-                                    String stClass = "st-trong";
+-                                    if ("DA_DAT".equals(r.getTinhTrang())) {
+-                                        stText = "Đã đặt trước";
+-                                        stClass = "st-dadat";
+-                                    } else if ("DANG_O".equals(r.getTinhTrang())) {
+-                                        stText = "Đang lưu trú";
+-                                        stClass = "st-dango";
+-                                    } else if ("BAO_TRI".equals(r.getTinhTrang())) {
+-                                        stText = "Bảo trì";
+-                                        stClass = "st-baotri";
+-                                    }
+-                            %>
+-                                <tr class="room-row">
+-                                    <td><strong><%= r.getSoPhong() %></strong></td>
+-                                    <td><%= r.getTenLoaiPhong() %></td>
+-                                    <td><%= String.format("%,.0f", r.getGiaMoiDem()) %> đ</td>
+-                                    <td><span class="badge-status <%= stClass %>"><%= stText %></span></td>
+-                                    <% if (quanLy) { %>
+-                                    <td>
+-                                        <form action="<%= ctx %>/ManageRoomServlet" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn xóa phòng <%= r.getSoPhong() %> không?');">
+-                                            <input type="hidden" name="action" value="deleteRoom">
+-                                            <input type="hidden" name="roomId" value="<%= r.getId() %>">
+-                                            <button type="submit" class="btn-act btn-del">Xóa</button>
+-                                        </form>
+-                                    </td>
+-                                    <% } %>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <% if (quanLy) { %>
+-                    <div id="modalAddRoom" class="modal-bg" onclick="if(event.target===this) closeModal('modalAddRoom')">
+-                        <div class="modal-card">
+-                            <h3>Thêm phòng mới</h3>
+-                            <form action="<%= ctx %>/ManageRoomServlet" method="post">
+-                                <input type="hidden" name="action" value="addRoom">
+-                                <div class="f-group">
+-                                    <label>Số phòng *</label>
+-                                    <input type="text" name="soPhong" placeholder="Ví dụ: P101, P205..." required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Loại phòng *</label>
+-                                    <select name="loaiPhongId" required>
+-                                        <% for (RoomType rt : dsLoaiPhong) { %>
+-                                            <option value="<%= rt.getId() %>"><%= rt.getTenLoai() %> - <%= String.format("%,.0f", rt.getGiaMoiDem()) %> đ/đêm</option>
+-                                        <% } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Tình trạng ban đầu</label>
+-                                    <select name="tinhTrang">
+-                                        <option value="TRONG">Phòng trống</option>
+-                                        <option value="BAO_TRI">Bảo trì</option>
+-                                    </select>
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalAddRoom')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Lưu phòng</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                    <div id="modalRoomType" class="modal-bg" onclick="if(event.target===this) closeModal('modalRoomType')">
+-                        <div class="modal-card">
+-                            <h3>Thêm loại phòng mới</h3>
+-                            <form action="<%= ctx %>/ManageRoomServlet" method="post">
+-                                <input type="hidden" name="action" value="addRoomType">
+-                                <div class="f-group">
+-                                    <label>Tên loại phòng *</label>
+-                                    <input type="text" name="tenLoai" placeholder="Ví dụ: Family, Presidential..." required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Giá mỗi đêm (VNĐ) *</label>
+-                                    <input type="number" name="giaMoiDem" min="0" step="10000" placeholder="Ví dụ: 1200000" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Mô tả</label>
+-                                    <input type="text" name="moTa" placeholder="Mô tả ngắn gọn tiện nghi...">
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalRoomType')">Đóng</button>
+-                                    <button type="submit" class="btn-save">Thêm loại phòng</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-                    <% } else { %>
+-                    <div id="modalStatus" class="modal-bg" onclick="if(event.target===this) closeModal('modalStatus')">
+-                        <div class="modal-card">
+-                            <h3>Đổi trạng thái phòng</h3>
+-                            <form action="<%= ctx %>/ManageRoomServlet" method="post">
+-                                <input type="hidden" name="action" value="updateStatus">
+-                                <div class="f-group">
+-                                    <label>Chọn phòng</label>
+-                                    <select name="roomId" required>
+-                                        <% for (Room r : dsPhong) { %>
+-                                            <option value="<%= r.getId() %>"><%= r.getSoPhong() %> (<%= r.getTenLoaiPhong() %>)</option>
+-                                        <% } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Trạng thái mới</label>
+-                                    <select name="tinhTrang">
+-                                        <option value="TRONG">Phòng trống</option>
+-                                        <option value="DANG_O">Đang lưu trú</option>
+-                                        <option value="BAO_TRI">Bảo trì</option>
+-                                    </select>
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalStatus')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Cập nhật</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-                    <% } %>
+-
+-                <% } else if ("datphong".equals(trang)) {
+-                    List<Booking> dsDatPhong = new BookingDAO().getAll();
+-                    List<Customer> dsKH = new CustomerDAO().getAll();
+-                    List<Room> dsPhongAll = new RoomDAO().getAll();
+-                    String bookingSuccess = (String) session.getAttribute("bookingSuccess");
+-                    String bookingError = (String) session.getAttribute("bookingError");
+-                    session.removeAttribute("bookingSuccess");
+-                    session.removeAttribute("bookingError");
+-                %>
+-
+-                    <% if (bookingSuccess != null) { %><div class="alert-ok"><%= bookingSuccess %></div><% } %>
+-                    <% if (bookingError != null) { %><div class="alert-err"><%= bookingError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchBookingInput" onkeyup="filterTable('searchBookingInput', '#bookingTable .booking-row')" placeholder="Tìm mã đặt phòng, tên khách, số phòng...">
+-                            <div>
+-                                <a href="javascript:void(0)" onclick="openModal('modalAddBooking')" class="btn-sm">+ Tạo đặt phòng</a>
+-                            </div>
+-                        </div>
+-                        <table id="bookingTable">
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Khách hàng</th>
+-                                <th>Phòng</th>
+-                                <th>Ngày đến</th>
+-                                <th>Ngày đi</th>
+-                                <th>Trạng thái</th>
+-                                <th>Thao tác</th>
+-                            </tr>
+-                            <% if (dsDatPhong.isEmpty()) { %>
+-                                <tr><td colspan="7" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Booking b : dsDatPhong) {
+-                                    String stText = "Chờ nhận phòng";
+-                                    String stClass = "st-dadat";
+-                                    if ("DANG_O".equals(b.getTrangThai())) { stText = "Đang lưu trú"; stClass = "st-dango"; }
+-                                    else if ("DA_TRA_PHONG".equals(b.getTrangThai())) { stText = "Đã trả phòng"; stClass = "st-xong"; }
+-                                    else if ("DA_HUY".equals(b.getTrangThai())) { stText = "Đã hủy"; stClass = "st-baotri"; }
+-                            %>
+-                                <tr class="booking-row">
+-                                    <td><strong>DP<%= String.format("%03d", b.getId()) %></strong></td>
+-                                    <td><%= b.getTenKhachHang() %><br><small style="color:#666;"><%= b.getSoDienThoai() %></small></td>
+-                                    <td><%= b.getSoPhong() %> (<%= b.getTenLoaiPhong() %>)</td>
+-                                    <td><%= fmtDate.format(b.getNgayDen()) %></td>
+-                                    <td><%= fmtDate.format(b.getNgayDi()) %></td>
+-                                    <td><span class="badge-status <%= stClass %>"><%= stText %></span></td>
+-                                    <td>
+-                                        <% if ("CHO_NHAN_PHONG".equals(b.getTrangThai())) { %>
+-                                            <form action="<%= ctx %>/ManageBookingServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="checkIn">
+-                                                <input type="hidden" name="returnTab" value="datphong">
+-                                                <input type="hidden" name="bookingId" value="<%= b.getId() %>">
+-                                                <button type="submit" class="btn-act btn-in">Nhận phòng</button>
+-                                            </form>
+-                                            <form action="<%= ctx %>/ManageBookingServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="cancelBooking">
+-                                                <input type="hidden" name="bookingId" value="<%= b.getId() %>">
+-                                                <button type="submit" class="btn-act btn-del">Hủy</button>
+-                                            </form>
+-                                        <% } else if ("DANG_O".equals(b.getTrangThai())) { %>
+-                                            <form action="<%= ctx %>/ManageBookingServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="checkOut">
+-                                                <input type="hidden" name="returnTab" value="datphong">
+-                                                <input type="hidden" name="bookingId" value="<%= b.getId() %>">
+-                                                <button type="submit" class="btn-act btn-out">Trả phòng</button>
+-                                            </form>
+-                                        <% } else { %>
+-                                            <span style="color:#999; font-size:12px;">Hoàn tất</span>
+-                                        <% } %>
+-                                    </td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div id="modalAddBooking" class="modal-bg" onclick="if(event.target===this) closeModal('modalAddBooking')">
+-                        <div class="modal-card">
+-                            <h3>Tạo đặt phòng mới</h3>
+-                            <form action="<%= ctx %>/ManageBookingServlet" method="post">
+-                                <input type="hidden" name="action" value="createBooking">
+-                                <div class="f-group">
+-                                    <label>Khách hàng *</label>
+-                                    <select name="khachHangId" required>
+-                                        <% for (Customer c : dsKH) { %>
+-                                            <option value="<%= c.getId() %>"><%= c.getHoTen() %> - <%= c.getSoDienThoai() %></option>
+-                                        <% } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Chọn phòng trống *</label>
+-                                    <select name="phongId" required>
+-                                        <% for (Room r : dsPhongAll) {
+-                                            if ("TRONG".equals(r.getTinhTrang())) { %>
+-                                            <option value="<%= r.getId() %>"><%= r.getSoPhong() %> - <%= r.getTenLoaiPhong() %> (<%= String.format("%,.0f", r.getGiaMoiDem()) %> đ/đêm)</option>
+-                                        <%  }
+-                                        } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ngày đến *</label>
+-                                    <input type="date" name="ngayDen" value="<%= todayStr %>" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ngày đi dự kiến *</label>
+-                                    <input type="date" name="ngayDi" value="<%= todayStr %>" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ghi chú</label>
+-                                    <input type="text" name="ghiChu" placeholder="Yêu cầu thêm của khách...">
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalAddBooking')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Xác nhận đặt phòng</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                <% } else if ("checkin".equals(trang)) {
+-                    BookingDAO bDao = new BookingDAO();
+-                    List<Booking> dsCheckIn = bDao.getCheckInList();
+-                    List<Booking> dsCheckOut = bDao.getCheckOutList();
+-                    List<Customer> dsKH = new CustomerDAO().getAll();
+-                    List<Room> dsPhongAll = new RoomDAO().getAll();
+-                    String checkinSuccess = (String) session.getAttribute("checkinSuccess");
+-                    String checkinError = (String) session.getAttribute("checkinError");
+-                    session.removeAttribute("checkinSuccess");
+-                    session.removeAttribute("checkinError");
+-                %>
+-
+-                    <% if (checkinSuccess != null) { %><div class="alert-ok"><%= checkinSuccess %></div><% } %>
+-                    <% if (checkinError != null) { %><div class="alert-err"><%= checkinError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchCheckInOut" onkeyup="filterTable('searchCheckInOut', '.cio-row')" placeholder="Tìm mã đặt phòng, tên khách, SĐT, số phòng...">
+-                            <div>
+-                                <a href="javascript:void(0)" onclick="openModal('modalWalkIn')" class="btn-sm">+ Check-in khách lẻ (Walk-in)</a>
+-                            </div>
+-                        </div>
+-                    </div>
+-
+-                    <div class="panel">
+-                        <h3>Danh sách Check-in (Chờ nhận phòng & Đã nhận hôm nay)</h3>
+-                        <table>
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Khách hàng</th>
+-                                <th>Phòng</th>
+-                                <th>Ngày đến / Giờ nhận</th>
+-                                <th>Trạng thái</th>
+-                                <th>Thao tác</th>
+-                            </tr>
+-                            <% if (dsCheckIn.isEmpty()) { %>
+-                                <tr><td colspan="6" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Booking b : dsCheckIn) {
+-                                    boolean choNhan = "CHO_NHAN_PHONG".equals(b.getTrangThai());
+-                            %>
+-                                <tr class="cio-row">
+-                                    <td><strong>DP<%= String.format("%03d", b.getId()) %></strong></td>
+-                                    <td><%= b.getTenKhachHang() %><br><small style="color:#666;"><%= b.getSoDienThoai() %></small></td>
+-                                    <td><%= b.getSoPhong() %> (<%= b.getTenLoaiPhong() %>)</td>
+-                                    <td>
+-                                        <% if (b.getGioCheckIn() != null) { %>
+-                                            <%= fmtDateTime.format(b.getGioCheckIn()) %>
+-                                        <% } else { %>
+-                                            Dự kiến: <%= fmtDate.format(b.getNgayDen()) %>
+-                                        <% } %>
+-                                    </td>
+-                                    <td>
+-                                        <% if (choNhan) { %>
+-                                            <span class="badge-status st-dadat">Chờ nhận phòng</span>
+-                                        <% } else { %>
+-                                            <span class="badge-status st-trong">Đã nhận phòng</span>
+-                                        <% } %>
+-                                    </td>
+-                                    <td>
+-                                        <% if (choNhan) { %>
+-                                            <form action="<%= ctx %>/ManageBookingServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="checkIn">
+-                                                <input type="hidden" name="returnTab" value="checkin">
+-                                                <input type="hidden" name="bookingId" value="<%= b.getId() %>">
+-                                                <button type="submit" class="btn-act btn-in">Nhận phòng</button>
+-                                            </form>
+-                                        <% } else { %>
+-                                            <span style="color:#2e7d32; font-size:12px; font-weight:600;">Đã check-in</span>
+-                                        <% } %>
+-                                    </td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div class="panel">
+-                        <h3>Danh sách Check-out (Đang lưu trú & Đã trả hôm nay)</h3>
+-                        <table>
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Khách hàng</th>
+-                                <th>Phòng</th>
+-                                <th>Ngày đi / Giờ trả</th>
+-                                <th>Trạng thái</th>
+-                                <th>Thao tác</th>
+-                            </tr>
+-                            <% if (dsCheckOut.isEmpty()) { %>
+-                                <tr><td colspan="6" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Booking b : dsCheckOut) {
+-                                    boolean dangO = "DANG_O".equals(b.getTrangThai());
+-                            %>
+-                                <tr class="cio-row">
+-                                    <td><strong>DP<%= String.format("%03d", b.getId()) %></strong></td>
+-                                    <td><%= b.getTenKhachHang() %><br><small style="color:#666;"><%= b.getSoDienThoai() %></small></td>
+-                                    <td><%= b.getSoPhong() %> (<%= b.getTenLoaiPhong() %>)</td>
+-                                    <td>
+-                                        <% if (b.getGioCheckOut() != null) { %>
+-                                            <%= fmtDateTime.format(b.getGioCheckOut()) %>
+-                                        <% } else { %>
+-                                            Dự kiến: <%= fmtDate.format(b.getNgayDi()) %>
+-                                        <% } %>
+-                                    </td>
+-                                    <td>
+-                                        <% if (dangO) { %>
+-                                            <span class="badge-status st-dango">Đang lưu trú</span>
+-                                        <% } else { %>
+-                                            <span class="badge-status st-xong">Đã trả phòng</span>
+-                                        <% } %>
+-                                    </td>
+-                                    <td>
+-                                        <% if (dangO) { %>
+-                                            <form action="<%= ctx %>/ManageBookingServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="checkOut">
+-                                                <input type="hidden" name="returnTab" value="checkin">
+-                                                <input type="hidden" name="bookingId" value="<%= b.getId() %>">
+-                                                <button type="submit" class="btn-act btn-out">Trả phòng</button>
+-                                            </form>
+-                                        <% } else { %>
+-                                            <span style="color:#666; font-size:12px;">Đã check-out</span>
+-                                        <% } %>
+-                                    </td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div id="modalWalkIn" class="modal-bg" onclick="if(event.target===this) closeModal('modalWalkIn')">
+-                        <div class="modal-card">
+-                            <h3>Check-in khách đến trực tiếp</h3>
+-                            <form action="<%= ctx %>/ManageBookingServlet" method="post">
+-                                <input type="hidden" name="action" value="walkInCheckIn">
+-                                <div class="f-group">
+-                                    <label>Hình thức khách</label>
+-                                    <select name="loaiKhach" id="loaiKhachSelect" onchange="toggleWalkInCustomer()">
+-                                        <option value="cu" <%= dsKH.isEmpty() ? "" : "selected" %>>Chọn từ danh sách khách hàng</option>
+-                                        <option value="moi" <%= dsKH.isEmpty() ? "selected" : "" %>>Nhập nhanh khách hàng mới</option>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group" id="boxKhachCu" style="<%= dsKH.isEmpty() ? "display:none;" : "" %>">
+-                                    <label>Khách hàng *</label>
+-                                    <select name="khachHangId">
+-                                        <% for (Customer c : dsKH) { %>
+-                                            <option value="<%= c.getId() %>"><%= c.getHoTen() %> - <%= c.getSoDienThoai() %></option>
+-                                        <% } %>
+-                                    </select>
+-                                </div>
+-                                <div id="boxKhachMoi" style="<%= dsKH.isEmpty() ? "" : "display:none;" %>">
+-                                    <div class="f-group">
+-                                        <label>Họ tên khách *</label>
+-                                        <input type="text" name="hoTenMoi" placeholder="Ví dụ: Trần Văn B">
+-                                    </div>
+-                                    <div class="f-group">
+-                                        <label>Số điện thoại *</label>
+-                                        <input type="text" name="sdtMoi" placeholder="Ví dụ: 0987654321">
+-                                    </div>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Chọn phòng trống *</label>
+-                                    <select name="phongId" required>
+-                                        <% for (Room r : dsPhongAll) {
+-                                            if ("TRONG".equals(r.getTinhTrang())) { %>
+-                                            <option value="<%= r.getId() %>"><%= r.getSoPhong() %> - <%= r.getTenLoaiPhong() %> (<%= String.format("%,.0f", r.getGiaMoiDem()) %> đ/đêm)</option>
+-                                        <%  }
+-                                        } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ngày trả phòng dự kiến *</label>
+-                                    <input type="date" name="ngayDi" value="<%= todayStr %>" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ghi chú</label>
+-                                    <input type="text" name="ghiChu" placeholder="Ghi chú nhận phòng...">
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalWalkIn')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Xác nhận Check-in</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                <% } else if ("khachhang".equals(trang)) {
+-                    List<Customer> dsKhachHang = new CustomerDAO().getAll();
+-                    String customerSuccess = (String) session.getAttribute("customerSuccess");
+-                    String customerError = (String) session.getAttribute("customerError");
+-                    session.removeAttribute("customerSuccess");
+-                    session.removeAttribute("customerError");
+-                %>
+-
+-                    <% if (customerSuccess != null) { %><div class="alert-ok"><%= customerSuccess %></div><% } %>
+-                    <% if (customerError != null) { %><div class="alert-err"><%= customerError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchCustomerInput" onkeyup="filterTable('searchCustomerInput', '#customerTable .customer-row')" placeholder="Tìm tên, số điện thoại...">
+-                            <div><a href="javascript:void(0)" onclick="openModal('modalAddCustomer')" class="btn-sm">+ Thêm khách hàng</a></div>
+-                        </div>
+-                        <table id="customerTable">
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Họ tên</th>
+-                                <th>Số điện thoại</th>
+-                                <th>Email</th>
+-                                <th>Số lần lưu trú</th>
+-                                <th>Thao tác</th>
+-                            </tr>
+-                            <% if (dsKhachHang.isEmpty()) { %>
+-                                <tr><td colspan="6" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Customer c : dsKhachHang) {
+-                            %>
+-                                <tr class="customer-row">
+-                                    <td><strong>KH<%= String.format("%03d", c.getId()) %></strong></td>
+-                                    <td><%= c.getHoTen() %></td>
+-                                    <td><%= c.getSoDienThoai() %></td>
+-                                    <td><%= (c.getEmail() != null && !c.getEmail().isEmpty()) ? c.getEmail() : "-" %></td>
+-                                    <td><%= c.getSoLanLuuTru() %></td>
+-                                    <td>
+-                                        <form action="<%= ctx %>/ManageCustomerServlet" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn xóa khách hàng <%= c.getHoTen().replace("'", "\\'") %> không?');">
+-                                            <input type="hidden" name="action" value="deleteCustomer">
+-                                            <input type="hidden" name="customerId" value="<%= c.getId() %>">
+-                                            <button type="submit" class="btn-act btn-del">Xóa</button>
+-                                        </form>
+-                                    </td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div id="modalAddCustomer" class="modal-bg" onclick="if(event.target===this) closeModal('modalAddCustomer')">
+-                        <div class="modal-card">
+-                            <h3>Thêm khách hàng mới</h3>
+-                            <form action="<%= ctx %>/ManageCustomerServlet" method="post">
+-                                <input type="hidden" name="action" value="addCustomer">
+-                                <div class="f-group">
+-                                    <label>Họ tên *</label>
+-                                    <input type="text" name="hoTen" placeholder="Ví dụ: Nguyễn Văn A" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Số điện thoại *</label>
+-                                    <input type="text" name="soDienThoai" placeholder="Ví dụ: 0912345678" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Email</label>
+-                                    <input type="email" name="email" placeholder="Ví dụ: khachhang@gmail.com">
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Số lần lưu trú</label>
+-                                    <input type="number" name="soLanLuuTru" min="0" value="0">
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalAddCustomer')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Lưu khách hàng</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                <% } else if ("dichvu".equals(trang)) {
+-                    ServiceDAO svcDao = new ServiceDAO();
+-                    List<Service> dsDichVu = svcDao.getAll();
+-                    List<Service> dsDichVuHoatDong = svcDao.getActiveServices();
+-                    List<ServiceUsage> dsSuDung = svcDao.getAllUsages();
+-                    List<Booking> dsDatPhongAll = new BookingDAO().getAll();
+-                    String serviceSuccess = (String) session.getAttribute("serviceSuccess");
+-                    String serviceError = (String) session.getAttribute("serviceError");
+-                    session.removeAttribute("serviceSuccess");
+-                    session.removeAttribute("serviceError");
+-                %>
+-
+-                    <% if (serviceSuccess != null) { %><div class="alert-ok"><%= serviceSuccess %></div><% } %>
+-                    <% if (serviceError != null) { %><div class="alert-err"><%= serviceError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchServiceInput" onkeyup="filterTable('searchServiceInput', '#serviceTable .service-row')" placeholder="Tìm dịch vụ...">
+-                            <div>
+-                                <% if (quanLy) { %>
+-                                    <a href="javascript:void(0)" onclick="openModal('modalAddService')" class="btn-sm">+ Thêm dịch vụ</a>
+-                                <% } %>
+-                                <a href="javascript:void(0)" onclick="openOrderServiceModal()" class="btn-sm">+ Tạo yêu cầu cho khách</a>
+-                            </div>
+-                        </div>
+-                        <table id="serviceTable">
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Tên dịch vụ</th>
+-                                <th>Loại (spa, đưa đón, phòng họp)</th>
+-                                <th>Giá</th>
+-                                <th>Trạng thái</th>
+-                                <% if (quanLy) { %><th>Thao tác</th><% } %>
+-                            </tr>
+-                            <% if (dsDichVu.isEmpty()) { %>
+-                                <tr><td colspan="<%= quanLy ? 6 : 5 %>" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Service s : dsDichVu) {
+-                                    boolean hoatDong = "HOAT_DONG".equals(s.getTrangThai());
+-                            %>
+-                                <tr class="service-row">
+-                                    <td><strong>DV<%= String.format("%03d", s.getId()) %></strong></td>
+-                                    <td><%= s.getTenDichVu() %></td>
+-                                    <td><%= s.getLoaiDichVu() %></td>
+-                                    <td><%= String.format("%,.0f", s.getGia()) %> đ</td>
+-                                    <td>
+-                                        <% if (hoatDong) { %>
+-                                            <span class="badge-status st-trong">Đang cung cấp</span>
+-                                        <% } else { %>
+-                                            <span class="badge-status st-baotri">Tạm ngưng</span>
+-                                        <% } %>
+-                                    </td>
+-                                    <% if (quanLy) { %>
+-                                    <td>
+-                                        <form action="<%= ctx %>/ManageServiceServlet" method="post" style="display:inline;">
+-                                            <input type="hidden" name="action" value="toggleStatus">
+-                                            <input type="hidden" name="serviceId" value="<%= s.getId() %>">
+-                                            <button type="submit" class="btn-act btn-del"><%= hoatDong ? "Tạm ngưng" : "Mở lại" %></button>
+-                                        </form>
+-                                    </td>
+-                                    <% } %>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div class="panel">
+-                        <h3>Lịch sử yêu cầu dịch vụ của khách</h3>
+-                        <table>
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Phòng / Khách hàng</th>
+-                                <th>Dịch vụ</th>
+-                                <th>Số lượng</th>
+-                                <th>Thành tiền</th>
+-                                <th>Thời gian</th>
+-                            </tr>
+-                            <% if (dsSuDung.isEmpty()) { %>
+-                                <tr><td colspan="6" class="empty">Chưa có yêu cầu dịch vụ nào</td></tr>
+-                            <% } else {
+-                                for (ServiceUsage su : dsSuDung) {
+-                            %>
+-                                <tr>
+-                                    <td><strong>YC<%= String.format("%03d", su.getId()) %></strong></td>
+-                                    <td>Phòng <%= su.getSoPhong() %> - <%= su.getTenKhachHang() %> <small style="color:#666;">(DP<%= String.format("%03d", su.getDatPhongId()) %>)</small></td>
+-                                    <td><%= su.getTenDichVu() %><% if (su.getGhiChu() != null && !su.getGhiChu().isEmpty()) { %><br><small style="color:#666;">Ghi chú: <%= su.getGhiChu() %></small><% } %></td>
+-                                    <td><%= su.getSoLuong() %></td>
+-                                    <td><strong><%= String.format("%,.0f", su.getThanhTien()) %> đ</strong></td>
+-                                    <td><%= fmtDateTime.format(su.getNgaySuDung()) %></td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <% if (quanLy) { %>
+-                    <div id="modalAddService" class="modal-bg" onclick="if(event.target===this) closeModal('modalAddService')">
+-                        <div class="modal-card">
+-                            <h3>Thêm dịch vụ mới</h3>
+-                            <form action="<%= ctx %>/ManageServiceServlet" method="post">
+-                                <input type="hidden" name="action" value="addService">
+-                                <div class="f-group">
+-                                    <label>Tên dịch vụ *</label>
+-                                    <input type="text" name="tenDichVu" placeholder="Ví dụ: Massage tinh dầu, Thuê xe máy..." required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Loại dịch vụ *</label>
+-                                    <select name="loaiDichVu">
+-                                        <option value="Spa">Spa</option>
+-                                        <option value="Đưa đón">Đưa đón</option>
+-                                        <option value="Phòng họp">Phòng họp</option>
+-                                        <option value="Ăn uống">Ăn uống</option>
+-                                        <option value="Giặt là">Giặt là</option>
+-                                        <option value="Khác">Khác</option>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Đơn giá (VNĐ) *</label>
+-                                    <input type="number" name="gia" min="0" step="10000" placeholder="Ví dụ: 300000" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Trạng thái</label>
+-                                    <select name="trangThai">
+-                                        <option value="HOAT_DONG">Đang cung cấp</option>
+-                                        <option value="TAM_NGUNG">Tạm ngưng</option>
+-                                    </select>
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalAddService')">Hủy</button>
+-                                    <button type="submit" class="btn-save">Lưu dịch vụ</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-                    <% } %>
+-
+-                    <div id="modalOrderService" class="modal-bg" onclick="if(event.target===this) closeModal('modalOrderService')">
+-                        <div class="modal-card">
+-                            <h3>Tạo yêu cầu dịch vụ cho khách</h3>
+-                            <form action="<%= ctx %>/ManageServiceServlet" method="post">
+-                                <input type="hidden" name="action" value="orderService">
+-                                <div class="f-group">
+-                                    <label>Chọn phòng / khách đang lưu trú *</label>
+-                                    <select name="datPhongId" required>
+-                                        <%
+-                                            int activeBookingCount = 0;
+-                                            for (Booking b : dsDatPhongAll) {
+-                                                if ("DANG_O".equals(b.getTrangThai()) || "CHO_NHAN_PHONG".equals(b.getTrangThai())) {
+-                                                    activeBookingCount++;
+-                                        %>
+-                                            <option value="<%= b.getId() %>">
+-                                                Phòng <%= b.getSoPhong() %> - <%= b.getTenKhachHang() %> (DP<%= String.format("%03d", b.getId()) %>)
+-                                            </option>
+-                                        <%      }
+-                                            }
+-                                            if (activeBookingCount == 0) {
+-                                        %>
+-                                            <option value="">-- Không có phòng nào đang lưu trú / đặt trước --</option>
+-                                        <%  } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Chọn dịch vụ *</label>
+-                                    <select name="dichVuId" id="selectServiceOrder" onchange="calcServiceOrderTotal()" required>
+-                                        <% for (Service s : dsDichVuHoatDong) { %>
+-                                            <option value="<%= s.getId() %>" data-price="<%= (long) s.getGia() %>">
+-                                                <%= s.getTenDichVu() %> (<%= s.getLoaiDichVu() %>) - <%= String.format("%,.0f", s.getGia()) %> đ
+-                                            </option>
+-                                        <% } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Số lượng *</label>
+-                                    <input type="number" name="soLuong" id="inputServiceQty" min="1" value="1" oninput="calcServiceOrderTotal()" required>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ghi chú</label>
+-                                    <input type="text" name="ghiChu" placeholder="Khung giờ phục vụ, yêu cầu riêng...">
+-                                </div>
+-                                <div class="summary-box">
+-                                    <div class="summary-total"><span>THÀNH TIỀN DỊCH VỤ:</span><span id="lblServiceOrderTotal">0 đ</span></div>
+-                                </div>
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalOrderService')">Hủy</button>
+-                                    <button type="submit" class="btn-save" <%= (activeBookingCount == 0 || dsDichVuHoatDong.isEmpty()) ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "" %>>Xác nhận</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                <% } else if ("hoadon".equals(trang)) {
+-                    InvoiceDAO invDao = new InvoiceDAO();
+-                    ServiceDAO svcDaoForInv = new ServiceDAO();
+-                    List<Invoice> dsHoaDon = invDao.getAll();
+-                    List<Booking> dsChuaLapHD = invDao.getUnbilledBookings();
+-                    String invoiceSuccess = (String) session.getAttribute("invoiceSuccess");
+-                    String invoiceError = (String) session.getAttribute("invoiceError");
+-                    session.removeAttribute("invoiceSuccess");
+-                    session.removeAttribute("invoiceError");
+-                %>
+-
+-                    <% if (invoiceSuccess != null) { %><div class="alert-ok"><%= invoiceSuccess %></div><% } %>
+-                    <% if (invoiceError != null) { %><div class="alert-err"><%= invoiceError %></div><% } %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" id="searchInvoiceInput" onkeyup="filterTable('searchInvoiceInput', '#invoiceTable .invoice-row')" placeholder="Tìm mã hoá đơn, tên khách, số phòng...">
+-                            <div>
+-                                <a href="javascript:void(0)" onclick="openInvoiceModal()" class="btn-sm">+ Lập hoá đơn</a>
+-                            </div>
+-                        </div>
+-                        <table id="invoiceTable">
+-                            <tr>
+-                                <th>Mã</th>
+-                                <th>Khách hàng</th>
+-                                <th>Phòng / Lưu trú</th>
+-                                <th>Tổng tiền</th>
+-                                <th>Ngày lập</th>
+-                                <th>Thanh toán</th>
+-                                <th>Thao tác</th>
+-                            </tr>
+-                            <% if (dsHoaDon.isEmpty()) { %>
+-                                <tr><td colspan="7" class="empty">Chưa có dữ liệu</td></tr>
+-                            <% } else {
+-                                for (Invoice inv : dsHoaDon) {
+-                                    boolean daTT = "DA_THANH_TOAN".equals(inv.getTrangThai());
+-                                    String ptText = "Tiền mặt";
+-                                    if ("CHUYEN_KHOAN".equals(inv.getPhuongThuc())) ptText = "Chuyển khoản";
+-                                    else if ("THE".equals(inv.getPhuongThuc())) ptText = "Thẻ";
+-                            %>
+-                                <tr class="invoice-row">
+-                                    <td><strong>HD<%= String.format("%03d", inv.getId()) %></strong></td>
+-                                    <td><%= inv.getTenKhachHang() %><br><small style="color:#666;"><%= inv.getSoDienThoai() %></small></td>
+-                                    <td>Phòng <%= inv.getSoPhong() %> (<%= inv.getSoDem() %> đêm)</td>
+-                                    <td><strong><%= String.format("%,.0f", inv.getTongTien()) %> đ</strong></td>
+-                                    <td><%= fmtDateTime.format(inv.getNgayLap()) %></td>
+-                                    <td>
+-                                        <% if (daTT) { %>
+-                                            <span class="badge-status st-trong">Đã thanh toán (<%= ptText %>)</span>
+-                                        <% } else { %>
+-                                            <span class="badge-status st-dango">Chưa thanh toán</span>
+-                                        <% } %>
+-                                    </td>
+-                                    <td>
+-                                        <% if (!daTT) { %>
+-                                            <form action="<%= ctx %>/ManageInvoiceServlet" method="post" style="display:inline;">
+-                                                <input type="hidden" name="action" value="payInvoice">
+-                                                <input type="hidden" name="invoiceId" value="<%= inv.getId() %>">
+-                                                <input type="hidden" name="phuongThuc" value="<%= inv.getPhuongThuc() %>">
+-                                                <button type="submit" class="btn-act btn-in">Thu tiền</button>
+-                                            </form>
+-                                        <% } %>
+-                                        <button type="button" class="btn-act btn-view"
+-                                            onclick="showReceipt(
+-                                                'HD<%= String.format("%03d", inv.getId()) %>',
+-                                                'DP<%= String.format("%03d", inv.getDatPhongId()) %>',
+-                                                '<%= inv.getTenKhachHang().replace("'", "\\'") %>',
+-                                                '<%= inv.getSoDienThoai() %>',
+-                                                '<%= inv.getSoPhong() %> (<%= inv.getTenLoaiPhong() %>)',
+-                                                '<%= fmtDate.format(inv.getNgayDen()) %> - <%= fmtDate.format(inv.getNgayDi()) %> (<%= inv.getSoDem() %> đêm)',
+-                                                '<%= String.format("%,.0f", inv.getTienPhong()) %> đ',
+-                                                '<%= String.format("%,.0f", inv.getTienDichVu()) %> đ',
+-                                                '<%= String.format("%,.0f", inv.getGiamGia()) %> đ',
+-                                                '<%= String.format("%,.0f", inv.getTongTien()) %> đ',
+-                                                '<%= daTT ? "Đã thanh toán (" + ptText + ")" : "Chưa thanh toán" %>',
+-                                                '<%= fmtDateTime.format(inv.getNgayLap()) %>'
+-                                            )">Chi tiết</button>
+-                                    </td>
+-                                </tr>
+-                            <%  }
+-                            } %>
+-                        </table>
+-                    </div>
+-
+-                    <div id="modalAddInvoice" class="modal-bg" onclick="if(event.target===this) closeModal('modalAddInvoice')">
+-                        <div class="modal-card">
+-                            <h3>Lập hoá đơn thanh toán</h3>
+-                            <form action="<%= ctx %>/ManageInvoiceServlet" method="post">
+-                                <input type="hidden" name="action" value="createInvoice">
+-                                <div class="f-group">
+-                                    <label>Chọn đơn lưu trú cần thanh toán *</label>
+-                                    <select name="datPhongId" id="selectBookingInvoice" onchange="onSelectBookingInvoice()" required>
+-                                        <% if (dsChuaLapHD.isEmpty()) { %>
+-                                            <option value="">-- Không có đơn nào chờ lập hoá đơn --</option>
+-                                        <% } else {
+-                                            for (Booking b : dsChuaLapHD) {
+-                                                long diffMs = b.getNgayDi().getTime() - b.getNgayDen().getTime();
+-                                                int nights = (int) Math.max(1, diffMs / (1000L * 60 * 60 * 24));
+-                                                double roomTotal = nights * b.getGiaMoiDem();
+-                                                double svcFee = svcDaoForInv.getTotalServiceFeeByBooking(b.getId());
+-                                        %>
+-                                            <option value="<%= b.getId() %>"
+-                                                    data-nights="<%= nights %>"
+-                                                    data-roomtotal="<%= (long) roomTotal %>"
+-                                                    data-servicefee="<%= (long) svcFee %>">
+-                                                DP<%= String.format("%03d", b.getId()) %> - <%= b.getTenKhachHang() %> (Phòng <%= b.getSoPhong() %> - <%= nights %> đêm)
+-                                            </option>
+-                                        <%  }
+-                                        } %>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Phí dịch vụ đã dùng + Phụ thu (VNĐ)</label>
+-                                    <input type="number" name="tienDichVu" id="inputServiceFee" min="0" step="10000" value="0" oninput="calcInvoiceTotal()">
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Giảm giá / Khuyến mãi (VNĐ)</label>
+-                                    <input type="number" name="giamGia" id="inputDiscount" min="0" step="10000" value="0" oninput="calcInvoiceTotal()">
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Phương thức thanh toán</label>
+-                                    <select name="phuongThuc">
+-                                        <option value="TIEN_MAT">Tiền mặt</option>
+-                                        <option value="CHUYEN_KHOAN">Chuyển khoản ngân hàng</option>
+-                                        <option value="THE">Quẹt thẻ (POS)</option>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Trạng thái thanh toán</label>
+-                                    <select name="trangThai">
+-                                        <option value="DA_THANH_TOAN">Đã thanh toán ngay</option>
+-                                        <option value="CHUA_THANH_TOAN">Chưa thanh toán (Ghi nợ)</option>
+-                                    </select>
+-                                </div>
+-                                <div class="f-group">
+-                                    <label>Ghi chú</label>
+-                                    <input type="text" name="ghiChu" placeholder="Ghi chú hoá đơn...">
+-                                </div>
+-
+-                                <div class="summary-box">
+-                                    <div class="summary-row"><span>Tiền phòng (<span id="lblNights">0</span> đêm):</span><strong id="lblRoomFee">0 đ</strong></div>
+-                                    <div class="summary-row"><span>Dịch vụ / Phụ thu:</span><span id="lblServiceFee">0 đ</span></div>
+-                                    <div class="summary-row"><span>Giảm giá:</span><span id="lblDiscount">- 0 đ</span></div>
+-                                    <div class="summary-total"><span>TỔNG THANH TOÁN:</span><span id="lblGrandTotal">0 đ</span></div>
+-                                </div>
+-
+-                                <div class="modal-actions">
+-                                    <button type="button" class="btn-cancel" onclick="closeModal('modalAddInvoice')">Hủy</button>
+-                                    <button type="submit" class="btn-save" <%= dsChuaLapHD.isEmpty() ? "disabled style='opacity:0.5;cursor:not-allowed;'" : "" %>>Xuất hoá đơn</button>
+-                                </div>
+-                            </form>
+-                        </div>
+-                    </div>
+-
+-                    <div id="modalReceipt" class="modal-bg" onclick="if(event.target===this) closeModal('modalReceipt')">
+-                        <div class="modal-card">
+-                            <h3>Chi tiết hoá đơn <span id="rcCode"></span></h3>
+-                            <div class="summary-box" style="line-height: 1.7;">
+-                                <div class="summary-row"><span>Mã đặt phòng:</span><strong id="rcBooking"></strong></div>
+-                                <div class="summary-row"><span>Khách hàng:</span><strong id="rcCustomer"></strong></div>
+-                                <div class="summary-row"><span>Số điện thoại:</span><span id="rcPhone"></span></div>
+-                                <div class="summary-row"><span>Phòng:</span><span id="rcRoom"></span></div>
+-                                <div class="summary-row"><span>Thời gian lưu trú:</span><span id="rcDates"></span></div>
+-                                <div class="summary-row"><span>Ngày lập:</span><span id="rcDateCreated"></span></div>
+-                                <hr style="border:none;border-top:1px solid #e6dcd3;margin:8px 0;">
+-                                <div class="summary-row"><span>Tiền phòng:</span><span id="rcRoomFee"></span></div>
+-                                <div class="summary-row"><span>Phí dịch vụ / Phụ thu:</span><span id="rcServiceFee"></span></div>
+-                                <div class="summary-row"><span>Giảm giá:</span><span id="rcDiscount"></span></div>
+-                                <div class="summary-total"><span>TỔNG CỘNG:</span><span id="rcTotal"></span></div>
+-                                <div class="summary-row" style="margin-top:6px;"><span>Trạng thái:</span><strong id="rcStatus"></strong></div>
+-                            </div>
+-                            <div class="modal-actions">
+-                                <button type="button" class="btn-save" onclick="closeModal('modalReceipt')">Đóng</button>
+-                            </div>
+-                        </div>
+-                    </div>
+-
+-                <% } else if ("nhanvien".equals(trang)) { %>
+-
+-                    <div class="panel">
+-                        <div class="toolbar">
+-                            <input type="text" placeholder="Tìm nhân viên...">
+-                            <div><a href="#" class="btn-sm">+ Thêm nhân viên</a></div>
+-                        </div>
+-                        <table>
+-                            <tr><th>Mã</th><th>Họ tên</th><th>Chức vụ</th><th>Tài khoản</th><th>Trạng thái</th></tr>
+-                            <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
+-                        </table>
+-                    </div>
+-
+-                <% } %>
+-
+-                </div>
+-            </div>
+-
+-        </div>
+-
+-        <script>
+-            function openModal(id) {
+-                document.getElementById(id).classList.add('open');
+-            }
+-            function closeModal(id) {
+-                document.getElementById(id).classList.remove('open');
+-            }
+-            function filterTable(inputId, rowSelector) {
+-                var kw = document.getElementById(inputId).value.toLowerCase();
+-                var rows = document.querySelectorAll(rowSelector);
+-                rows.forEach(function(row) {
+-                    row.style.display = row.innerText.toLowerCase().includes(kw) ? '' : 'none';
+-                });
+-            }
+-            function toggleWalkInCustomer() {
+-                var val = document.getElementById('loaiKhachSelect').value;
+-                document.getElementById('boxKhachCu').style.display = (val === 'cu') ? 'block' : 'none';
+-                document.getElementById('boxKhachMoi').style.display = (val === 'moi') ? 'block' : 'none';
+-            }
+-            function formatVND(num) {
+-                return Number(num || 0).toLocaleString('vi-VN') + ' đ';
+-            }
+-            function openOrderServiceModal() {
+-                openModal('modalOrderService');
+-                calcServiceOrderTotal();
+-            }
+-            function calcServiceOrderTotal() {
+-                var sel = document.getElementById('selectServiceOrder');
+-                if (!sel || sel.selectedIndex < 0) return;
+-                var opt = sel.options[sel.selectedIndex];
+-                var price = Number(opt.getAttribute('data-price') || 0);
+-                var qty = Math.max(1, Number(document.getElementById('inputServiceQty').value || 1));
+-                document.getElementById('lblServiceOrderTotal').innerText = formatVND(price * qty);
+-            }
+-            function openInvoiceModal() {
+-                openModal('modalAddInvoice');
+-                onSelectBookingInvoice();
+-            }
+-            function onSelectBookingInvoice() {
+-                var sel = document.getElementById('selectBookingInvoice');
+-                if (!sel || sel.selectedIndex < 0) return;
+-                var opt = sel.options[sel.selectedIndex];
+-                document.getElementById('inputServiceFee').value = opt.getAttribute('data-servicefee') || 0;
+-                calcInvoiceTotal();
+-            }
+-            function calcInvoiceTotal() {
+-                var sel = document.getElementById('selectBookingInvoice');
+-                if (!sel || sel.selectedIndex < 0) return;
+-                var opt = sel.options[sel.selectedIndex];
+-                var nights = Number(opt.getAttribute('data-nights') || 0);
+-                var roomTotal = Number(opt.getAttribute('data-roomtotal') || 0);
+-                var serviceFee = Math.max(0, Number(document.getElementById('inputServiceFee').value || 0));
+-                var discount = Math.max(0, Number(document.getElementById('inputDiscount').value || 0));
+-                var grandTotal = Math.max(0, roomTotal + serviceFee - discount);
+-
+-                document.getElementById('lblNights').innerText = nights;
+-                document.getElementById('lblRoomFee').innerText = formatVND(roomTotal);
+-                document.getElementById('lblServiceFee').innerText = formatVND(serviceFee);
+-                document.getElementById('lblDiscount').innerText = '- ' + formatVND(discount);
+-                document.getElementById('lblGrandTotal').innerText = formatVND(grandTotal);
+-            }
+-            function showReceipt(code, booking, customer, phone, room, dates, roomFee, serviceFee, discount, total, status, created) {
+-                document.getElementById('rcCode').innerText = code;
+-                document.getElementById('rcBooking').innerText = booking;
+-                document.getElementById('rcCustomer').innerText = customer;
+-                document.getElementById('rcPhone').innerText = phone;
+-                document.getElementById('rcRoom').innerText = room;
+-                document.getElementById('rcDates').innerText = dates;
+-                document.getElementById('rcDateCreated').innerText = created;
+-                document.getElementById('rcRoomFee').innerText = roomFee;
+-                document.getElementById('rcServiceFee').innerText = serviceFee;
+-                document.getElementById('rcDiscount').innerText = '- ' + discount;
+-                document.getElementById('rcTotal').innerText = total;
+-                document.getElementById('rcStatus').innerText = status;
+-                openModal('modalReceipt');
+-            }
+-        </script>
++        <h1>Hello World!</h1>
+     </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/src/main/webapp/WEB-INF/views/login.jsp b/src/main/webapp/WEB-INF/views/login.jsp
+index 853e8e3..4a63f90 100644
+--- a/src/main/webapp/WEB-INF/views/login.jsp
++++ b/src/main/webapp/WEB-INF/views/login.jsp
+@@ -2,36 +2,24 @@
+ <!DOCTYPE html>
+ <html>
+ <head>
+-     <meta charset="UTF-8">
+-        <meta name="viewport" content="width=device-width, initial-scale=1">
+-        <title>Đăng nhập - YOU'LL NEVER WALK ALONE HOTEL</title>
+-        <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
++    <meta charset="UTF-8">
++    <title>Đăng nhập</title>
+ </head>
+ <body>
+-     <body class="login-page">
++    <h2>Đăng nhập</h2>
+ 
+-        <div class="login-box">
+-            <div class="logo">
+-                <h1>YOU'LL NEVER WALK ALONE</h1>
+-                <span>HOTEL</span>
+-            </div>
+-
+-            <h2>ĐĂNG NHẬP</h2>
+-
+-            <% if (request.getAttribute("loi") != null) { %>
+-                <p class="login-error"><%= request.getAttribute("loi") %></p>
+-            <% } %>
+-
+-            <form method="post" action="${pageContext.request.contextPath}/login">
+-                <label for="tenDangNhap">Tên đăng nhập</label>
+-                <input type="text" id="tenDangNhap" name="tenDangNhap" required autofocus>
+-
+-                <label for="matKhau">Mật khẩu</label>
+-                <input type="password" id="matKhau" name="matKhau" required>
+-
+-                <button type="submit">ĐĂNG NHẬP</button>
+-            </form>
++    <p style="color:red">${loi}</p>
++    <p style="color:green">${param.dk == 'ok' ? 'Đăng ký thành công, hãy đăng nhập' : ''}</p>
++...
++    <a href="${pageContext.request.contextPath}/register">Chưa có tài khoản? Đăng ký</a>
++    <form action="${pageContext.request.contextPath}/login" method="post">
++        <div>
++            Tên đăng nhập: <input type="text" name="tenDangNhap" required>
+         </div>
+-
++        <div>
++            Mật khẩu: <input type="password" name="matKhau" required>
++        </div>
++        <button type="submit">Đăng nhập</button>
++    </form>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/src/main/webapp/static/css/style.css b/src/main/webapp/static/css/style.css
+index 076d751..ad2d88a 100644
+--- a/src/main/webapp/static/css/style.css
++++ b/src/main/webapp/static/css/style.css
+@@ -1,110 +1,9 @@
+-* { margin: 0; padding: 0; box-sizing: border-box; }
+-body { font-family: "Times New Roman", "Noto Serif", serif; color: #333; background: #fff; }
++/*
++Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
++Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
++*/
++/* 
++    Created on : 2 thg 11, 2026, 16:06:33
++    Author     : Dell
++*/
+ 
+-/* Header */
+-.top { display: flex; justify-content: space-between; align-items: center;
+-       padding: 25px 50px; background: #fff; }
+-.top .info { font-size: 14px; line-height: 2; }
+-.logo { text-align: center; }
+-.logo h1 { font-size: 28px; font-weight: normal; letter-spacing: 1px; color: #222; }
+-.logo span { font-size: 12px; letter-spacing: 5px; color: #555; }
+-.btn { background: #c9a58e; color: #5a3a2a; padding: 18px 45px;
+-       text-decoration: none; font-size: 16px; }
+-.btn:hover { background: #b78f76; }
+-
+-/* Menu */
+-nav { background: #f1f1ef; text-align: center; padding: 22px 0; }
+-nav a { margin: 0 22px; text-decoration: none; color: #333; font-size: 17px; }
+-nav a:hover { color: #b78f76; }
+-
+-/* Hero */
+-.hero { height: 460px; display: flex; flex-direction: column;
+-        justify-content: center; align-items: center; color: #fff; text-align: center;
+-        background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.65)),
+-                    linear-gradient(135deg, #8b6b4a, #2e3b4e); }
+-.hero h2 { font-size: 56px; letter-spacing: 6px; margin-bottom: 15px; }
+-.hero p { font-size: 22px; }
+-
+-/* Sections */
+-section { padding: 60px 50px; text-align: center; }
+-section h3 { font-size: 30px; font-weight: normal; margin-bottom: 35px; letter-spacing: 2px; }
+-.grid { display: flex; gap: 25px; justify-content: center; flex-wrap: wrap; }
+-.card { width: 300px; background: #fafafa; border: 1px solid #e5e5e5; }
+-.card .img { height: 190px; background: linear-gradient(135deg, #b9a48f, #6f7f91); }
+-.card .body { padding: 20px; }
+-.card h4 { font-size: 20px; margin-bottom: 10px; font-weight: normal; }
+-.card p { font-size: 14px; color: #666; line-height: 1.6; }
+-.gray { background: #f1f1ef; }
+-
+-/* Footer */
+-footer { background: #222; color: #ccc; text-align: center; padding: 35px 20px;
+-         font-size: 14px; line-height: 2; }
+-
+-/* Trang đăng nhập */
+-.login-page { min-height: 100vh; display: flex; justify-content: center; align-items: center;
+-              background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.65)),
+-                          linear-gradient(135deg, #8b6b4a, #2e3b4e); }
+-.login-box { width: 400px; max-width: 90%; background: #fff; padding: 40px 35px; text-align: center; }
+-.login-box .logo { margin-bottom: 25px; }
+-.login-box h2 { font-size: 24px; font-weight: normal; letter-spacing: 3px; margin-bottom: 25px; color: #222; }
+-.login-box label { display: block; text-align: left; font-size: 14px; color: #555; margin-bottom: 6px; }
+-.login-box input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd;
+-                   background: #fafafa; font-family: inherit; font-size: 16px; }
+-.login-box input:focus { outline: none; border-color: #c9a58e; }
+-.login-box button { width: 100%; padding: 15px; border: none; background: #c9a58e; color: #5a3a2a;
+-                    font-family: inherit; font-size: 16px; letter-spacing: 2px; cursor: pointer; }
+-.login-box button:hover { background: #b78f76; }
+-.login-error { background: #f8e3df; color: #a33; padding: 10px; margin-bottom: 20px; font-size: 14px; }
+-
+-
+- /* Giao diện quản lý / lễ tân */
+-.app { display: flex; min-height: 100vh; }
+-.sidebar { width: 250px; background: #2b2118; padding: 25px 0; flex-shrink: 0; }
+-.sidebar .brand { text-align: center; padding: 0 20px 25px; margin-bottom: 15px;
+-                  border-bottom: 1px solid rgba(255,255,255,.12); }
+-.sidebar .brand h1 { font-size: 18px; font-weight: normal; letter-spacing: 1px; color: #fff; }
+-.sidebar .brand span { font-size: 11px; letter-spacing: 5px; color: #c9a58e; }
+-.sidebar a { display: block; padding: 14px 28px; color: #e8dccf; text-decoration: none;
+-             font-size: 16px; border-left: 3px solid transparent; }
+-.sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,.07);
+-                                      border-left-color: #c9a58e; color: #fff; }
+-
+-.main { flex: 1; background: #f1f1ef; min-width: 0; }
+-.topbar { display: flex; justify-content: space-between; align-items: center;
+-          background: #fff; padding: 18px 35px; border-bottom: 1px solid #e5e5e5; }
+-.topbar h2 { font-size: 22px; font-weight: normal; letter-spacing: 1px; color: #222; }
+-.topbar .user { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+-.topbar .btn { padding: 10px 25px; font-size: 14px; }
+-
+-.content { padding: 35px; }
+-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+-         gap: 20px; margin-bottom: 30px; }
+-.stat { background: #fff; border: 1px solid #e5e5e5; padding: 25px; }
+-.stat .num { font-size: 34px; color: #5a3a2a; }
+-.stat .label { font-size: 14px; color: #666; margin-top: 6px; }
+-
+-.panel { background: #fff; border: 1px solid #e5e5e5; padding: 25px; margin-bottom: 25px; }
+-.panel h3 { font-size: 20px; font-weight: normal; letter-spacing: 1px; margin-bottom: 18px; }
+-.quick { display: flex; gap: 12px; flex-wrap: wrap; }
+-.quick a { background: #c9a58e; color: #5a3a2a; padding: 12px 22px;
+-           text-decoration: none; font-size: 15px; }
+-.quick a:hover { background: #b78f76; }
+-
+-.panel table { width: 100%; border-collapse: collapse; font-size: 15px; }
+-.panel th { text-align: left; padding: 12px; background: #f1f1ef; color: #555; font-weight: normal; }
+-.panel td { padding: 12px; border-bottom: 1px solid #eee; }
+-.panel td.empty { text-align: center; color: #999; }
+-
+-
+-/* Chuyển trang trong giao diện quản lý / lễ tân */
+-.page { display: none; }
+-.page.active { display: block; }
+-
+-.toolbar { display: flex; justify-content: space-between; align-items: center;
+-           gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+-.toolbar input { padding: 10px 14px; border: 1px solid #ddd; background: #fafafa;
+-                 min-width: 260px; font-family: inherit; font-size: 15px; }
+-.toolbar input:focus { outline: none; border-color: #c9a58e; }
+-.btn-sm { display: inline-block; background: #c9a58e; color: #5a3a2a; padding: 10px 20px;
+-          text-decoration: none; font-size: 15px; margin-left: 8px; }
+-.btn-sm:hover { background: #b78f76; }
