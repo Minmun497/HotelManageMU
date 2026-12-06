@@ -71,7 +71,7 @@ public class InvoiceServlet extends HttpServlet {
                 String pt = req.getParameter("phuongThuc");
                 if (pt == null || !PHUONG_THUC.contains(pt)) {
                     loi = "Vui lòng chọn phương thức thanh toán";
-                } else if (!invoiceDao.thanhToan(hoaDon.getId(), pt)) {
+                } else if (!invoiceDao.thanhToan(hoaDon.getId(), pt, tong)) {
                     loi = "Hóa đơn này đã được thanh toán";
                 }
             } else {
@@ -107,7 +107,9 @@ public class InvoiceServlet extends HttpServlet {
         for (RoomStay r : doanO) tienPhong += r.getThanhTien();
         long tienDichVu = 0;
         for (ServiceUsage u : dsDichVu) tienDichVu += u.getThanhTien();
-        long tong = tienPhong + tienDichVu;
+        long tong = (hoaDon.isDaThanhToan() && hoaDon.getTongTien() != null)
+                ? hoaDon.getTongTien()
+                : tienPhong + tienDichVu;
 
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
         req.setAttribute("danhSachUrl", danhSachUrl(req));

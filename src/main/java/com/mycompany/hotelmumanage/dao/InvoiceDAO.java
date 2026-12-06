@@ -32,6 +32,8 @@ public class InvoiceDAO {
                 h.setGiamGia(rs.getLong("giam_gia"));
                 h.setPhuongThuc(rs.getString("phuong_thuc"));
                 h.setTrangThai(rs.getString("trang_thai"));
+                long tt = rs.getLong("tong_tien");
+                h.setTongTien(rs.wasNull() ? null : tt);
                 h.setNgayTao(rs.getTimestamp("ngay_tao").toLocalDateTime());
                 return h;
             }
@@ -76,13 +78,14 @@ public class InvoiceDAO {
     }
 
     // Chỉ thanh toán được một lần. Trả về true nếu vừa thanh toán thành công.
-    public boolean thanhToan(int hoaDonId, String phuongThuc) throws SQLException {
-        String sql = "UPDATE hoa_don SET phuong_thuc = ?, trang_thai = 'DA_THANH_TOAN' "
+    public boolean thanhToan(int hoaDonId, String phuongThuc, long tongTien) throws SQLException {
+        String sql = "UPDATE hoa_don SET phuong_thuc = ?, tong_tien = ?, trang_thai = 'DA_THANH_TOAN' "
                 + "WHERE id = ? AND trang_thai = 'CHUA_THANH_TOAN'";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, phuongThuc);
-            ps.setInt(2, hoaDonId);
+            ps.setLong(2, tongTien);
+            ps.setInt(3, hoaDonId);
             return ps.executeUpdate() > 0;
         }
     }

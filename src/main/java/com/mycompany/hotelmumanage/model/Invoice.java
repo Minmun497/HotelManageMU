@@ -9,6 +9,7 @@ public class Invoice {
     private long giamGia;
     private String phuongThuc;   // TIEN_MAT / CHUYEN_KHOAN / null
     private String trangThai;    // CHUA_THANH_TOAN / DA_THANH_TOAN
+    private Long tongTien;
     private LocalDateTime ngayTao;
 
     public int getId() { return id; }
@@ -21,6 +22,8 @@ public class Invoice {
     public void setPhuongThuc(String phuongThuc) { this.phuongThuc = phuongThuc; }
     public String getTrangThai() { return trangThai; }
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
+    public Long getTongTien() { return tongTien; }
+    public void setTongTien(Long tongTien) { this.tongTien = tongTien; }
     public LocalDateTime getNgayTao() { return ngayTao; }
     public void setNgayTao(LocalDateTime ngayTao) { this.ngayTao = ngayTao; }
 

@@ -10,8 +10,8 @@ public class ServiceUsageDAO {
 
     // Thêm một dòng sử dụng dịch vụ. Trả về false nếu không thỏa điều kiện (không thêm gì).
     public boolean them(int datPhongId, int dichVuId, int soLuong, String ghiChu) throws SQLException {
-        String sql = "INSERT INTO dich_vu_su_dung (dat_phong_id, dich_vu_id, so_luong, ngay_su_dung, ghi_chu) "
-                + "SELECT d.id, v.id, ?, CURDATE(), ? FROM dat_phong d, dich_vu v "
+        String sql = "INSERT INTO dich_vu_su_dung (dat_phong_id, dich_vu_id, so_luong, don_gia, ngay_su_dung, ghi_chu) "
+                + "SELECT d.id, v.id, ?, v.don_gia, CURDATE(), ? FROM dat_phong d, dich_vu v "
                 + "WHERE d.id = ? AND d.trang_thai = 'DA_NHAN_PHONG' "
                 + "AND v.id = ? AND v.dang_ban = 1 AND v.loai = 'PHONG'";
         try (Connection c = DBConnection.getConnection();
@@ -25,7 +25,7 @@ public class ServiceUsageDAO {
     }
 
     public List<ServiceUsage> layTheoDatPhong(int datPhongId) throws SQLException {
-        String sql = "SELECT u.*, v.ten_dich_vu, v.don_gia FROM dich_vu_su_dung u "
+        String sql = "SELECT u.*, v.ten_dich_vu FROM dich_vu_su_dung u "
                 + "JOIN dich_vu v ON u.dich_vu_id = v.id WHERE u.dat_phong_id = ? ORDER BY u.id";
         List<ServiceUsage> ds = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
