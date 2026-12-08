@@ -1,9 +1,74 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 2 thg 11, 2026, 16:06:33
-    Author     : Dell
-*/
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Times New Roman", "Noto Serif", serif; color: #333; background: #fff; }
 
+/* Logo và nút dùng chung */
+.logo { text-align: center; }
+.logo h1 { font-size: 28px; font-weight: normal; letter-spacing: 1px; color: #222; }
+.logo span { font-size: 12px; letter-spacing: 5px; color: #555; }
+.btn { background: #c9a58e; color: #5a3a2a; padding: 18px 45px;
+       text-decoration: none; font-size: 16px; }
+.btn:hover { background: #b78f76; }
+
+/* Trang đăng nhập */
+.login-page { min-height: 100vh; display: flex; justify-content: center; align-items: center;
+              background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.65)),
+                          linear-gradient(135deg, #8b6b4a, #2e3b4e); }
+.login-box { width: 400px; max-width: 90%; background: #fff; padding: 40px 35px; text-align: center; }
+.login-box .logo { margin-bottom: 25px; }
+.login-box h2 { font-size: 24px; font-weight: normal; letter-spacing: 3px; margin-bottom: 25px; color: #222; }
+.login-box label { display: block; text-align: left; font-size: 14px; color: #555; margin-bottom: 6px; }
+.login-box input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd;
+                   background: #fafafa; font-family: inherit; font-size: 16px; }
+.login-box input:focus { outline: none; border-color: #c9a58e; }
+.login-box button { width: 100%; padding: 15px; border: none; background: #c9a58e; color: #5a3a2a;
+                    font-family: inherit; font-size: 16px; letter-spacing: 2px; cursor: pointer; }
+.login-box button:hover { background: #b78f76; }
+.login-error { background: #f8e3df; color: #a33; padding: 10px; margin-bottom: 20px; font-size: 14px; }
+
+/* Giao diện quản lý / lễ tân */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #2b2118; padding: 25px 0; flex-shrink: 0; }
+.sidebar .brand { text-align: center; padding: 0 20px 25px; margin-bottom: 15px;
+                  border-bottom: 1px solid rgba(255,255,255,.12); }
+.sidebar .brand h1 { font-size: 18px; font-weight: normal; letter-spacing: 1px; color: #fff; }
+.sidebar .brand span { font-size: 11px; letter-spacing: 5px; color: #c9a58e; }
+.sidebar a { display: block; padding: 14px 28px; color: #e8dccf; text-decoration: none;
+             font-size: 16px; border-left: 3px solid transparent; }
+.sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,.07);
+                                      border-left-color: #c9a58e; color: #fff; }
+
+.main { flex: 1; background: #f1f1ef; min-width: 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center;
+          background: #fff; padding: 18px 35px; border-bottom: 1px solid #e5e5e5; }
+.topbar h2 { font-size: 22px; font-weight: normal; letter-spacing: 1px; color: #222; }
+.topbar .user { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+.topbar .btn { padding: 10px 25px; font-size: 14px; }
+
+.content { padding: 35px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+         gap: 20px; margin-bottom: 30px; }
+.stat { background: #fff; border: 1px solid #e5e5e5; padding: 25px; }
+.stat .num { font-size: 34px; color: #5a3a2a; }
+.stat .label { font-size: 14px; color: #666; margin-top: 6px; }
+
+.panel { background: #fff; border: 1px solid #e5e5e5; padding: 25px; margin-bottom: 25px; }
+.panel h3 { font-size: 20px; font-weight: normal; letter-spacing: 1px; margin-bottom: 18px; }
+.quick { display: flex; gap: 12px; flex-wrap: wrap; }
+.quick a { background: #c9a58e; color: #5a3a2a; padding: 12px 22px;
+           text-decoration: none; font-size: 15px; }
+.quick a:hover { background: #b78f76; }
+
+.panel table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.panel th { text-align: left; padding: 12px; background: #f1f1ef; color: #555; font-weight: normal; }
+.panel td { padding: 12px; border-bottom: 1px solid #eee; }
+.panel td.empty { text-align: center; color: #999; }
+
+/* Thanh tìm kiếm và nút nhỏ trong từng mục */
+.toolbar { display: flex; justify-content: space-between; align-items: center;
+           gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.toolbar input { padding: 10px 14px; border: 1px solid #ddd; background: #fafafa;
+                 min-width: 260px; font-family: inherit; font-size: 15px; }
+.toolbar input:focus { outline: none; border-color: #c9a58e; }
+.btn-sm { display: inline-block; background: #c9a58e; color: #5a3a2a; padding: 10px 20px;
+          text-decoration: none; font-size: 15px; margin-left: 8px; }
+.btn-sm:hover { background: #b78f76; }
