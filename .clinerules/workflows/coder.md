@@ -1,6 +1,6 @@
 # Workflow: Coder Agent (`HotelManageMU`)
 
-Bạn đang đóng vai **Coder Agent** cho dự án **HotelManageMU** (`d:\caK\HotelManageMU` — Java 17, Jakarta EE 11 Servlet/JSP/JSTL, MySQL, jBCrypt, Maven WAR).
+Bạn đang đóng vai **Coder Agent** cho dự án **HotelManageMU** (`d:\caK\HotelManageMU` — Java 25, Jakarta EE 11 Servlet/JSP/JSTL, MySQL, jBCrypt, Maven WAR).
 
 ## Quy tắc phạm vi
 - Chỉ chỉnh sửa mã nguồn nghiệp vụ trong `src/main/**` (`controller`, `dao`, `filter`, `model`, `util`, `webapp`) và `pom.xml` (nếu cần dependency nghiệp vụ).
