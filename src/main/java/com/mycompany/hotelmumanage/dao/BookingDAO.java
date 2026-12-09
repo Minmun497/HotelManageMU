@@ -70,36 +70,53 @@ public class BookingDAO {
         }
     }
     
-    public List<Booking> timKiem(String trangThai) throws SQLException {
-    String sql = "SELECT d.*, k.ho_ten, p.so_phong FROM dat_phong d "
+    private static final String SELECT_JOIN = "SELECT d.*, k.ho_ten, p.so_phong FROM dat_phong d "
             + "JOIN khach_hang k ON d.khach_hang_id = k.id "
-            + "JOIN phong p ON d.phong_id = p.id "
-            + (trangThai.isEmpty() ? "" : "WHERE d.trang_thai = ? ")
-            + "ORDER BY d.id DESC";
-    List<Booking> ds = new ArrayList<>();
-    try (Connection c = DBConnection.getConnection();
-         PreparedStatement ps = c.prepareStatement(sql)) {
-        if (!trangThai.isEmpty()) ps.setString(1, trangThai);
-        try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Booking b = new Booking();
-                b.setId(rs.getInt("id"));
-                b.setKhachHangId(rs.getInt("khach_hang_id"));
-                b.setPhongId(rs.getInt("phong_id"));
-                int nv = rs.getInt("nhan_vien_id");
-                b.setNhanVienId(rs.wasNull() ? null : nv);
-                b.setNgayDen(rs.getTimestamp("ngay_den").toLocalDateTime());
-                b.setNgayDi(rs.getTimestamp("ngay_di").toLocalDateTime());
-                b.setTienCoc(rs.getLong("tien_coc"));
-                b.setTrangThai(rs.getString("trang_thai"));
-                b.setNguon(rs.getString("nguon"));
-                b.setTenKhach(rs.getString("ho_ten"));
-                b.setSoPhong(rs.getString("so_phong"));
-                ds.add(b);
+            + "JOIN phong p ON d.phong_id = p.id ";
+
+    private Booking doc(ResultSet rs) throws SQLException {
+        Booking b = new Booking();
+        b.setId(rs.getInt("id"));
+        b.setKhachHangId(rs.getInt("khach_hang_id"));
+        b.setPhongId(rs.getInt("phong_id"));
+        int nv = rs.getInt("nhan_vien_id");
+        b.setNhanVienId(rs.wasNull() ? null : nv);
+        b.setNgayDen(rs.getTimestamp("ngay_den").toLocalDateTime());
+        b.setNgayDi(rs.getTimestamp("ngay_di").toLocalDateTime());
+        b.setTienCoc(rs.getLong("tien_coc"));
+        b.setTrangThai(rs.getString("trang_thai"));
+        b.setNguon(rs.getString("nguon"));
+        b.setTenKhach(rs.getString("ho_ten"));
+        b.setSoPhong(rs.getString("so_phong"));
+        return b;
+    }
+
+    public Booking layTheoId(int id) throws SQLException {
+        String sql = SELECT_JOIN + "WHERE d.id = ?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? doc(rs) : null;
             }
         }
     }
-    return ds;
+
+    public List<Booking> timKiem(String trangThai) throws SQLException {
+        String sql = SELECT_JOIN
+                + (trangThai.isEmpty() ? "" : "WHERE d.trang_thai = ? ")
+                + "ORDER BY d.id DESC";
+        List<Booking> ds = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            if (!trangThai.isEmpty()) ps.setString(1, trangThai);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(doc(rs));
+                }
+            }
+        }
+        return ds;
     }
 
 // Đổi trạng thái chỉ khi trạng thái hiện tại nằm trong danh sách cho phép. Trả về true nếu đổi được.

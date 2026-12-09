@@ -92,11 +92,10 @@ public class InvoiceServlet extends HttpServlet {
 
     // Nạp đặt phòng, hóa đơn, các dòng tiền và tổng. Trả false nếu đặt phòng không tồn tại hoặc chưa trả phòng.
     private boolean chuanBi(HttpServletRequest req, int datPhongId) throws SQLException {
-        Booking booking = null;
-        for (Booking b : bookingDao.timKiem("DA_TRA_PHONG")) {
-            if (b.getId() == datPhongId) booking = b;
+        Booking booking = bookingDao.layTheoId(datPhongId);
+        if (booking == null || !"DA_TRA_PHONG".equals(booking.getTrangThai())) {
+            return false;
         }
-        if (booking == null) return false;
 
         invoiceDao.taoNeuChuaCo(datPhongId);
         Invoice hoaDon = invoiceDao.layTheoDatPhong(datPhongId);

@@ -26,7 +26,8 @@ public class ManageServiceServlet extends HttpServlet {
             if ("them".equals(action)) {
                 hienForm(req, resp);
             } else if ("sua".equals(action)) {
-                Service s = dao.layTheoId(Integer.parseInt(req.getParameter("id")));
+                int id = soNguyen(req.getParameter("id"), 0);
+                Service s = (id > 0) ? dao.layTheoId(id) : null;
                 if (s == null) {
                     resp.sendRedirect(req.getContextPath() + "/quanly/dichvu");
                     return;
@@ -36,7 +37,7 @@ public class ManageServiceServlet extends HttpServlet {
             } else {
                 hienDanhSach(req, resp);
             }
-        } catch (SQLException | NumberFormatException e) {
+        } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
@@ -47,44 +48,66 @@ public class ManageServiceServlet extends HttpServlet {
         try {
             String action = req.getParameter("action");
             if ("xoa".equals(action)) {
-                try {
-                    dao.xoa(Integer.parseInt(req.getParameter("id")));
-                } catch (SQLIntegrityConstraintViolationException e) {
-                    req.setAttribute("loi", "Không xóa được: dịch vụ đã được sử dụng. Hãy bỏ tick \"Đang bán\" để ngừng bán.");
-                    hienDanhSach(req, resp);
-                    return;
+                int id = soNguyen(req.getParameter("id"), 0);
+                if (id > 0) {
+                    try {
+                        dao.xoa(id);
+                    } catch (SQLIntegrityConstraintViolationException e) {
+                        req.setAttribute("loi", "Không xóa được: dịch vụ đã được sử dụng. Hãy bỏ tick \"Đang bán\" để ngừng bán.");
+                        hienDanhSach(req, resp);
+                        return;
+                    }
                 }
             } else if ("luu".equals(action)) {
                 Service s = new Service();
-                s.setTenDichVu(req.getParameter("tenDichVu").trim());
+                String tenRaw = req.getParameter("tenDichVu");
+                s.setTenDichVu(tenRaw == null ? "" : tenRaw.trim());
                 s.setLoai(req.getParameter("loai"));
                 s.setDangBan(req.getParameter("dangBan") != null);
-                String idStr = req.getParameter("id");
-                if (idStr != null && !idStr.isEmpty()) s.setId(Integer.parseInt(idStr));
 
                 String loi = null;
+                String idStr = req.getParameter("id");
+                if (idStr != null && !idStr.trim().isEmpty()) {
+                    try {
+                        s.setId(Integer.parseInt(idStr.trim()));
+                    } catch (NumberFormatException e) {
+                        loi = "ID dịch vụ không hợp lệ";
+                    }
+                }
+
+                String donGiaRaw = req.getParameter("donGia");
                 try {
-                    s.setDonGia(Long.parseLong(req.getParameter("donGia").trim()));
-                    if (s.getTenDichVu().isEmpty()) loi = "Tên dịch vụ không được để trống";
-                    else if (s.getTenDichVu().length() > 100) loi = "Tên dịch vụ tối đa 100 ký tự";
-                    else if (!LOAI.contains(s.getLoai())) loi = "Loại dịch vụ không hợp lệ";
-                    else if (s.getDonGia() <= 0 || s.getDonGia() > 999_999_999_999L) loi = "Đơn giá phải từ 1 đến 999.999.999.999";
+                    s.setDonGia(Long.parseLong(donGiaRaw == null ? "" : donGiaRaw.trim()));
+                    if (loi == null) {
+                        if (s.getTenDichVu().isEmpty()) loi = "Tên dịch vụ không được để trống";
+                        else if (s.getTenDichVu().length() > 100) loi = "Tên dịch vụ tối đa 100 ký tự";
+                        else if (!LOAI.contains(s.getLoai())) loi = "Loại dịch vụ không hợp lệ";
+                        else if (s.getDonGia() <= 0 || s.getDonGia() > 999_999_999_999L) loi = "Đơn giá phải từ 1 đến 999.999.999.999";
+                    }
                 } catch (NumberFormatException e) {
-                    loi = "Đơn giá phải là số";
+                    if (loi == null) loi = "Đơn giá phải là số";
                 }
 
                 if (loi != null) {
                     req.setAttribute("loi", loi);
                     req.setAttribute("dichVu", s);
-                    req.setAttribute("donGiaNhap", req.getParameter("donGia"));   // thêm dòng này
+                    req.setAttribute("donGiaNhap", donGiaRaw);
                     hienForm(req, resp);
-                return;
+                    return;
                 }
                 if (s.getId() == 0) dao.them(s); else dao.sua(s);
             }
             resp.sendRedirect(req.getContextPath() + "/quanly/dichvu");
-        } catch (SQLException | NumberFormatException e) {
+        } catch (SQLException e) {
             throw new ServletException(e);
+        }
+    }
+
+    private int soNguyen(String s, int macDinh) {
+        try {
+            return Integer.parseInt(s == null ? "" : s.trim());
+        } catch (NumberFormatException e) {
+            return macDinh;
         }
     }
 

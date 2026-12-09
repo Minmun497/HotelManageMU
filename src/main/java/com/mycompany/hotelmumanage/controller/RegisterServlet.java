@@ -21,18 +21,23 @@ public class RegisterServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        String tenDangNhap = req.getParameter("tenDangNhap").trim();
+        String tenDangNhap = cat(req.getParameter("tenDangNhap"));
         String matKhau = req.getParameter("matKhau");
+        if (matKhau == null) matKhau = "";
         String xacNhan = req.getParameter("xacNhanMatKhau");
-        String hoTen = req.getParameter("hoTen").trim();
-        String sdt = req.getParameter("sdt").trim();
-        String email = req.getParameter("email").trim();
+        String hoTen = cat(req.getParameter("hoTen"));
+        String sdt = cat(req.getParameter("sdt"));
+        String email = cat(req.getParameter("email"));
 
         String loi = null;
         try {
             UserDAO dao = new UserDAO();
             if (tenDangNhap.isEmpty() || hoTen.isEmpty() || sdt.isEmpty() || matKhau.isEmpty()) {
                 loi = "Vui lòng điền đủ họ tên, SĐT, tên đăng nhập và mật khẩu";
+            } else if (!sdt.matches("0\\d{9}")) {
+                loi = "SĐT phải gồm đúng 10 chữ số, bắt đầu bằng 0";
+            } else if (!email.isEmpty() && !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                loi = "Email không hợp lệ";
             } else if (matKhau.length() < 6) {
                 loi = "Mật khẩu phải từ 6 ký tự trở lên";
             } else if (!matKhau.equals(xacNhan)) {
@@ -40,7 +45,7 @@ public class RegisterServlet extends HttpServlet {
             } else if (dao.tonTaiTenDangNhap(tenDangNhap)) {
                 loi = "Tên đăng nhập đã được dùng";
             } else if (dao.tonTaiSdt(sdt)) {
-                loi = "Số điện thoại đã được đăng ký";
+                loi = "SĐT đã được sử dụng, vui lòng liên hệ lễ tân";
             }
 
             if (loi != null) {
@@ -49,10 +54,14 @@ public class RegisterServlet extends HttpServlet {
                 return;
             }
 
-            dao.dangKyKhach(tenDangNhap, matKhau, hoTen, sdt, email);
+            dao.dangKyKhach(tenDangNhap, matKhau, hoTen, sdt, email.isEmpty() ? null : email);
             resp.sendRedirect(req.getContextPath() + "/login?dk=ok");
         } catch (SQLException e) {
             throw new ServletException(e);
         }
+    }
+
+    private String cat(String s) {
+        return s == null ? "" : s.trim();
     }
 }

@@ -32,9 +32,9 @@ public class AuthFilter implements Filter {
         String path = req.getRequestURI().substring(req.getContextPath().length());
         String vaiTro = user.getVaiTro();
 
-        boolean hopLe = (path.startsWith("/quanly/") && vaiTro.equals("QUAN_LY"))
-                || (path.startsWith("/letan/") && vaiTro.equals("LE_TAN"))
-                || (path.startsWith("/khach/") && vaiTro.equals("KHACH_HANG"));
+        boolean hopLe = (path.startsWith("/quanly/") && "QUAN_LY".equals(vaiTro))
+                || (path.startsWith("/letan/") && "LE_TAN".equals(vaiTro))
+                || (path.startsWith("/khach/") && "KHACH_HANG".equals(vaiTro));
 
         if (!hopLe) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);

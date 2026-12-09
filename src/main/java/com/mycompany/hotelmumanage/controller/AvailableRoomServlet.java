@@ -24,7 +24,6 @@ public class AvailableRoomServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
-        req.setAttribute("base", req.getContextPath() + req.getServletPath());
         req.setAttribute("datPhongBase", req.getContextPath() + req.getServletPath().replace("phongtrong", "datphong"));   // <-- dòng mới
         try {
             req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());

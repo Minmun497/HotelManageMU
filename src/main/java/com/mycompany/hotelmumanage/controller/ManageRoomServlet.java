@@ -28,12 +28,18 @@ public class ManageRoomServlet extends HttpServlet {
             if ("them".equals(action)) {
                 hienForm(req, resp);
             } else if ("sua".equals(action)) {
-                req.setAttribute("phong", dao.layTheoId(Integer.parseInt(req.getParameter("id"))));
+                int id = soNguyen(req.getParameter("id"), 0);
+                Room r = (id > 0) ? dao.layTheoId(id) : null;
+                if (r == null) {
+                    resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                    return;
+                }
+                req.setAttribute("phong", r);
                 hienForm(req, resp);
             } else {
                 hienDanhSach(req, resp);
             }
-        } catch (SQLException | NumberFormatException e) {
+        } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
@@ -44,32 +50,52 @@ public class ManageRoomServlet extends HttpServlet {
         try {
             String action = req.getParameter("action");
             if ("xoa".equals(action)) {
-                try {
-                    dao.xoa(Integer.parseInt(req.getParameter("id")));
-                } catch (SQLIntegrityConstraintViolationException e) {
-                    req.setAttribute("loi", "Không xóa được: phòng này đã có lịch sử đặt hoặc sử dụng");
-                    hienDanhSach(req, resp);
-                    return;
+                int id = soNguyen(req.getParameter("id"), 0);
+                if (id > 0) {
+                    try {
+                        dao.xoa(id);
+                    } catch (SQLIntegrityConstraintViolationException e) {
+                        req.setAttribute("loi", "Không xóa được: phòng này đã có lịch sử đặt hoặc sử dụng");
+                        hienDanhSach(req, resp);
+                        return;
+                    }
                 }
             } else if ("luu".equals(action)) {
                 Room r = new Room();
-                r.setSoPhong(req.getParameter("soPhong").trim());
+                String soPhongRaw = req.getParameter("soPhong");
+                r.setSoPhong(soPhongRaw == null ? "" : soPhongRaw.trim());
                 r.setTrangThai(req.getParameter("trangThai"));
 
                 String loi = null;
+                String tangRaw = req.getParameter("tang");
+                String tangStr = (tangRaw == null) ? "" : tangRaw.trim();
+                if (!tangStr.isEmpty()) {
+                    try {
+                        r.setTang(Integer.valueOf(tangStr));
+                    } catch (NumberFormatException e) {
+                        loi = "Tầng phải là số";
+                    }
+                }
+
+                String loaiStr = req.getParameter("loaiPhongId");
                 try {
-                    String tangStr = req.getParameter("tang").trim();
-                    r.setTang(tangStr.isEmpty() ? null : Integer.valueOf(tangStr));
-                    r.setLoaiPhongId(Integer.parseInt(req.getParameter("loaiPhongId")));
+                    r.setLoaiPhongId(Integer.parseInt(loaiStr == null ? "" : loaiStr.trim()));
                 } catch (NumberFormatException e) {
-                    loi = "Tầng phải là số và phải chọn loại phòng";
+                    if (loi == null) loi = "Tầng phải là số và phải chọn loại phòng";
                 }
 
                 String idStr = req.getParameter("id");
-                if (idStr != null && !idStr.isEmpty()) r.setId(Integer.parseInt(idStr));
+                if (idStr != null && !idStr.trim().isEmpty()) {
+                    try {
+                        r.setId(Integer.parseInt(idStr.trim()));
+                    } catch (NumberFormatException e) {
+                        if (loi == null) loi = "ID phòng không hợp lệ";
+                    }
+                }
 
                 if (loi == null) {
                     if (r.getSoPhong().isEmpty()) loi = "Số phòng không được để trống";
+                    else if (r.getLoaiPhongId() <= 0) loi = "Vui lòng chọn loại phòng";
                     else if (!TRANG_THAI.contains(r.getTrangThai())) loi = "Trạng thái không hợp lệ";
                     else if (dao.tonTaiSoPhong(r.getSoPhong(), r.getId())) loi = "Số phòng đã tồn tại";
                 }
@@ -77,7 +103,7 @@ public class ManageRoomServlet extends HttpServlet {
                 if (loi != null) {
                     req.setAttribute("loi", loi);
                     req.setAttribute("phong", r);
-                    req.setAttribute("tangNhap", req.getParameter("tang"));
+                    req.setAttribute("tangNhap", tangRaw);
                     hienForm(req, resp);
                     return;
                 }
@@ -89,7 +115,7 @@ public class ManageRoomServlet extends HttpServlet {
         }
     }
 
-    private static final int SO_DONG = 2;   // số phòng mỗi trang (đặt cạnh TRANG_THAI)
+    private static final int SO_DONG = 10;   // số phòng mỗi trang (đặt cạnh TRANG_THAI)
 
 private int soNguyen(String s, int macDinh) {
     try {

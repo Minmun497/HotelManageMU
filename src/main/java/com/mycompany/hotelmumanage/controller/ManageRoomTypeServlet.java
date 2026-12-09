@@ -10,10 +10,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.List;
 
 @WebServlet("/quanly/loaiphong")
 public class ManageRoomTypeServlet extends HttpServlet {
 
+    private static final List<String> HINH_THUC = List.of("QUA_DEM", "THEO_GIO");
     private final RoomTypeDAO dao = new RoomTypeDAO();
 
     @Override
@@ -24,13 +26,18 @@ public class ManageRoomTypeServlet extends HttpServlet {
             if ("them".equals(action)) {
                 hienForm(req, resp);
             } else if ("sua".equals(action)) {
-                int id = Integer.parseInt(req.getParameter("id"));
-                req.setAttribute("loaiPhong", dao.layTheoId(id));
+                int id = soNguyen(req.getParameter("id"), 0);
+                RoomType r = (id > 0) ? dao.layTheoId(id) : null;
+                if (r == null) {
+                    resp.sendRedirect(req.getContextPath() + "/quanly/loaiphong");
+                    return;
+                }
+                req.setAttribute("loaiPhong", r);
                 hienForm(req, resp);
             } else {
                 hienDanhSach(req, resp);
             }
-        } catch (SQLException | NumberFormatException e) {
+        } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
@@ -41,38 +48,54 @@ public class ManageRoomTypeServlet extends HttpServlet {
         try {
             String action = req.getParameter("action");
             if ("xoa".equals(action)) {
-                try {
-                    dao.xoa(Integer.parseInt(req.getParameter("id")));
-                } catch (SQLIntegrityConstraintViolationException e) {
-                    req.setAttribute("loi", "Không xóa được: loại phòng này đang có phòng sử dụng");
-                    hienDanhSach(req, resp);
-                    return;
+                int id = soNguyen(req.getParameter("id"), 0);
+                if (id > 0) {
+                    try {
+                        dao.xoa(id);
+                    } catch (SQLIntegrityConstraintViolationException e) {
+                        req.setAttribute("loi", "Không xóa được: loại phòng này đang có phòng sử dụng");
+                        hienDanhSach(req, resp);
+                        return;
+                    }
                 }
             } else if ("luu".equals(action)) {
                 RoomType r = new RoomType();
-                r.setTenLoai(req.getParameter("tenLoai").trim());
+                String tenLoaiRaw = req.getParameter("tenLoai");
+                String moTaRaw = req.getParameter("moTa");
+                r.setTenLoai(tenLoaiRaw == null ? "" : tenLoaiRaw.trim());
                 r.setHinhThuc(req.getParameter("hinhThuc"));
-                r.setMoTa(req.getParameter("moTa").trim());
+                r.setMoTa(moTaRaw == null ? "" : moTaRaw.trim());
 
                 String loi = null;
-                try {
-                    r.setDonGia(Long.parseLong(req.getParameter("donGia")));
-                    r.setSucChua(Integer.parseInt(req.getParameter("sucChua")));
-                    if (r.getTenLoai().isEmpty()) loi = "Tên loại phòng không được để trống";
-                    else if (r.getDonGia() <= 0) loi = "Đơn giá phải lớn hơn 0";
-                    else if (r.getSucChua() <= 0) loi = "Sức chứa phải lớn hơn 0";
-                } catch (NumberFormatException e) {
-                    loi = "Đơn giá và sức chứa phải là số";
+                String idStr = req.getParameter("id");
+                if (idStr != null && !idStr.trim().isEmpty()) {
+                    try {
+                        r.setId(Integer.parseInt(idStr.trim()));
+                    } catch (NumberFormatException e) {
+                        loi = "ID loại phòng không hợp lệ";
+                    }
                 }
 
-                String idStr = req.getParameter("id");
-                if (idStr != null && !idStr.isEmpty()) r.setId(Integer.parseInt(idStr));
+                String donGiaRaw = req.getParameter("donGia");
+                String sucChuaRaw = req.getParameter("sucChua");
+                try {
+                    r.setDonGia(Long.parseLong(donGiaRaw == null ? "" : donGiaRaw.trim()));
+                    r.setSucChua(Integer.parseInt(sucChuaRaw == null ? "" : sucChuaRaw.trim()));
+                    if (loi == null) {
+                        if (r.getTenLoai().isEmpty()) loi = "Tên loại phòng không được để trống";
+                        else if (!HINH_THUC.contains(r.getHinhThuc())) loi = "Hình thức thuê không hợp lệ";
+                        else if (r.getDonGia() <= 0) loi = "Đơn giá phải lớn hơn 0";
+                        else if (r.getSucChua() <= 0) loi = "Sức chứa phải lớn hơn 0";
+                    }
+                } catch (NumberFormatException e) {
+                    if (loi == null) loi = "Đơn giá và sức chứa phải là số";
+                }
 
                 if (loi != null) {
                     req.setAttribute("loi", loi);
                     req.setAttribute("loaiPhong", r);
-                    req.setAttribute("donGiaNhap", req.getParameter("donGia")); 
-                    req.setAttribute("sucChuaNhap", req.getParameter("sucChua"));
+                    req.setAttribute("donGiaNhap", donGiaRaw);
+                    req.setAttribute("sucChuaNhap", sucChuaRaw);
                     hienForm(req, resp);
                     return;
                 }
@@ -81,6 +104,14 @@ public class ManageRoomTypeServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/quanly/loaiphong");
         } catch (SQLException e) {
             throw new ServletException(e);
+        }
+    }
+
+    private int soNguyen(String s, int macDinh) {
+        try {
+            return Integer.parseInt(s == null ? "" : s.trim());
+        } catch (NumberFormatException e) {
+            return macDinh;
         }
     }
 
