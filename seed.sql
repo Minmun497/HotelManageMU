@@ -1,0 +1,164 @@
+-- MySQL dump 10.13  Distrib 9.7.1, for Win64 (x86_64)
+--
+-- Host: localhost    Database: hotelmanagemu
+-- ------------------------------------------------------
+-- Server version	9.7.1
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
+SET @@SESSION.SQL_LOG_BIN= 0;
+
+--
+-- GTID state at the beginning of the backup 
+--
+
+
+--
+-- Dumping data for table `dat_phong`
+--
+
+LOCK TABLES `dat_phong` WRITE;
+/*!40000 ALTER TABLE `dat_phong` DISABLE KEYS */;
+INSERT INTO `dat_phong` VALUES (6,1,1,1,'2026-11-30 14:00:00','2026-12-03 12:00:00',200000,'HUY','KHACH'),(7,1,1,2,'2026-11-30 14:00:00','2026-12-03 12:00:00',200000,'HUY','LE_TAN'),(8,1,1,2,'2026-11-30 14:00:00','2026-12-03 12:00:00',200000,'HUY','LE_TAN'),(9,3,1,1,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(10,1,2,1,'2026-11-25 14:00:00','2026-11-26 12:00:00',300000,'DA_TRA_PHONG','LE_TAN'),(11,1,1,2,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(12,3,2,2,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'HUY','LE_TAN'),(13,3,1,1,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(14,1,1,1,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(15,1,1,1,'2026-11-25 14:00:00','2026-11-26 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(16,1,1,1,'2026-11-26 14:00:00','2026-11-27 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(17,3,1,1,'2026-11-26 14:00:00','2026-11-28 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(18,1,1,1,'2026-11-26 14:00:00','2026-11-28 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(19,1,1,1,'2026-11-26 14:00:00','2026-11-28 12:00:00',800000,'DA_TRA_PHONG','LE_TAN'),(20,1,1,1,'2026-12-01 14:00:00','2026-12-02 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(21,1,1,1,'2026-12-06 14:00:00','2026-12-07 12:00:00',200000,'DA_TRA_PHONG','LE_TAN'),(22,1,1,1,'2026-12-08 14:00:00','2026-12-09 12:00:00',200000,'DA_NHAN_PHONG','LE_TAN');
+/*!40000 ALTER TABLE `dat_phong` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `dich_vu`
+--
+
+LOCK TABLES `dich_vu` WRITE;
+/*!40000 ALTER TABLE `dich_vu` DISABLE KEYS */;
+INSERT INTO `dich_vu` VALUES (1,'Giặt ủi','PHONG',60000,1),(2,'Ăn sáng tại phòng','PHONG',80000,1),(3,'Massage','SPA',300000,1),(4,'Xông hơi','SPA',150000,1),(5,'Trang trí phòng họp','PHONG_HOP',150000,1),(6,'Đưa đón sân bay','DUA_DON',250000,1),(7,'Đưa đón trong thành phố','DUA_DON',100000,1);
+/*!40000 ALTER TABLE `dich_vu` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `dich_vu_su_dung`
+--
+
+LOCK TABLES `dich_vu_su_dung` WRITE;
+/*!40000 ALTER TABLE `dich_vu_su_dung` DISABLE KEYS */;
+INSERT INTO `dich_vu_su_dung` VALUES (1,14,1,2,50000,'2026-11-25',NULL,'giặt sạch vào','MOI'),(3,14,2,1,80000,'2026-11-25',NULL,NULL,'MOI'),(4,14,2,1,80000,'2026-11-25',NULL,NULL,'MOI'),(9,16,1,2,50000,'2026-11-26',NULL,NULL,'MOI'),(10,16,2,1,80000,'2026-11-26',NULL,NULL,'MOI'),(11,20,2,1,80000,'2026-12-01',NULL,'dsgsga','MOI'),(12,20,1,2,50000,'2026-12-01',NULL,NULL,'MOI'),(13,21,1,2,50000,'2026-12-06',NULL,NULL,'MOI');
+/*!40000 ALTER TABLE `dich_vu_su_dung` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `gia_han`
+--
+
+LOCK TABLES `gia_han` WRITE;
+/*!40000 ALTER TABLE `gia_han` DISABLE KEYS */;
+/*!40000 ALTER TABLE `gia_han` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `hoa_don`
+--
+
+LOCK TABLES `hoa_don` WRITE;
+/*!40000 ALTER TABLE `hoa_don` DISABLE KEYS */;
+INSERT INTO `hoa_don` VALUES (1,15,0,NULL,'TIEN_MAT','DA_THANH_TOAN','2026-11-26 16:59:42'),(5,16,0,NULL,'TIEN_MAT','DA_THANH_TOAN','2026-11-26 17:01:51'),(11,17,50000,NULL,'TIEN_MAT','DA_THANH_TOAN','2026-11-26 17:09:49'),(22,18,0,NULL,'TIEN_MAT','DA_THANH_TOAN','2026-11-26 17:12:46'),(28,19,0,NULL,'TIEN_MAT','DA_THANH_TOAN','2026-11-26 17:16:10'),(32,20,0,2180000,'TIEN_MAT','DA_THANH_TOAN','2026-12-06 20:10:23'),(36,21,0,500000,'TIEN_MAT','DA_THANH_TOAN','2026-12-06 20:12:33');
+/*!40000 ALTER TABLE `hoa_don` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `khach_hang`
+--
+
+LOCK TABLES `khach_hang` WRITE;
+/*!40000 ALTER TABLE `khach_hang` DISABLE KEYS */;
+INSERT INTO `khach_hang` VALUES (1,'Ngô Gia Minh',NULL,'0386974967','ngogiaminh04092007@gmail.com',NULL,3),(3,'Nguyễn Văn B',NULL,'0345625678',NULL,NULL,NULL),(5,'Nguyễn Văn A',NULL,'0912345678',NULL,NULL,4);
+/*!40000 ALTER TABLE `khach_hang` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `lich_su_phong`
+--
+
+LOCK TABLES `lich_su_phong` WRITE;
+/*!40000 ALTER TABLE `lich_su_phong` DISABLE KEYS */;
+INSERT INTO `lich_su_phong` VALUES (1,9,1,'2026-11-25 15:51:08','2026-11-25 15:54:54',400000),(2,10,2,'2026-11-25 15:57:19','2026-11-25 15:57:44',400000),(3,11,1,'2026-11-25 16:00:10','2026-11-25 16:00:30',400000),(4,13,1,'2026-11-25 16:01:43','2026-11-25 16:01:47',400000),(5,14,1,'2026-11-25 16:17:35','2026-11-25 16:24:29',400000),(6,15,1,'2026-11-25 16:26:55','2026-11-26 16:59:43',400000),(7,16,1,'2026-11-26 17:01:04','2026-11-26 17:01:51',400000),(8,17,1,'2026-11-22 17:06:26','2026-11-26 17:09:50',400000),(9,18,1,'2026-11-26 17:12:39','2026-11-26 17:12:46',400000),(10,19,1,'2026-11-26 17:16:00','2026-11-26 17:16:11',400000),(11,20,1,'2026-12-01 13:52:49','2026-12-06 20:10:24',400000),(12,21,1,'2026-12-06 20:11:39','2026-12-06 20:12:34',400000),(13,22,1,'2026-12-08 13:44:56',NULL,400000);
+/*!40000 ALTER TABLE `lich_su_phong` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `loai_phong`
+--
+
+LOCK TABLES `loai_phong` WRITE;
+/*!40000 ALTER TABLE `loai_phong` DISABLE KEYS */;
+INSERT INTO `loai_phong` VALUES (1,'Phòng đơn','QUA_DEM',400000,1,'1 giường đơn'),(2,'Phòng đôi','QUA_DEM',600000,2,'1 giường đôi'),(3,'Phòng gia đình','QUA_DEM',900000,4,'2 giường đôi'),(4,'Phòng họp nhỏ','THEO_GIO',200000,10,'Phòng họp tối đa 10 người'),(5,'Phòng họp lớn','THEO_GIO',400000,30,'Phòng họp tối đa 30 người');
+/*!40000 ALTER TABLE `loai_phong` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `nhan_vien`
+--
+
+LOCK TABLES `nhan_vien` WRITE;
+/*!40000 ALTER TABLE `nhan_vien` DISABLE KEYS */;
+INSERT INTO `nhan_vien` VALUES (1,'Nguyễn Văn A','0900000001','Quản lý',1),(2,'Trần Thị B','0900000002','Lễ tân',2);
+/*!40000 ALTER TABLE `nhan_vien` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `phong`
+--
+
+LOCK TABLES `phong` WRITE;
+/*!40000 ALTER TABLE `phong` DISABLE KEYS */;
+INSERT INTO `phong` VALUES (1,'101',1,'DANG_O',1),(2,'102',1,'TRONG',1),(3,'201',2,'TRONG',2),(4,'202',2,'TRONG',2),(5,'301',3,'TRONG',3),(6,'H01',1,'TRONG',4),(7,'H02',1,'TRONG',5);
+/*!40000 ALTER TABLE `phong` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `phong_thiet_bi`
+--
+
+LOCK TABLES `phong_thiet_bi` WRITE;
+/*!40000 ALTER TABLE `phong_thiet_bi` DISABLE KEYS */;
+INSERT INTO `phong_thiet_bi` VALUES (1,1,1,1,'TOT',NULL),(2,1,2,1,'TOT',NULL),(3,2,1,1,'TOT',NULL),(4,2,2,1,'TOT',NULL),(5,3,1,1,'TOT',NULL),(6,3,2,1,'TOT',NULL),(7,3,3,1,'TOT',NULL),(8,4,1,1,'TOT',NULL),(9,4,2,1,'TOT',NULL),(10,4,3,1,'TOT',NULL),(11,5,1,2,'TOT',NULL),(12,5,2,2,'TOT',NULL),(13,5,3,1,'TOT',NULL),(14,6,4,1,'TOT',NULL),(15,6,5,1,'TOT',NULL),(16,7,4,1,'TOT',NULL),(17,7,5,2,'TOT',NULL),(18,7,6,4,'TOT',NULL);
+/*!40000 ALTER TABLE `phong_thiet_bi` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `tai_khoan`
+--
+
+LOCK TABLES `tai_khoan` WRITE;
+/*!40000 ALTER TABLE `tai_khoan` DISABLE KEYS */;
+INSERT INTO `tai_khoan` VALUES (1,'quanly','$2a$10$XcKVhezVuO8rwol9bbyeuuKDO7itkYOwdcb5LNhbmBQ5DcJSdfdWa','QUAN_LY','HOAT_DONG'),(2,'letan01','$2a$10$XcKVhezVuO8rwol9bbyeuuKDO7itkYOwdcb5LNhbmBQ5DcJSdfdWa','LE_TAN','HOAT_DONG'),(3,'min497','$2a$10$v.0e7arilQzgTAYKrs5q1eeqPOaWRAfKOKBAfvbPVNtT7rQtyEEri','KHACH_HANG','HOAT_DONG'),(4,'A123','$2a$10$Me.6Fad1ZG7kGRhS7xW5/.boa0YJqDd3tRh00SpkjXz0iATTmk1iS','KHACH_HANG','HOAT_DONG');
+/*!40000 ALTER TABLE `tai_khoan` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `thiet_bi`
+--
+
+LOCK TABLES `thiet_bi` WRITE;
+/*!40000 ALTER TABLE `thiet_bi` DISABLE KEYS */;
+INSERT INTO `thiet_bi` VALUES (1,'Tivi','Điện tử','Tivi màn hình phẳng'),(2,'Điều hòa','Điện lạnh','Điều hòa 2 chiều'),(3,'Tủ lạnh mini','Điện lạnh','Tủ lạnh mini trong phòng'),(4,'Máy chiếu','Điện tử','Máy chiếu phòng họp'),(5,'Bảng trắng','Văn phòng','Bảng trắng kèm bút'),(6,'Micro','Điện tử','Micro không dây');
+/*!40000 ALTER TABLE `thiet_bi` ENABLE KEYS */;
+UNLOCK TABLES;
+SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-09 16:47:52
