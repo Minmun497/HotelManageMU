@@ -12,11 +12,11 @@
         <c:forEach var="r" items="${dsLoaiPhong}">
             <tr>
                 <td>${r.id}</td>
-                <td>${r.tenLoai}</td>
+                <td><c:out value="${r.tenLoai}"/></td>
                 <td>${r.hinhThuc}</td>
                 <td>${r.donGia}</td>
                 <td>${r.sucChua}</td>
-                <td>${r.moTa}</td>
+                <td><c:out value="${r.moTa}"/></td>
                 <td>
                     <a href="${pageContext.request.contextPath}/quanly/loaiphong?action=sua&id=${r.id}">Sửa</a>
                     <form action="${pageContext.request.contextPath}/quanly/loaiphong" method="post" style="display:inline"

@@ -9,7 +9,7 @@
     <form action="${pageContext.request.contextPath}/quanly/loaiphong" method="post">
         <input type="hidden" name="action" value="luu">
         <input type="hidden" name="id" value="${loaiPhong.id == 0 ? '' : loaiPhong.id}">
-        <div>Tên loại: <input type="text" name="tenLoai" value="${loaiPhong.tenLoai}" required></div>
+        <div>Tên loại: <input type="text" name="tenLoai" value="<c:out value='${loaiPhong.tenLoai}'/>" required></div>
         <div>Hình thức:
             <select name="hinhThuc">
                 <option value="QUA_DEM" ${loaiPhong.hinhThuc == 'QUA_DEM' ? 'selected' : ''}>Qua đêm</option>
@@ -20,7 +20,7 @@
         <c:set var="sucChuaHienThi" value="${not empty sucChuaNhap ? sucChuaNhap : (loaiPhong.sucChua == 0 ? '' : loaiPhong.sucChua)}"/>
         <div>Đơn giá: <input type="text" name="donGia" value="<c:out value='${giaHienThi}'/>" required></div>
         <div>Sức chứa: <input type="text" name="sucChua" value="<c:out value='${sucChuaHienThi}'/>" required></div>
-        <div>Mô tả: <input type="text" name="moTa" value="${loaiPhong.moTa}"></div>
+        <div>Mô tả: <input type="text" name="moTa" value="<c:out value='${loaiPhong.moTa}'/>"></div>
         <button type="submit">Lưu</button>
         <a href="${pageContext.request.contextPath}/quanly/loaiphong">Hủy</a>
     </form>

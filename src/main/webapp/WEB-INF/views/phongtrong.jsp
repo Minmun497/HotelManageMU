@@ -15,7 +15,7 @@
             <option value="0">Tất cả</option>
             <c:forEach var="loai" items="${dsLoaiPhong}">
                 <c:if test="${loai.hinhThuc == 'QUA_DEM'}">
-                    <option value="${loai.id}" ${loaiPhongId == loai.id ? 'selected' : ''}>${loai.tenLoai}</option>
+                    <option value="${loai.id}" ${loaiPhongId == loai.id ? 'selected' : ''}><c:out value="${loai.tenLoai}"/></option>
                 </c:if>
             </c:forEach>
         </select>
@@ -32,9 +32,9 @@
                 <tr><th>Số phòng</th><th>Tầng</th><th>Loại phòng</th><th>Giá một đêm</th></tr>
                 <c:forEach var="p" items="${dsPhongTrong}">
                     <tr>
-                        <td>${p.soPhong}</td>
+                        <td><c:out value="${p.soPhong}"/></td>
                         <td>${p.tang}</td>
-                        <td>${p.tenLoai}</td>
+                        <td><c:out value="${p.tenLoai}"/></td>
                         <td>${p.donGia}</td>
                         <c:if test="${sessionScope.user.vaiTro != 'KHACH_HANG'}">
                         <td><a href="${datPhongBase}?phongId=${p.id}&ngayDen=${ngayDen}&ngayDi=${ngayDi}">Đặt phòng</a></td>

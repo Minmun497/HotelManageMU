@@ -9,12 +9,12 @@
     <form action="${pageContext.request.contextPath}/quanly/phong" method="post">
         <input type="hidden" name="action" value="luu">
         <input type="hidden" name="id" value="${phong.id == 0 ? '' : phong.id}">
-        <div>Số phòng: <input type="text" name="soPhong" value="${phong.soPhong}" required></div>
+        <div>Số phòng: <input type="text" name="soPhong" value="<c:out value='${phong.soPhong}'/>" required></div>
         <div>Tầng: <input type="text" name="tang" value="<c:out value='${not empty tangNhap ? tangNhap : phong.tang}'/>"></div>
         <div>Loại phòng:
             <select name="loaiPhongId">
                 <c:forEach var="loai" items="${dsLoaiPhong}">
-                    <option value="${loai.id}" ${phong.loaiPhongId == loai.id ? 'selected' : ''}>${loai.tenLoai}</option>
+                    <option value="${loai.id}" ${phong.loaiPhongId == loai.id ? 'selected' : ''}><c:out value="${loai.tenLoai}"/></option>
                 </c:forEach>
             </select>
         </div>

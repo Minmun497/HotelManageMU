@@ -8,12 +8,12 @@
     <p style="color:red">${loi}</p>
 
     <form action="${pageContext.request.contextPath}/quanly/phong" method="get">
-        Số phòng: <input type="text" name="tuKhoa" value="${tuKhoa}">
+        Số phòng: <input type="text" name="tuKhoa" value="<c:out value='${tuKhoa}'/>">
         Loại phòng:
         <select name="loaiPhongId">
             <option value="0">Tất cả</option>
             <c:forEach var="loai" items="${dsLoaiPhong}">
-                <option value="${loai.id}" ${loaiPhongId == loai.id ? 'selected' : ''}>${loai.tenLoai}</option>
+                <option value="${loai.id}" ${loaiPhongId == loai.id ? 'selected' : ''}><c:out value="${loai.tenLoai}"/></option>
             </c:forEach>
         </select>
         Trạng thái:
@@ -35,9 +35,9 @@
         <tr><th>Số phòng</th><th>Tầng</th><th>Loại phòng</th><th>Trạng thái</th><th></th></tr>
         <c:forEach var="p" items="${dsPhong}">
             <tr>
-                <td>${p.soPhong}</td>
+                <td><c:out value="${p.soPhong}"/></td>
                 <td>${p.tang}</td>
-                <td>${p.tenLoai}</td>
+                <td><c:out value="${p.tenLoai}"/></td>
                 <td>${p.trangThai}</td>
                 <td>
                     <a href="${pageContext.request.contextPath}/quanly/phong?action=sua&id=${p.id}">Sửa</a>
