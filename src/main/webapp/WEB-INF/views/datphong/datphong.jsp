@@ -5,7 +5,7 @@
 <head><meta charset="UTF-8"><title>Danh sách đặt phòng</title></head>
 <body>
     <h2>Danh sách đặt phòng</h2>
-    <p style="color:red">${loi}</p>
+    <p style="color:red"><c:out value="${loi}"/></p>
     <p style="color:green">${param.dat == 'ok' ? 'Đặt phòng thành công' : ''}</p>
 
     <form action="${base}" method="get">
@@ -31,11 +31,16 @@
                 <tr>
                     <td>${b.id}</td>
                     <td><c:out value="${b.tenKhach}"/></td>
-                    <td>${b.soPhong}</td>
+                    <td><c:out value="${b.soPhong}"/></td>
                     <td>${b.ngayDenHienThi}</td>
                     <td>${b.ngayDiHienThi}</td>
                     <td>${b.tienCoc}</td>
-                    <td>${b.trangThaiHienThi}</td>
+                    <td>
+                        ${b.trangThaiHienThi}
+                        <c:if test="${b.quaNgayDen}">
+                            <span style="color:red">Quá ngày đến (có thể no-show)</span>
+                        </c:if>
+                    </td>
                     <td>${b.nguon}</td>
                     <td><c:if test="${b.trangThai == 'CHO_XAC_NHAN'}">
                             <form action="${base}" method="post" style="display:inline">

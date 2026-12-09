@@ -15,6 +15,7 @@ public class Booking {
     // 2 trường dưới chỉ để hiển thị danh sách ở STT 22 (lấy qua JOIN)
     private String tenKhach;
     private String soPhong;
+    private boolean quaNgayDen;
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -38,6 +39,8 @@ public class Booking {
     public void setTenKhach(String tenKhach) { this.tenKhach = tenKhach; }
     public String getSoPhong() { return soPhong; }
     public void setSoPhong(String soPhong) { this.soPhong = soPhong; }
+    public boolean isQuaNgayDen() { return quaNgayDen; }
+    public void setQuaNgayDen(boolean quaNgayDen) { this.quaNgayDen = quaNgayDen; }
     
     private static final java.time.format.DateTimeFormatter DANG_HIEN_THI =
         java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");

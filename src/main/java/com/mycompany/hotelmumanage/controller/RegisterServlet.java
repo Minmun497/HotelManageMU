@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
@@ -56,6 +57,9 @@ public class RegisterServlet extends HttpServlet {
 
             dao.dangKyKhach(tenDangNhap, matKhau, hoTen, sdt, email.isEmpty() ? null : email);
             resp.sendRedirect(req.getContextPath() + "/login?dk=ok");
+        } catch (SQLIntegrityConstraintViolationException e) {
+            req.setAttribute("loi", "Tên đăng nhập hoặc số điện thoại đã được sử dụng");
+            req.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(req, resp);
         } catch (SQLException e) {
             throw new ServletException(e);
         }

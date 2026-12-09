@@ -112,7 +112,7 @@ public int dem(String tuKhoa, String trangThai, int loaiId) throws SQLException 
     }
 
     public void them(Room r) throws SQLException {
-        String sql = "INSERT INTO phong (so_phong, tang, trang_thai, loai_phong_id) VALUES (?,?,?,?)";
+        String sql = "INSERT INTO phong (so_phong, tang, loai_phong_id) VALUES (?,?,?)";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             dienThamSo(ps, r);
@@ -121,12 +121,78 @@ public int dem(String tuKhoa, String trangThai, int loaiId) throws SQLException 
     }
 
     public void sua(Room r) throws SQLException {
-        String sql = "UPDATE phong SET so_phong=?, tang=?, trang_thai=?, loai_phong_id=? WHERE id=?";
+        String sql = "UPDATE phong SET so_phong=?, tang=?, loai_phong_id=? WHERE id=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             dienThamSo(ps, r);
-            ps.setInt(5, r.getId());
+            ps.setInt(4, r.getId());
             ps.executeUpdate();
+        }
+    }
+
+    public String doiTrangThaiThuCong(int id, String moi) throws SQLException {
+        if (!"TRONG".equals(moi) && !"BAO_TRI".equals(moi)) {
+            return "Trạng thái không hợp lệ";
+        }
+        try (Connection c = DBConnection.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                String hienTai;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT trang_thai FROM phong WHERE id = ? FOR UPDATE")) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            c.rollback();
+                            return "Phòng không tồn tại";
+                        }
+                        hienTai = rs.getString("trang_thai");
+                    }
+                }
+
+                boolean hopLe = ("TRONG".equals(moi)
+                        && ("DANG_DON_DEP".equals(hienTai) || "BAO_TRI".equals(hienTai)))
+                        || ("BAO_TRI".equals(moi)
+                        && ("TRONG".equals(hienTai) || "DANG_DON_DEP".equals(hienTai)));
+                if (!hopLe) {
+                    c.rollback();
+                    return "Không thể chuyển trạng thái phòng theo cách này (phòng đang có khách hoặc đang chờ dọn chỉ đổi qua nhận/trả phòng)";
+                }
+
+                if ("BAO_TRI".equals(moi)) {
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "SELECT COUNT(*) FROM dat_phong WHERE phong_id = ? "
+                            + "AND trang_thai IN ('CHO_XAC_NHAN','DA_XAC_NHAN') AND ngay_di > NOW()")) {
+                        ps.setInt(1, id);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            rs.next();
+                            int n = rs.getInt(1);
+                            if (n > 0) {
+                                c.rollback();
+                                return "Phòng còn " + n + " đơn đặt chưa hoàn tất, hãy hủy hoặc xử lý các đơn đó trước khi chuyển sang bảo trì";
+                            }
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = c.prepareStatement(
+                        "UPDATE phong SET trang_thai = ? WHERE id = ?")) {
+                    ps.setString(1, moi);
+                    ps.setInt(2, id);
+                    ps.executeUpdate();
+                }
+
+                c.commit();
+                return null;
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            } finally {
+                try {
+                    c.setAutoCommit(true);
+                } catch (SQLException ignored) {
+                }
+            }
         }
     }
 
@@ -141,8 +207,7 @@ public int dem(String tuKhoa, String trangThai, int loaiId) throws SQLException 
     private void dienThamSo(PreparedStatement ps, Room r) throws SQLException {
         ps.setString(1, r.getSoPhong());
         if (r.getTang() == null) ps.setNull(2, Types.INTEGER); else ps.setInt(2, r.getTang());
-        ps.setString(3, r.getTrangThai());
-        ps.setInt(4, r.getLoaiPhongId());
+        ps.setInt(3, r.getLoaiPhongId());
     }
     
     // Tìm phòng qua đêm còn trống trong khoảng [den, di). loaiId = 0 nghĩa là mọi loại.

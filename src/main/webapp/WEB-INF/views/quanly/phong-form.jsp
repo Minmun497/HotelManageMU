@@ -5,7 +5,7 @@
 <head><meta charset="UTF-8"><title>Phòng</title></head>
 <body>
     <h2>${empty phong || phong.id == 0 ? 'Thêm' : 'Sửa'} phòng</h2>
-    <p style="color:red">${loi}</p>
+    <p style="color:red"><c:out value="${loi}"/></p>
     <form action="${pageContext.request.contextPath}/quanly/phong" method="post">
         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="action" value="luu">
@@ -19,14 +19,33 @@
                 </c:forEach>
             </select>
         </div>
-        <div>Trạng thái:
-            <select name="trangThai">
-                <option value="TRONG" ${phong.trangThai == 'TRONG' ? 'selected' : ''}>Trống</option>
-                <option value="DANG_O" ${phong.trangThai == 'DANG_O' ? 'selected' : ''}>Đang ở</option>
-                <option value="DANG_DON_DEP" ${phong.trangThai == 'DANG_DON_DEP' ? 'selected' : ''}>Đang dọn dẹp</option>
-                <option value="BAO_TRI" ${phong.trangThai == 'BAO_TRI' ? 'selected' : ''}>Bảo trì</option>
-            </select>
-        </div>
+        <c:if test="${not empty phong && phong.id > 0}">
+            <c:set var="ttHienTai" value="${phong.trangThai}"/>
+            <c:set var="ttChon" value="${not empty trangThaiChon ? trangThaiChon : phong.trangThai}"/>
+            <c:choose>
+                <c:when test="${ttHienTai == 'DANG_O'}">
+                    <div>Trạng thái hiện tại: <strong>Đang ở</strong></div>
+                </c:when>
+                <c:when test="${ttHienTai == 'DANG_DON_DEP'}">
+                    <div>Trạng thái hiện tại: <strong>Đang dọn dẹp</strong></div>
+                    <div>Đổi trạng thái sang:
+                        <select name="trangThai">
+                            <option value="" ${empty trangThaiChon ? 'selected' : ''}>-- Giữ nguyên --</option>
+                            <option value="TRONG" ${ttChon == 'TRONG' ? 'selected' : ''}>Trống</option>
+                            <option value="BAO_TRI" ${ttChon == 'BAO_TRI' ? 'selected' : ''}>Bảo trì</option>
+                        </select>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div>Trạng thái:
+                        <select name="trangThai">
+                            <option value="TRONG" ${ttChon == 'TRONG' ? 'selected' : ''}>Trống</option>
+                            <option value="BAO_TRI" ${ttChon == 'BAO_TRI' ? 'selected' : ''}>Bảo trì</option>
+                        </select>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </c:if>
         <button type="submit">Lưu</button>
         <a href="${pageContext.request.contextPath}/quanly/phong">Hủy</a>
     </form>

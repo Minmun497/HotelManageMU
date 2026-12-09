@@ -80,7 +80,14 @@ public class ManageCustomerServlet extends HttpServlet {
                     hienForm(req, resp);
                     return;
                 }
-                if (k.getId() == 0) dao.them(k); else dao.sua(k);
+                try {
+                    if (k.getId() == 0) dao.them(k); else dao.sua(k);
+                } catch (SQLIntegrityConstraintViolationException e) {
+                    req.setAttribute("loi", "Số điện thoại hoặc CCCD đã tồn tại");
+                    req.setAttribute("khach", k);
+                    hienForm(req, resp);
+                    return;
+                }
             }
             resp.sendRedirect(req.getContextPath() + req.getServletPath());
         } catch (SQLException | NumberFormatException e) {

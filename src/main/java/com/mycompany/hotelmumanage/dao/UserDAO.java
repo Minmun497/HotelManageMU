@@ -73,8 +73,8 @@ public void dangKyKhach(String tenDangNhap, String matKhau, String hoTen,
             }
             try (PreparedStatement ps = c.prepareStatement(sqlKh)) {
                 ps.setString(1, hoTen);
-                ps.setString(2, sdt);
-                ps.setString(3, email);
+                setChuoiHoacNull(ps, 2, sdt);
+                setChuoiHoacNull(ps, 3, email);
                 ps.setInt(4, taiKhoanId);
                 ps.executeUpdate();
             }
@@ -82,7 +82,21 @@ public void dangKyKhach(String tenDangNhap, String matKhau, String hoTen,
         } catch (SQLException e) {
             c.rollback();
             throw e;
+        } finally {
+            try {
+                c.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
+    }
+
+    private void setChuoiHoacNull(PreparedStatement ps, int viTri, String giaTri) throws SQLException {
+        String s = (giaTri == null) ? "" : giaTri.trim();
+        if (s.isEmpty()) {
+            ps.setNull(viTri, Types.VARCHAR);
+        } else {
+            ps.setString(viTri, s);
+        }
     }
 }

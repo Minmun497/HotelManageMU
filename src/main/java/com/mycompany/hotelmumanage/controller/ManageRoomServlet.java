@@ -17,6 +17,8 @@ import java.util.List;
 public class ManageRoomServlet extends HttpServlet {
 
     private static final List<String> TRANG_THAI = List.of("TRONG", "DANG_O", "DANG_DON_DEP", "BAO_TRI");
+    private static final String LOI_CHUYEN_TRANG_THAI =
+            "Không thể chuyển trạng thái phòng theo cách này (phòng đang có khách hoặc đang chờ dọn chỉ đổi qua nhận/trả phòng)";
     private final RoomDAO dao = new RoomDAO();
     private final RoomTypeDAO loaiDao = new RoomTypeDAO();
 
@@ -64,7 +66,6 @@ public class ManageRoomServlet extends HttpServlet {
                 Room r = new Room();
                 String soPhongRaw = req.getParameter("soPhong");
                 r.setSoPhong(soPhongRaw == null ? "" : soPhongRaw.trim());
-                r.setTrangThai(req.getParameter("trangThai"));
 
                 String loi = null;
                 String tangRaw = req.getParameter("tang");
@@ -87,27 +88,76 @@ public class ManageRoomServlet extends HttpServlet {
                 String idStr = req.getParameter("id");
                 if (idStr != null && !idStr.trim().isEmpty()) {
                     try {
-                        r.setId(Integer.parseInt(idStr.trim()));
+                        int id = Integer.parseInt(idStr.trim());
+                        if (id <= 0) {
+                            if (loi == null) loi = "ID phòng không hợp lệ";
+                        } else {
+                            r.setId(id);
+                        }
                     } catch (NumberFormatException e) {
                         if (loi == null) loi = "ID phòng không hợp lệ";
                     }
                 }
 
-                if (loi == null) {
-                    if (r.getSoPhong().isEmpty()) loi = "Số phòng không được để trống";
-                    else if (r.getLoaiPhongId() <= 0) loi = "Vui lòng chọn loại phòng";
-                    else if (!TRANG_THAI.contains(r.getTrangThai())) loi = "Trạng thái không hợp lệ";
-                    else if (dao.tonTaiSoPhong(r.getSoPhong(), r.getId())) loi = "Số phòng đã tồn tại";
-                }
+                String trangThaiRaw = req.getParameter("trangThai");
+                String trangThaiMoi = (trangThaiRaw == null) ? "" : trangThaiRaw.trim();
 
-                if (loi != null) {
-                    req.setAttribute("loi", loi);
-                    req.setAttribute("phong", r);
-                    req.setAttribute("tangNhap", tangRaw);
-                    hienForm(req, resp);
-                    return;
+                if (r.getId() == 0) {
+                    r.setTrangThai("TRONG");
+                    if (loi == null) {
+                        if (r.getSoPhong().isEmpty()) loi = "Số phòng không được để trống";
+                        else if (r.getLoaiPhongId() <= 0) loi = "Vui lòng chọn loại phòng";
+                        else if (dao.tonTaiSoPhong(r.getSoPhong(), 0)) loi = "Số phòng đã tồn tại";
+                    }
+                    if (loi != null) {
+                        chuyenVeForm(req, resp, loi, r, tangRaw, null);
+                        return;
+                    }
+                    dao.them(r);
+                } else {
+                    Room hienTai = dao.layTheoId(r.getId());
+                    if (hienTai == null) {
+                        resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                        return;
+                    }
+                    r.setTrangThai(hienTai.getTrangThai());
+
+                    if (loi == null) {
+                        if (r.getSoPhong().isEmpty()) loi = "Số phòng không được để trống";
+                        else if (r.getLoaiPhongId() <= 0) loi = "Vui lòng chọn loại phòng";
+                        else if (dao.tonTaiSoPhong(r.getSoPhong(), r.getId())) loi = "Số phòng đã tồn tại";
+                    }
+
+                    boolean doiTrangThai = !trangThaiMoi.isEmpty()
+                            && !trangThaiMoi.equals(hienTai.getTrangThai());
+                    if (loi == null && doiTrangThai
+                            && !chuyenTrangThaiHopLe(hienTai.getTrangThai(), trangThaiMoi)) {
+                        loi = LOI_CHUYEN_TRANG_THAI;
+                    }
+
+                    String trangThaiChon = ("TRONG".equals(trangThaiMoi) || "BAO_TRI".equals(trangThaiMoi))
+                            ? trangThaiMoi : null;
+                    if (loi != null) {
+                        chuyenVeForm(req, resp, loi, r, tangRaw, trangThaiChon);
+                        return;
+                    }
+
+                    if (doiTrangThai) {
+                        String loiTrangThai = dao.doiTrangThaiThuCong(r.getId(), trangThaiMoi);
+                        if (loiTrangThai != null) {
+                            Room capNhat = dao.layTheoId(r.getId());
+                            if (capNhat == null) {
+                                resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                                return;
+                            }
+                            r.setTrangThai(capNhat.getTrangThai());
+                            chuyenVeForm(req, resp, loiTrangThai, r, tangRaw, trangThaiChon);
+                            return;
+                        }
+                    }
+
+                    dao.sua(r);
                 }
-                if (r.getId() == 0) dao.them(r); else dao.sua(r);
             }
             resp.sendRedirect(req.getContextPath() + "/quanly/phong");
         } catch (SQLException e) {
@@ -155,5 +205,27 @@ private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
             throws SQLException, ServletException, IOException {
         req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());   // để vẽ ô chọn loại phòng
         req.getRequestDispatcher("/WEB-INF/views/quanly/phong-form.jsp").forward(req, resp);
+    }
+
+    private boolean chuyenTrangThaiHopLe(String hienTai, String moi) {
+        if ("TRONG".equals(moi)) {
+            return "DANG_DON_DEP".equals(hienTai) || "BAO_TRI".equals(hienTai);
+        }
+        if ("BAO_TRI".equals(moi)) {
+            return "TRONG".equals(hienTai) || "DANG_DON_DEP".equals(hienTai);
+        }
+        return false;
+    }
+
+    private void chuyenVeForm(HttpServletRequest req, HttpServletResponse resp,
+                              String loi, Room phong, String tangNhap, String trangThaiChon)
+            throws SQLException, ServletException, IOException {
+        req.setAttribute("loi", loi);
+        req.setAttribute("phong", phong);
+        req.setAttribute("tangNhap", tangNhap);
+        if (trangThaiChon != null) {
+            req.setAttribute("trangThaiChon", trangThaiChon);
+        }
+        hienForm(req, resp);
     }
 }

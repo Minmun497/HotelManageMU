@@ -5,7 +5,7 @@
 <head><meta charset="UTF-8"><title>Khách hàng</title></head>
 <body>
     <h2>${empty khach || khach.id == 0 ? 'Thêm' : 'Sửa'} khách hàng</h2>
-    <p style="color:red">${loi}</p>
+    <p style="color:red"><c:out value="${loi}"/></p>
     <form action="${base}" method="post">
         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="action" value="luu">

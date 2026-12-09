@@ -70,7 +70,9 @@ public class BookingDAO {
         }
     }
     
-    private static final String SELECT_JOIN = "SELECT d.*, k.ho_ten, p.so_phong FROM dat_phong d "
+    private static final String SELECT_JOIN = "SELECT d.*, k.ho_ten, p.so_phong, "
+            + "(d.trang_thai = 'DA_XAC_NHAN' AND DATE(d.ngay_den) < CURDATE()) AS qua_ngay_den "
+            + "FROM dat_phong d "
             + "JOIN khach_hang k ON d.khach_hang_id = k.id "
             + "JOIN phong p ON d.phong_id = p.id ";
 
@@ -88,6 +90,7 @@ public class BookingDAO {
         b.setNguon(rs.getString("nguon"));
         b.setTenKhach(rs.getString("ho_ten"));
         b.setSoPhong(rs.getString("so_phong"));
+        b.setQuaNgayDen(rs.getBoolean("qua_ngay_den"));
         return b;
     }
 

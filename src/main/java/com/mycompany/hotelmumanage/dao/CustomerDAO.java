@@ -66,11 +66,7 @@ public class CustomerDAO {
         String sql = "INSERT INTO khach_hang (ho_ten, cccd, sdt, email, dia_chi) VALUES (?,?,?,?,?)";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, k.getHoTen());
-            ps.setString(2, k.getCccd());
-            ps.setString(3, k.getSdt());
-            ps.setString(4, k.getEmail());
-            ps.setString(5, k.getDiaChi());
+            dienThamSo(ps, k);
             ps.executeUpdate();
         }
     }
@@ -79,13 +75,26 @@ public class CustomerDAO {
         String sql = "UPDATE khach_hang SET ho_ten=?, cccd=?, sdt=?, email=?, dia_chi=? WHERE id=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, k.getHoTen());
-            ps.setString(2, k.getCccd());
-            ps.setString(3, k.getSdt());
-            ps.setString(4, k.getEmail());
-            ps.setString(5, k.getDiaChi());
+            dienThamSo(ps, k);
             ps.setInt(6, k.getId());
             ps.executeUpdate();
+        }
+    }
+
+    private void dienThamSo(PreparedStatement ps, Customer k) throws SQLException {
+        ps.setString(1, k.getHoTen());
+        setChuoiHoacNull(ps, 2, k.getCccd());
+        setChuoiHoacNull(ps, 3, k.getSdt());
+        setChuoiHoacNull(ps, 4, k.getEmail());
+        setChuoiHoacNull(ps, 5, k.getDiaChi());
+    }
+
+    private void setChuoiHoacNull(PreparedStatement ps, int viTri, String giaTri) throws SQLException {
+        String s = (giaTri == null) ? "" : giaTri.trim();
+        if (s.isEmpty()) {
+            ps.setNull(viTri, Types.VARCHAR);
+        } else {
+            ps.setString(viTri, s);
         }
     }
 
