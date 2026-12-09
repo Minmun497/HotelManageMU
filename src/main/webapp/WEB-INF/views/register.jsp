@@ -6,6 +6,7 @@
     <h2>Đăng ký tài khoản khách hàng</h2>
     <p style="color:red">${loi}</p>
     <form action="${pageContext.request.contextPath}/register" method="post">
+        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <div>Họ tên: <input type="text" name="hoTen" value="${param.hoTen}" required></div>
         <div>SĐT: <input type="text" name="sdt" value="${param.sdt}" required></div>
         <div>Email: <input type="email" name="email" value="${param.email}"></div>

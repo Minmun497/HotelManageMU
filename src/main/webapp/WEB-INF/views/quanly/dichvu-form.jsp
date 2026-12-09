@@ -7,6 +7,7 @@
     <h2>${empty dichVu || dichVu.id == 0 ? 'Thêm' : 'Sửa'} dịch vụ</h2>
     <p style="color:red">${loi}</p>
     <form action="${pageContext.request.contextPath}/quanly/dichvu" method="post">
+        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="action" value="luu">
         <input type="hidden" name="id" value="${dichVu.id == 0 ? '' : dichVu.id}">
         <div>Tên dịch vụ: <input type="text" name="tenDichVu" value="<c:out value='${dichVu.tenDichVu}'/>" required></div>

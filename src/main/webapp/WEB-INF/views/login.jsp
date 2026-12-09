@@ -22,6 +22,7 @@
             <% } %>
 
             <form method="post" action="${pageContext.request.contextPath}/login">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                 <label for="tenDangNhap">Tên đăng nhập</label>
                 <input type="text" id="tenDangNhap" name="tenDangNhap" required autofocus>
 

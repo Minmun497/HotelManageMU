@@ -37,6 +37,8 @@ public class LoginServlet extends HttpServlet {
 
             req.getSession().invalidate();
             HttpSession session = req.getSession(true);
+            // Đổi session ID trước khi lưu user để chống tấn công session fixation
+            req.changeSessionId();
             session.setAttribute("user", user);
 
             String ctx = req.getContextPath();

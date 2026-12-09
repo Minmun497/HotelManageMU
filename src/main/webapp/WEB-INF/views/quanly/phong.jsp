@@ -43,6 +43,7 @@
                     <a href="${pageContext.request.contextPath}/quanly/phong?action=sua&id=${p.id}">Sửa</a>
                     <form action="${pageContext.request.contextPath}/quanly/phong" method="post" style="display:inline"
                           onsubmit="return confirm('Xóa phòng này?')">
+                        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                         <input type="hidden" name="action" value="xoa">
                         <input type="hidden" name="id" value="${p.id}">
                         <button type="submit">Xóa</button>

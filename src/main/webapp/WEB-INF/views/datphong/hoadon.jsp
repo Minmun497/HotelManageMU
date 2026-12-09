@@ -60,6 +60,7 @@
     <c:if test="${not hoaDon.daThanhToan}">
         <h3>Giảm giá</h3>
         <form action="${base}" method="post">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <input type="hidden" name="action" value="giamgia">
             <input type="hidden" name="datPhongId" value="${booking.id}">
             Số tiền giảm: <input type="text" name="giamGia" value="<c:out value='${empty giamGiaNhap ? hoaDon.giamGia : giamGiaNhap}'/>">
@@ -68,6 +69,7 @@
 
         <h3>Thanh toán</h3>
         <form action="${base}" method="post" onsubmit="return confirm('Xác nhận đã thu tiền?')">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <input type="hidden" name="action" value="thanhtoan">
             <input type="hidden" name="datPhongId" value="${booking.id}">
             Phương thức:

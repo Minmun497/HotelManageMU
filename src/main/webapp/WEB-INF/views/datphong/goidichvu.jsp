@@ -23,6 +23,7 @@
         <h3>Phòng ${booking.soPhong} - <c:out value="${booking.tenKhach}"/></h3>
 
         <form action="${base}" method="post">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <input type="hidden" name="action" value="them">
             <input type="hidden" name="datPhongId" value="${booking.id}">
             Dịch vụ:
@@ -53,6 +54,7 @@
                         <td>
                             <form action="${base}" method="post" style="display:inline"
                                   onsubmit="return confirm('Xóa dòng này?')">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="action" value="xoa">
                                 <input type="hidden" name="datPhongId" value="${booking.id}">
                                 <input type="hidden" name="id" value="${u.id}">

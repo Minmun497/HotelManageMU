@@ -7,6 +7,7 @@
     <h2>${empty khach || khach.id == 0 ? 'Thêm' : 'Sửa'} khách hàng</h2>
     <p style="color:red">${loi}</p>
     <form action="${base}" method="post">
+        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="action" value="luu">
         <input type="hidden" name="id" value="${khach.id == 0 ? '' : khach.id}">
         <div>Họ tên: <input type="text" name="hoTen" value="<c:out value='${khach.hoTen}'/>" required></div>

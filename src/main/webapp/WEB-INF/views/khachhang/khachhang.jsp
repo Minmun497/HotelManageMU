@@ -23,6 +23,7 @@
                     <c:if test="${sessionScope.user.vaiTro == 'QUAN_LY'}">
                         <form action="${base}" method="post" style="display:inline"
                               onsubmit="return confirm('Xóa khách này?')">
+                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="action" value="xoa">
                             <input type="hidden" name="id" value="${k.id}">
                             <button type="submit">Xóa</button>

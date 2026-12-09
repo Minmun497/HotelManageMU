@@ -12,6 +12,7 @@
     <p>${soDem} đêm × ${phong.donGia} = <b>${tamTinh}</b> (tạm tính)</p>
 
     <form action="${base}" method="post">
+        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="phongId" value="${phong.id}">
         <input type="hidden" name="ngayDen" value="${ngayDen}">
         <input type="hidden" name="ngayDi" value="${ngayDi}">

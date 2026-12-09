@@ -39,12 +39,14 @@
                     <td>${b.nguon}</td>
                     <td><c:if test="${b.trangThai == 'CHO_XAC_NHAN'}">
                             <form action="${base}" method="post" style="display:inline">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="action" value="xacnhan">
                                 <input type="hidden" name="id" value="${b.id}">
                                 <button type="submit">Xác nhận</button>
                             </form>
                             <form action="${base}" method="post" style="display:inline"
                                   onsubmit="return confirm('Từ chối đặt phòng này?')">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="action" value="tuchoi">
                                 <input type="hidden" name="id" value="${b.id}">
                                 <button type="submit">Từ chối</button>
@@ -54,6 +56,7 @@
                         <c:if test="${b.trangThai == 'DA_XAC_NHAN'}">
                             <c:if test="${b.denNgayNhan}">
                                 <form action="${base}" method="post" style="display:inline">
+                                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                     <input type="hidden" name="action" value="nhanphong">
                                     <input type="hidden" name="id" value="${b.id}">
                                     <button type="submit">Nhận phòng</button>
@@ -61,6 +64,7 @@
                             </c:if>
                             <form action="${base}" method="post" style="display:inline"
                                   onsubmit="return confirm('Hủy đặt phòng này?')">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="action" value="huy">
                                 <input type="hidden" name="id" value="${b.id}">
                                 <button type="submit">Hủy</button>
@@ -71,6 +75,7 @@
                             <a href="${dichVuUrl}?datPhongId=${b.id}">Gọi dịch vụ</a>
                             <form action="${base}" method="post" style="display:inline"
                                   onsubmit="return confirm('Trả phòng cho khách này?')">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="action" value="traphong">
                                 <input type="hidden" name="id" value="${b.id}">
                                 <button type="submit">Trả phòng</button>

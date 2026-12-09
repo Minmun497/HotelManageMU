@@ -7,6 +7,7 @@
     <h2>${empty loaiPhong || loaiPhong.id == 0 ? 'Thêm' : 'Sửa'} loại phòng</h2>
     <p style="color:red">${loi}</p>
     <form action="${pageContext.request.contextPath}/quanly/loaiphong" method="post">
+        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
         <input type="hidden" name="action" value="luu">
         <input type="hidden" name="id" value="${loaiPhong.id == 0 ? '' : loaiPhong.id}">
         <div>Tên loại: <input type="text" name="tenLoai" value="<c:out value='${loaiPhong.tenLoai}'/>" required></div>
