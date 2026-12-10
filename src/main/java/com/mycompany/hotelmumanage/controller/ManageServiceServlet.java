@@ -104,8 +104,11 @@ public class ManageServiceServlet extends HttpServlet {
     }
 
     private int soNguyen(String s, int macDinh) {
+        if (s == null) return macDinh;
+        s = s.trim();
+        if (s.isEmpty()) return macDinh;
         try {
-            return Integer.parseInt(s == null ? "" : s.trim());
+            return Integer.parseInt(s);
         } catch (NumberFormatException e) {
             return macDinh;
         }

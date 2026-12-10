@@ -82,7 +82,10 @@ public class ManageRoomServlet extends HttpServlet {
                 try {
                     r.setLoaiPhongId(Integer.parseInt(loaiStr == null ? "" : loaiStr.trim()));
                 } catch (NumberFormatException e) {
-                    if (loi == null) loi = "Tầng phải là số và phải chọn loại phòng";
+                    r.setLoaiPhongId(0);
+                }
+                if (loi == null && r.getLoaiPhongId() <= 0) {
+                    loi = "Vui lòng chọn loại phòng";
                 }
 
                 String idStr = req.getParameter("id");
@@ -167,13 +170,16 @@ public class ManageRoomServlet extends HttpServlet {
 
     private static final int SO_DONG = 10;   // số phòng mỗi trang (đặt cạnh TRANG_THAI)
 
-private int soNguyen(String s, int macDinh) {
-    try {
-        return Integer.parseInt(s);
-    } catch (Exception e) {
-        return macDinh;
+    private int soNguyen(String s, int macDinh) {
+        if (s == null) return macDinh;
+        s = s.trim();
+        if (s.isEmpty()) return macDinh;
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return macDinh;
+        }
     }
-}
 
 private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
         throws SQLException, ServletException, IOException {

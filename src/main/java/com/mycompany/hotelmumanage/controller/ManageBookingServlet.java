@@ -192,9 +192,12 @@ public class ManageBookingServlet extends HttpServlet {
     }
 
     private int soNguyen(String s, int macDinh) {
+        if (s == null) return macDinh;
+        s = s.trim();
+        if (s.isEmpty()) return macDinh;
         try {
             return Integer.parseInt(s);
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             return macDinh;
         }
     }
