@@ -78,6 +78,13 @@
 
                         <c:if test="${b.trangThai == 'DA_NHAN_PHONG'}">
                             <a href="${dichVuUrl}?datPhongId=${b.id}">Gọi dịch vụ</a>
+                            <form action="${base}" method="post" style="display:inline">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                <input type="hidden" name="action" value="giahan">
+                                <input type="hidden" name="id" value="${b.id}">
+                                <input type="date" name="ngayDiMoi" required>
+                                <button type="submit">Gia hạn</button>
+                            </form>
                             <form action="${base}" method="post" style="display:inline"
                                   onsubmit="return confirm('Trả phòng cho khách này?')">
                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">

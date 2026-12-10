@@ -2,6 +2,7 @@ package com.mycompany.hotelmumanage.controller;
 
 import com.mycompany.hotelmumanage.dao.BookingDAO;
 import com.mycompany.hotelmumanage.dao.CustomerDAO;
+import com.mycompany.hotelmumanage.dao.ExtensionDAO;
 import com.mycompany.hotelmumanage.dao.RoomDAO;
 import com.mycompany.hotelmumanage.model.Booking;
 import com.mycompany.hotelmumanage.model.Room;
@@ -28,6 +29,7 @@ public class ManageBookingServlet extends HttpServlet {
     private final RoomDAO roomDao = new RoomDAO();
     private final CustomerDAO customerDao = new CustomerDAO();
     private final BookingDAO bookingDao = new BookingDAO();
+    private final ExtensionDAO extensionDao = new ExtensionDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -54,6 +56,10 @@ public class ManageBookingServlet extends HttpServlet {
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
         try {
             String action = req.getParameter("action");
+            if ("giahan".equals(action)) {
+                giaHan(req, resp);
+                return;
+            }
             if (action != null) {                           // xacnhan / tuchoi / huy
                 doiTrangThai(req, resp, action);
                 return;
@@ -139,6 +145,41 @@ public class ManageBookingServlet extends HttpServlet {
         }
         if (!ok) {
             req.setAttribute("loi", "Không thực hiện được: đặt phòng không còn ở trạng thái phù hợp (có thể vừa được đổi)");
+            hienDanhSach(req, resp);
+            return;
+        }
+        resp.sendRedirect(req.getContextPath() + req.getServletPath());
+    }
+
+    private void giaHan(HttpServletRequest req, HttpServletResponse resp)
+            throws SQLException, ServletException, IOException {
+        User user = (User) req.getSession().getAttribute("user");
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        int id = soNguyen(req.getParameter("id"), 0);
+        String ngayDiMoiStr = req.getParameter("ngayDiMoi");
+        LocalDate ngayDiMoi = null;
+        String loi = null;
+
+        if (ngayDiMoiStr == null || ngayDiMoiStr.trim().isEmpty()) {
+            loi = "Vui lòng chọn ngày đi mới";
+        } else {
+            try {
+                ngayDiMoi = LocalDate.parse(ngayDiMoiStr.trim());
+            } catch (DateTimeParseException e) {
+                loi = "Ngày đi mới không đúng định dạng yyyy-MM-dd";
+            }
+        }
+
+        if (loi == null) {
+            loi = extensionDao.giaHan(id, ngayDiMoi, user.getId());
+        }
+
+        if (loi != null) {
+            req.setAttribute("loi", loi);
             hienDanhSach(req, resp);
             return;
         }
