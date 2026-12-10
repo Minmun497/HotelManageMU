@@ -60,6 +60,10 @@ public class ManageBookingServlet extends HttpServlet {
                 giaHan(req, resp);
                 return;
             }
+            if ("giahanchuyen".equals(action)) {
+                giaHanChuyenPhong(req, resp);
+                return;
+            }
             if (action != null) {                           // xacnhan / tuchoi / huy
                 doiTrangThai(req, resp, action);
                 return;
@@ -176,6 +180,53 @@ public class ManageBookingServlet extends HttpServlet {
 
         if (loi == null) {
             loi = extensionDao.giaHan(id, ngayDiMoi, user.getId());
+            if (ExtensionDAO.LOI_TRUNG_PHONG.equals(loi)) {
+                Room phongDeXuat = extensionDao.timPhongTuongDuong(id, ngayDiMoi);
+                if (phongDeXuat != null) {
+                    req.setAttribute("phongDeXuat", phongDeXuat);
+                    req.setAttribute("datPhongIdGiaHan", id);
+                    req.setAttribute("ngayDiMoiGiaHan", ngayDiMoi.toString());
+                    loi = "Phòng hiện tại đã có người đặt. Có thể chuyển khách sang phòng tương đương bên dưới.";
+                } else {
+                    loi = "Phòng đã có người đặt và không còn phòng tương đương, khách cần trả phòng.";
+                }
+            }
+        }
+
+        if (loi != null) {
+            req.setAttribute("loi", loi);
+            hienDanhSach(req, resp);
+            return;
+        }
+        resp.sendRedirect(req.getContextPath() + req.getServletPath());
+    }
+
+    private void giaHanChuyenPhong(HttpServletRequest req, HttpServletResponse resp)
+            throws SQLException, ServletException, IOException {
+        User user = (User) req.getSession().getAttribute("user");
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        int id = soNguyen(req.getParameter("id"), 0);
+        int phongMoiId = soNguyen(req.getParameter("phongMoiId"), 0);
+        String ngayDiMoiStr = req.getParameter("ngayDiMoi");
+        LocalDate ngayDiMoi = null;
+        String loi = null;
+
+        if (ngayDiMoiStr == null || ngayDiMoiStr.trim().isEmpty()) {
+            loi = "Vui lòng chọn ngày đi mới";
+        } else {
+            try {
+                ngayDiMoi = LocalDate.parse(ngayDiMoiStr.trim());
+            } catch (DateTimeParseException e) {
+                loi = "Ngày đi mới không đúng định dạng yyyy-MM-dd";
+            }
+        }
+
+        if (loi == null) {
+            loi = extensionDao.giaHanChuyenPhong(id, ngayDiMoi, phongMoiId, user.getId());
         }
 
         if (loi != null) {

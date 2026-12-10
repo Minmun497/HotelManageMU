@@ -6,6 +6,19 @@
 <body>
     <h2>Danh sách đặt phòng</h2>
     <p style="color:red"><c:out value="${loi}"/></p>
+    <c:if test="${not empty phongDeXuat}">
+        <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
+            <p>Đề xuất chuyển sang phòng <c:out value="${phongDeXuat.soPhong}"/></p>
+            <form action="${base}" method="post">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="action" value="giahanchuyen">
+                <input type="hidden" name="id" value="<c:out value='${datPhongIdGiaHan}'/>">
+                <input type="hidden" name="ngayDiMoi" value="<c:out value='${ngayDiMoiGiaHan}'/>">
+                <input type="hidden" name="phongMoiId" value="<c:out value='${phongDeXuat.id}'/>">
+                <button type="submit">Xác nhận chuyển phòng và gia hạn</button>
+            </form>
+        </div>
+    </c:if>
     <p style="color:green">${param.dat == 'ok' ? 'Đặt phòng thành công' : ''}</p>
 
     <form action="${base}" method="get">
