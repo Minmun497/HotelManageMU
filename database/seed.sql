@@ -1,0 +1,10 @@
+-- Seed 01: dữ liệu mẫu cho DB mới dựng từ schema.sql. Chạy SAU schema.sql, chỉ chạy một lần trên DB trống.
+-- Tài khoản mẫu: quanly (quản lý), letan01 (lễ tân); cùng mật khẩu đã băm bcrypt bên dưới.
+SET NAMES utf8mb4;
+INSERT INTO `tai_khoan` VALUES (1,'quanly','$2a$10$XcKVhezVuO8rwol9bbyeuuKDO7itkYOwdcb5LNhbmBQ5DcJSdfdWa','QUAN_LY','HOAT_DONG'),(2,'letan01','$2a$10$XcKVhezVuO8rwol9bbyeuuKDO7itkYOwdcb5LNhbmBQ5DcJSdfdWa','LE_TAN','HOAT_DONG');
+INSERT INTO `nhan_vien` VALUES (1,'Nguyễn Văn A','0900000001','Quản lý',1),(2,'Trần Thị B','0900000002','Lễ tân',2);
+INSERT INTO `loai_phong` VALUES (1,'Phòng đơn','QUA_DEM',400000,1,'1 giường đơn'),(2,'Phòng đôi','QUA_DEM',600000,2,'1 giường đôi'),(3,'Phòng gia đình','QUA_DEM',900000,4,'2 giường đôi'),(4,'Phòng họp nhỏ','THEO_GIO',200000,10,'Phòng họp tối đa 10 người'),(5,'Phòng họp lớn','THEO_GIO',400000,30,'Phòng họp tối đa 30 người');
+INSERT INTO `phong` VALUES (1,'101',1,'TRONG',1),(2,'102',1,'TRONG',1),(3,'201',2,'TRONG',2),(4,'202',2,'TRONG',2),(5,'301',3,'TRONG',3),(6,'H01',1,'TRONG',4),(7,'H02',1,'TRONG',5);
+INSERT INTO `dich_vu` VALUES (1,'Giặt ủi','PHONG',50000,1),(2,'Ăn sáng tại phòng','PHONG',80000,1),(3,'Massage','SPA',300000,1),(4,'Xông hơi','SPA',150000,1),(5,'Trang trí phòng họp','PHONG_HOP',150000,1),(6,'Đưa đón sân bay','DUA_DON',250000,1),(7,'Đưa đón trong thành phố','DUA_DON',100000,1);
+INSERT INTO `thiet_bi` VALUES (1,'Tivi','Điện tử','Tivi màn hình phẳng'),(2,'Điều hòa','Điện lạnh','Điều hòa 2 chiều'),(3,'Tủ lạnh mini','Điện lạnh','Tủ lạnh mini trong phòng'),(4,'Máy chiếu','Điện tử','Máy chiếu phòng họp'),(5,'Bảng trắng','Văn phòng','Bảng trắng kèm bút'),(6,'Micro','Điện tử','Micro không dây');
+INSERT INTO `phong_thiet_bi` VALUES (1,1,1,1,'TOT',NULL),(2,1,2,1,'TOT',NULL),(3,2,1,1,'TOT',NULL),(4,2,2,1,'TOT',NULL),(5,3,1,1,'TOT',NULL),(6,3,2,1,'TOT',NULL),(7,3,3,1,'TOT',NULL),(8,4,1,1,'TOT',NULL),(9,4,2,1,'TOT',NULL),(10,4,3,1,'TOT',NULL),(11,5,1,2,'TOT',NULL),(12,5,2,2,'TOT',NULL),(13,5,3,1,'TOT',NULL),(14,6,4,1,'TOT',NULL),(15,6,5,1,'TOT',NULL),(16,7,4,1,'TOT',NULL),(17,7,5,2,'TOT',NULL),(18,7,6,4,'TOT',NULL);
