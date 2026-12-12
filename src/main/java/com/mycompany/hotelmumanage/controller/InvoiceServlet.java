@@ -97,6 +97,16 @@ public class InvoiceServlet extends HttpServlet {
             return false;
         }
 
+        req.setAttribute("base", req.getContextPath() + req.getServletPath());
+        req.setAttribute("danhSachUrl", danhSachUrl(req));
+        napDuLieuHoaDon(req, booking, invoiceDao, usageDao);
+        return true;
+    }
+
+    // Dùng chung trong package controller để tính tiền và nạp attribute hóa đơn cho JSP.
+    static void napDuLieuHoaDon(HttpServletRequest req, Booking booking,
+            InvoiceDAO invoiceDao, ServiceUsageDAO usageDao) throws SQLException {
+        int datPhongId = booking.getId();
         invoiceDao.taoNeuChuaCo(datPhongId);
         Invoice hoaDon = invoiceDao.layTheoDatPhong(datPhongId);
         List<RoomStay> doanO = invoiceDao.layDoanO(datPhongId);
@@ -110,8 +120,6 @@ public class InvoiceServlet extends HttpServlet {
                 ? hoaDon.getTongTien()
                 : tienPhong + tienDichVu;
 
-        req.setAttribute("base", req.getContextPath() + req.getServletPath());
-        req.setAttribute("danhSachUrl", danhSachUrl(req));
         req.setAttribute("booking", booking);
         req.setAttribute("hoaDon", hoaDon);
         req.setAttribute("doanO", doanO);
@@ -120,7 +128,6 @@ public class InvoiceServlet extends HttpServlet {
         req.setAttribute("tienDichVu", tienDichVu);
         req.setAttribute("tong", tong);
         req.setAttribute("conLai", tong - hoaDon.getGiamGia() - booking.getTienCoc());
-        return true;
     }
 
     private void hienTrang(HttpServletRequest req, HttpServletResponse resp)

@@ -41,6 +41,9 @@
                                 <button type="submit">Hủy đơn</button>
                             </form>
                         </c:if>
+                        <c:if test="${b.trangThai == 'DA_TRA_PHONG'}">
+                            <a href="${pageContext.request.contextPath}/khach/hoadon?datPhongId=${b.id}">Xem hóa đơn</a>
+                        </c:if>
                     </td>
                 </tr>
             </c:forEach>
