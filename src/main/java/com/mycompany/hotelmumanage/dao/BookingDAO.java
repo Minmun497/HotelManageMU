@@ -122,6 +122,31 @@ public class BookingDAO {
         return ds;
     }
 
+    public List<Booking> timTheoKhach(int khachHangId) throws SQLException {
+        String sql = SELECT_JOIN + "WHERE d.khach_hang_id = ? ORDER BY d.id DESC";
+        List<Booking> ds = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, khachHangId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(doc(rs));
+                }
+            }
+        }
+        return ds;
+    }
+
+    public boolean huyDonCuaKhach(int datPhongId, int khachHangId) throws SQLException {
+        String sql = "UPDATE dat_phong SET trang_thai = 'HUY' WHERE id = ? AND khach_hang_id = ? AND trang_thai = 'CHO_XAC_NHAN'";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, datPhongId);
+            ps.setInt(2, khachHangId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
 // Đổi trạng thái chỉ khi trạng thái hiện tại nằm trong danh sách cho phép. Trả về true nếu đổi được.
     public boolean doiTrangThai(int id, String trangThaiMoi, String... trangThaiCu) throws SQLException {
     StringBuilder in = new StringBuilder();

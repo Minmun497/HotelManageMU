@@ -41,6 +41,16 @@ public class CustomerDAO {
         }
     }
 
+    public Customer layTheoTaiKhoanId(int taiKhoanId) throws SQLException {
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT * FROM khach_hang WHERE tai_khoan_id = ?")) {
+            ps.setInt(1, taiKhoanId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? doc(rs) : null;
+            }
+        }
+    }
+
     // idBoQua: khi sửa thì bỏ qua chính khách đang sửa (thêm mới truyền 0)
     public boolean tonTaiSdt(String sdt, int idBoQua) throws SQLException {
         return tonTai("sdt", sdt, idBoQua);
