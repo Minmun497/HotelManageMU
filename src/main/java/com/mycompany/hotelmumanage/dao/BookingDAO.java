@@ -47,10 +47,13 @@ public class BookingDAO {
                     }
                 }
 
-                // 3. Thêm đặt phòng (nhân viên tạo thì xác nhận luôn)
+                // 3. Thêm đặt phòng (khách đặt thì chờ xác nhận, nhân viên tạo thì xác nhận luôn)
+                boolean laKhach = "KHACH".equals(b.getNguon());
+                String nguon = laKhach ? "KHACH" : "LE_TAN";
+                String trangThai = laKhach ? "CHO_XAC_NHAN" : "DA_XAC_NHAN";
                 String sqlThem = "INSERT INTO dat_phong (khach_hang_id, phong_id, nhan_vien_id, "
                         + "ngay_den, ngay_di, tien_coc, trang_thai, nguon) "
-                        + "VALUES (?, ?, (SELECT id FROM nhan_vien WHERE tai_khoan_id = ?), ?, ?, ?, 'DA_XAC_NHAN', 'LE_TAN')";
+                        + "VALUES (?, ?, (SELECT id FROM nhan_vien WHERE tai_khoan_id = ?), ?, ?, ?, ?, ?)";
                 try (PreparedStatement ps = c.prepareStatement(sqlThem)) {
                     ps.setInt(1, b.getKhachHangId());
                     ps.setInt(2, b.getPhongId());
@@ -58,6 +61,8 @@ public class BookingDAO {
                     ps.setTimestamp(4, Timestamp.valueOf(b.getNgayDen()));
                     ps.setTimestamp(5, Timestamp.valueOf(b.getNgayDi()));
                     ps.setLong(6, b.getTienCoc());
+                    ps.setString(7, trangThai);
+                    ps.setString(8, nguon);
                     ps.executeUpdate();
                 }
 
@@ -144,6 +149,18 @@ public class BookingDAO {
             ps.setInt(1, datPhongId);
             ps.setInt(2, khachHangId);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    public int demDonChoXacNhan(int khachHangId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM dat_phong WHERE khach_hang_id = ? AND trang_thai = 'CHO_XAC_NHAN'";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, khachHangId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
         }
     }
 

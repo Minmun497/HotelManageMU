@@ -6,6 +6,10 @@
 <body>
     <h2>Đơn đặt phòng của tôi</h2>
     <p style="color:red"><c:out value="${loi}"/></p>
+    <c:if test="${param.dat == 'ok'}">
+        <p style="color:green">Đã gửi yêu cầu, vui lòng chờ lễ tân xác nhận</p>
+    </c:if>
+    <p><a href="${base}?action=dat">+ Đặt phòng mới</a></p>
 
     <c:if test="${empty dsDatPhong}"><p>Chưa có đơn đặt phòng nào.</p></c:if>
     <c:if test="${not empty dsDatPhong}">
