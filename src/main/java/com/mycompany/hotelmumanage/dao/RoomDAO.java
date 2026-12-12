@@ -196,6 +196,28 @@ public int dem(String tuKhoa, String trangThai, int loaiId) throws SQLException 
         }
     }
 
+    public List<Room> layPhongCanDon() throws SQLException {
+        List<Room> ds = new ArrayList<>();
+        String sql = SELECT_JOIN + "WHERE p.trang_thai = 'DANG_DON_DEP' ORDER BY p.so_phong";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ds.add(doc(rs));
+            }
+        }
+        return ds;
+    }
+
+    public boolean donXong(int id) throws SQLException {
+        String sql = "UPDATE phong SET trang_thai = 'TRONG' WHERE id = ? AND trang_thai = 'DANG_DON_DEP'";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public void xoa(int id) throws SQLException {
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement("DELETE FROM phong WHERE id = ?")) {
