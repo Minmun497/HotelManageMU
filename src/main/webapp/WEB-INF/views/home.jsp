@@ -4,7 +4,8 @@
     User u = (User) session.getAttribute("user");
     boolean quanLy = u != null && "QUAN_LY".equals(u.getVaiTro());
     String ctx = request.getContextPath();
-    String home = ctx + (quanLy ? "/quanly" : "/letan") + "/home";
+    String prefix = ctx + (quanLy ? "/quanly" : "/letan");
+    String home = prefix + "/home";
 
     String[][] menu = {
         {"tongquan", quanLy ? "Dashboard" : "Trang chủ", quanLy ? "Bảng điều khiển quản lý" : "Quầy lễ tân"},
@@ -43,8 +44,15 @@
                     <h1>YOU'LL NEVER WALK ALONE </h1>
                     <span>HOTEL</span>
                 </div>
-                <% for (String[] m : menu) { if ("nhanvien".equals(m[0]) && !quanLy) continue; %>
-                    <a href="<%= home %>?trang=<%= m[0] %>" class="<%= m[0].equals(trang) ? "active" : "" %>"><%= m[1] %></a>
+                <% for (String[] m : menu) {
+                    if ("nhanvien".equals(m[0]) && !quanLy) continue;
+                    String linkMenu = home + "?trang=" + m[0];
+                    if ("phong".equals(m[0])) linkMenu = prefix + "/phong";
+                    if ("datphong".equals(m[0])) linkMenu = prefix + "/datphong";
+                    if ("khachhang".equals(m[0])) linkMenu = prefix + "/khachhang";
+                    if ("dichvu".equals(m[0])) linkMenu = prefix + "/dichvu";
+                %>
+                    <a href="<%= linkMenu %>" class="<%= m[0].equals(trang) ? "active" : "" %>"><%= m[1] %></a>
                 <% } %>
             </aside>
 
@@ -52,7 +60,7 @@
                 <div class="topbar">
                     <h2><%= title %></h2>
                     <div class="user">
-                        <span><%= u.getTenDangNhap() %> (<%= quanLy ? "Quản lý" : "Lễ tân" %>)</span>
+                        <span><%= u != null ? u.getTenDangNhap() : "" %> (<%= quanLy ? "Quản lý" : "Lễ tân" %>)</span>
                         <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
                     </div>
                 </div>
@@ -79,10 +87,10 @@
                     <div class="panel">
                         <h3>Thao tác nhanh</h3>
                         <div class="quick">
-                            <a href="<%= home %>?trang=datphong">Tạo đặt phòng</a>
+                            <a href="<%= prefix %>/datphong">Tạo đặt phòng</a>
                             <a href="<%= home %>?trang=checkin">Check-in</a>
                             <a href="<%= home %>?trang=checkin">Check-out</a>
-                            <a href="<%= home %>?trang=khachhang">Thêm khách hàng</a>
+                            <a href="<%= prefix %>/khachhang">Thêm khách hàng</a>
                             <a href="<%= home %>?trang=hoadon">Tạo hoá đơn</a>
                         </div>
                     </div>
@@ -92,41 +100,6 @@
                         <table>
                             <tr><th>Mã</th><th>Khách hàng</th><th>Phòng</th><th>Ngày đến</th><th>Trạng thái</th></tr>
                             <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
-                        </table>
-                    </div>
-
-                <% } else if ("phong".equals(trang)) { %>
-
-                    <div class="panel">
-                        <div class="toolbar">
-                            <input type="text" placeholder="Tìm số phòng, loại phòng...">
-                            <div>
-                                <% if (quanLy) { %>
-                                    <a href="#" class="btn-sm">+ Thêm phòng</a>
-                                    <a href="#" class="btn-sm">Loại phòng</a>
-                                <% } else { %>
-                                    <a href="#" class="btn-sm">Đổi trạng thái phòng</a>
-                                <% } %>
-                            </div>
-                        </div>
-                        <table>
-                            <tr><th>Số phòng</th><th>Loại phòng</th><th>Giá / đêm</th><th>Tình trạng</th></tr>
-                            <tr><td colspan="4" class="empty">Chưa có dữ liệu</td></tr>
-                        </table>
-                    </div>
-
-                <% } else if ("datphong".equals(trang)) { %>
-
-                    <div class="panel">
-                        <div class="toolbar">
-                            <input type="text" placeholder="Tìm mã đặt phòng, tên khách...">
-                            <div>
-                                <% if (!quanLy) { %><a href="#" class="btn-sm">+ Tạo đặt phòng</a><% } %>
-                            </div>
-                        </div>
-                        <table>
-                            <tr><th>Mã</th><th>Khách hàng</th><th>Phòng</th><th>Ngày đến</th><th>Ngày đi</th><th>Trạng thái</th></tr>
-                            <tr><td colspan="6" class="empty">Chưa có dữ liệu</td></tr>
                         </table>
                     </div>
 
@@ -144,38 +117,6 @@
                         <table>
                             <tr><th>Mã</th><th>Khách hàng</th><th>Phòng</th><th>Giờ đi</th></tr>
                             <tr><td colspan="4" class="empty">Chưa có dữ liệu</td></tr>
-                        </table>
-                    </div>
-
-                <% } else if ("khachhang".equals(trang)) { %>
-
-                    <div class="panel">
-                        <div class="toolbar">
-                            <input type="text" placeholder="Tìm tên, số điện thoại...">
-                            <div><a href="#" class="btn-sm">+ Thêm khách hàng</a></div>
-                        </div>
-                        <table>
-                            <tr><th>Mã</th><th>Họ tên</th><th>Số điện thoại</th><th>Email</th><th>Số lần lưu trú</th></tr>
-                            <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
-                        </table>
-                    </div>
-
-                <% } else if ("dichvu".equals(trang)) { %>
-
-                    <div class="panel">
-                        <div class="toolbar">
-                            <input type="text" placeholder="Tìm dịch vụ...">
-                            <div>
-                                <% if (quanLy) { %>
-                                    <a href="#" class="btn-sm">+ Thêm dịch vụ</a>
-                                <% } else { %>
-                                    <a href="#" class="btn-sm">+ Tạo yêu cầu cho khách</a>
-                                <% } %>
-                            </div>
-                        </div>
-                        <table>
-                            <tr><th>Mã</th><th>Tên dịch vụ</th><th>Loại (spa, đưa đón, phòng họp)</th><th>Giá</th><th>Trạng thái</th></tr>
-                            <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
                         </table>
                     </div>
 

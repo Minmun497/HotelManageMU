@@ -2,17 +2,19 @@ package com.mycompany.hotelmumanage.controller;
 
 import com.mycompany.hotelmumanage.dao.ServiceDAO;
 import com.mycompany.hotelmumanage.model.Service;
+import com.mycompany.hotelmumanage.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
-@WebServlet("/quanly/dichvu")
+@WebServlet({"/quanly/dichvu", "/letan/dichvu"})
 public class ManageServiceServlet extends HttpServlet {
 
     private static final List<String> LOAI = List.of("PHONG", "SPA", "PHONG_HOP", "DUA_DON");
@@ -21,6 +23,8 @@ public class ManageServiceServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        boolean quanLy = laQuanLy(req);
+        String baseUrl = duongDanGoc(req, quanLy);
         try {
             String action = req.getParameter("action");
             if ("them".equals(action)) {
@@ -29,7 +33,7 @@ public class ManageServiceServlet extends HttpServlet {
                 int id = soNguyen(req.getParameter("id"), 0);
                 Service s = (id > 0) ? dao.layTheoId(id) : null;
                 if (s == null) {
-                    resp.sendRedirect(req.getContextPath() + "/quanly/dichvu");
+                    resp.sendRedirect(baseUrl);
                     return;
                 }
                 req.setAttribute("dichVu", s);
@@ -45,6 +49,9 @@ public class ManageServiceServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        boolean quanLy = laQuanLy(req);
+        String baseUrl = duongDanGoc(req, quanLy);
+
         try {
             String action = req.getParameter("action");
             if ("xoa".equals(action)) {
@@ -97,18 +104,25 @@ public class ManageServiceServlet extends HttpServlet {
                 }
                 if (s.getId() == 0) dao.them(s); else dao.sua(s);
             }
-            resp.sendRedirect(req.getContextPath() + "/quanly/dichvu");
+            resp.sendRedirect(baseUrl);
         } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
 
+    private boolean laQuanLy(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        User u = (session != null) ? (User) session.getAttribute("user") : null;
+        return u != null && "QUAN_LY".equals(u.getVaiTro());
+    }
+
+    private String duongDanGoc(HttpServletRequest req, boolean quanLy) {
+        return req.getContextPath() + (quanLy ? "/quanly/dichvu" : "/letan/dichvu");
+    }
+
     private int soNguyen(String s, int macDinh) {
-        if (s == null) return macDinh;
-        s = s.trim();
-        if (s.isEmpty()) return macDinh;
         try {
-            return Integer.parseInt(s);
+            return Integer.parseInt(s == null ? "" : s.trim());
         } catch (NumberFormatException e) {
             return macDinh;
         }

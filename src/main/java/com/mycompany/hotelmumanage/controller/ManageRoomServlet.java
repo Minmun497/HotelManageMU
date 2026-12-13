@@ -3,37 +3,51 @@ package com.mycompany.hotelmumanage.controller;
 import com.mycompany.hotelmumanage.dao.RoomDAO;
 import com.mycompany.hotelmumanage.dao.RoomTypeDAO;
 import com.mycompany.hotelmumanage.model.Room;
+import com.mycompany.hotelmumanage.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
-@WebServlet("/quanly/phong")
+@WebServlet({"/quanly/phong", "/letan/phong"})
 public class ManageRoomServlet extends HttpServlet {
 
     private static final List<String> TRANG_THAI = List.of("TRONG", "DANG_O", "DANG_DON_DEP", "BAO_TRI");
     private static final String LOI_CHUYEN_TRANG_THAI =
             "Không thể chuyển trạng thái phòng theo cách này (phòng đang có khách hoặc đang chờ dọn chỉ đổi qua nhận/trả phòng)";
+    private static final int SO_DONG = 10;
+
     private final RoomDAO dao = new RoomDAO();
     private final RoomTypeDAO loaiDao = new RoomTypeDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        boolean quanLy = laQuanLy(req);
+        String baseUrl = duongDanGoc(req, quanLy);
         try {
             String action = req.getParameter("action");
             if ("them".equals(action)) {
+                if (!quanLy) {
+                    resp.sendRedirect(baseUrl);
+                    return;
+                }
                 hienForm(req, resp);
             } else if ("sua".equals(action)) {
+                if (!quanLy) {
+                    resp.sendRedirect(baseUrl);
+                    return;
+                }
                 int id = soNguyen(req.getParameter("id"), 0);
                 Room r = (id > 0) ? dao.layTheoId(id) : null;
                 if (r == null) {
-                    resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                    resp.sendRedirect(baseUrl);
                     return;
                 }
                 req.setAttribute("phong", r);
@@ -49,8 +63,42 @@ public class ManageRoomServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        boolean quanLy = laQuanLy(req);
+        String baseUrl = duongDanGoc(req, quanLy);
         try {
             String action = req.getParameter("action");
+
+            if ("doiTrangThai".equals(action)) {
+                int id = soNguyen(req.getParameter("id"), 0);
+                String trangThaiRaw = req.getParameter("trangThai");
+                String trangThaiMoi = (trangThaiRaw == null) ? "" : trangThaiRaw.trim();
+                Room hienTai = (id > 0) ? dao.layTheoId(id) : null;
+                if (hienTai == null) {
+                    resp.sendRedirect(baseUrl);
+                    return;
+                }
+                if (!trangThaiMoi.isEmpty() && !trangThaiMoi.equals(hienTai.getTrangThai())) {
+                    if (!chuyenTrangThaiHopLe(hienTai.getTrangThai(), trangThaiMoi)) {
+                        req.setAttribute("loi", LOI_CHUYEN_TRANG_THAI);
+                        hienDanhSach(req, resp);
+                        return;
+                    }
+                    String loiTrangThai = dao.doiTrangThaiThuCong(id, trangThaiMoi);
+                    if (loiTrangThai != null) {
+                        req.setAttribute("loi", loiTrangThai);
+                        hienDanhSach(req, resp);
+                        return;
+                    }
+                }
+                resp.sendRedirect(baseUrl);
+                return;
+            }
+
+            if (!quanLy) {
+                resp.sendRedirect(baseUrl);
+                return;
+            }
+
             if ("xoa".equals(action)) {
                 int id = soNguyen(req.getParameter("id"), 0);
                 if (id > 0) {
@@ -82,10 +130,7 @@ public class ManageRoomServlet extends HttpServlet {
                 try {
                     r.setLoaiPhongId(Integer.parseInt(loaiStr == null ? "" : loaiStr.trim()));
                 } catch (NumberFormatException e) {
-                    r.setLoaiPhongId(0);
-                }
-                if (loi == null && r.getLoaiPhongId() <= 0) {
-                    loi = "Vui lòng chọn loại phòng";
+                    if (loi == null) loi = "Tầng phải là số và phải chọn loại phòng";
                 }
 
                 String idStr = req.getParameter("id");
@@ -120,7 +165,7 @@ public class ManageRoomServlet extends HttpServlet {
                 } else {
                     Room hienTai = dao.layTheoId(r.getId());
                     if (hienTai == null) {
-                        resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                        resp.sendRedirect(baseUrl);
                         return;
                     }
                     r.setTrangThai(hienTai.getTrangThai());
@@ -150,7 +195,7 @@ public class ManageRoomServlet extends HttpServlet {
                         if (loiTrangThai != null) {
                             Room capNhat = dao.layTheoId(r.getId());
                             if (capNhat == null) {
-                                resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+                                resp.sendRedirect(baseUrl);
                                 return;
                             }
                             r.setTrangThai(capNhat.getTrangThai());
@@ -162,54 +207,59 @@ public class ManageRoomServlet extends HttpServlet {
                     dao.sua(r);
                 }
             }
-            resp.sendRedirect(req.getContextPath() + "/quanly/phong");
+            resp.sendRedirect(baseUrl);
         } catch (SQLException e) {
             throw new ServletException(e);
         }
     }
 
-    private static final int SO_DONG = 10;   // số phòng mỗi trang (đặt cạnh TRANG_THAI)
+    private boolean laQuanLy(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        User u = (session != null) ? (User) session.getAttribute("user") : null;
+        return u != null && "QUAN_LY".equals(u.getVaiTro());
+    }
+
+    private String duongDanGoc(HttpServletRequest req, boolean quanLy) {
+        return req.getContextPath() + (quanLy ? "/quanly/phong" : "/letan/phong");
+    }
 
     private int soNguyen(String s, int macDinh) {
-        if (s == null) return macDinh;
-        s = s.trim();
-        if (s.isEmpty()) return macDinh;
         try {
             return Integer.parseInt(s);
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             return macDinh;
         }
     }
 
-private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
-        throws SQLException, ServletException, IOException {
-    String tuKhoa = req.getParameter("tuKhoa");
-    if (tuKhoa == null) tuKhoa = "";
-    tuKhoa = tuKhoa.trim();
-    String trangThai = req.getParameter("trangThai");
-    if (trangThai == null || !TRANG_THAI.contains(trangThai)) trangThai = "";
-    int loaiId = soNguyen(req.getParameter("loaiPhongId"), 0);
-    int trang = soNguyen(req.getParameter("trang"), 1);
+    private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
+            throws SQLException, ServletException, IOException {
+        String tuKhoa = req.getParameter("tuKhoa");
+        if (tuKhoa == null) tuKhoa = "";
+        tuKhoa = tuKhoa.trim();
+        String trangThai = req.getParameter("trangThai");
+        if (trangThai == null || !TRANG_THAI.contains(trangThai)) trangThai = "";
+        int loaiId = soNguyen(req.getParameter("loaiPhongId"), 0);
+        int trang = soNguyen(req.getParameter("trang"), 1);
 
-    int tongSo = dao.dem(tuKhoa, trangThai, loaiId);
-    int tongTrang = Math.max(1, (int) Math.ceil((double) tongSo / SO_DONG));
-    if (trang < 1) trang = 1;
-    if (trang > tongTrang) trang = tongTrang;
+        int tongSo = dao.dem(tuKhoa, trangThai, loaiId);
+        int tongTrang = Math.max(1, (int) Math.ceil((double) tongSo / SO_DONG));
+        if (trang < 1) trang = 1;
+        if (trang > tongTrang) trang = tongTrang;
 
-    req.setAttribute("dsPhong", dao.timKiem(tuKhoa, trangThai, loaiId, trang, SO_DONG));
-    req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());
-    req.setAttribute("tuKhoa", tuKhoa);
-    req.setAttribute("trangThai", trangThai);
-    req.setAttribute("loaiPhongId", loaiId);
-    req.setAttribute("trang", trang);
-    req.setAttribute("tongTrang", tongTrang);
-    req.setAttribute("tongSo", tongSo);
-    req.getRequestDispatcher("/WEB-INF/views/quanly/phong.jsp").forward(req, resp);
-}
+        req.setAttribute("dsPhong", dao.timKiem(tuKhoa, trangThai, loaiId, trang, SO_DONG));
+        req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());
+        req.setAttribute("tuKhoa", tuKhoa);
+        req.setAttribute("trangThai", trangThai);
+        req.setAttribute("loaiPhongId", loaiId);
+        req.setAttribute("trang", trang);
+        req.setAttribute("tongTrang", tongTrang);
+        req.setAttribute("tongSo", tongSo);
+        req.getRequestDispatcher("/WEB-INF/views/quanly/phong.jsp").forward(req, resp);
+    }
 
     private void hienForm(HttpServletRequest req, HttpServletResponse resp)
             throws SQLException, ServletException, IOException {
-        req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());   // để vẽ ô chọn loại phòng
+        req.setAttribute("dsLoaiPhong", loaiDao.layTatCa());
         req.getRequestDispatcher("/WEB-INF/views/quanly/phong-form.jsp").forward(req, resp);
     }
 
