@@ -7,15 +7,21 @@ import com.mycompany.hotelmumanage.dao.RoomDAO;
 import com.mycompany.hotelmumanage.model.Booking;
 import com.mycompany.hotelmumanage.model.Room;
 import com.mycompany.hotelmumanage.model.User;
-import com.mycompany.hotelmumanage.util.GioQuyDinh;
+import com.mycompany.hotelmumanage.util.DBConnection;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -36,11 +42,11 @@ public class ManageBookingServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setAttribute("base", req.getContextPath() + req.getServletPath());
         try {
-            if (req.getParameter("phongId") == null) {      // không có phòng -> xem danh sách
+            if (req.getParameter("phongId") == null) {
                 hienDanhSach(req, resp);
                 return;
             }
-            if (!chuanBi(req)) {                            // có phòng -> mở form đặt phòng
+            if (!chuanBi(req)) {
                 resp.sendRedirect(diTimPhong(req));
                 return;
             }
@@ -64,18 +70,19 @@ public class ManageBookingServlet extends HttpServlet {
                 giaHanChuyenPhong(req, resp);
                 return;
             }
-            if (action != null) {                           // xacnhan / tuchoi / huy
+            if (action != null) {
                 doiTrangThai(req, resp, action);
                 return;
             }
 
-            // Không có action -> lưu đặt phòng mới (như STT 20)
             if (!chuanBi(req)) {
                 resp.sendRedirect(diTimPhong(req));
                 return;
             }
             Room phong = (Room) req.getAttribute("phong");
             long tamTinh = (Long) req.getAttribute("tamTinh");
+            LocalDateTime thoiGianDen = (LocalDateTime) req.getAttribute("thoiGianDen");
+            LocalDateTime thoiGianDi = (LocalDateTime) req.getAttribute("thoiGianDi");
 
             int khachId = soNguyen(req.getParameter("khachHangId"), 0);
             String cocStr = req.getParameter("tienCoc");
@@ -99,21 +106,19 @@ public class ManageBookingServlet extends HttpServlet {
                 return;
             }
 
-            LocalDate den = LocalDate.parse(req.getParameter("ngayDen"));
-            LocalDate di = LocalDate.parse(req.getParameter("ngayDi"));
             Booking b = new Booking();
             b.setKhachHangId(khachId);
             b.setPhongId(phong.getId());
-            b.setNgayDen(den.atTime(GioQuyDinh.GIO_NHAN, 0));
-            b.setNgayDi(di.atTime(GioQuyDinh.GIO_TRA, 0));
+            b.setNgayDen(thoiGianDen);
+            b.setNgayDi(thoiGianDi);
             b.setTienCoc(coc);
 
             User user = (User) req.getSession().getAttribute("user");
             if (!bookingDao.taoDatPhong(b, user.getId())) {
-                baoLoi(req, resp, "Phòng không còn trống trong khoảng ngày này (có thể vừa có người đặt)", khachId, cocStr);
+                baoLoi(req, resp, "Phòng không còn trống trong khoảng thời gian này (có thể vừa có người đặt)", khachId, cocStr);
                 return;
             }
-            resp.sendRedirect(req.getContextPath() + req.getServletPath() + "?dat=ok");   // về danh sách
+            resp.sendRedirect(req.getContextPath() + req.getServletPath() + "?dat=ok");
         } catch (SQLException e) {
             throw new ServletException(e);
         }
@@ -122,7 +127,7 @@ public class ManageBookingServlet extends HttpServlet {
     private void doiTrangThai(HttpServletRequest req, HttpServletResponse resp, String action)
             throws SQLException, ServletException, IOException {
         int id = soNguyen(req.getParameter("id"), 0);
-            if ("nhanphong".equals(action) || "traphong".equals(action)) {
+        if ("nhanphong".equals(action) || "traphong".equals(action)) {
             String loi = "nhanphong".equals(action) ? bookingDao.nhanPhong(id) : bookingDao.traPhong(id);
             if (loi != null) {
                 req.setAttribute("loi", loi);
@@ -148,7 +153,7 @@ public class ManageBookingServlet extends HttpServlet {
             }
         }
         if (!ok) {
-            req.setAttribute("loi", "Không thực hiện được: đặt phòng không còn ở trạng thái phù hợp (có thể vừa được đổi)");
+            req.setAttribute("loi", "Không thực hiện được: đặt phòng không còn ở trạng thái phù hợp");
             hienDanhSach(req, resp);
             return;
         }
@@ -249,21 +254,71 @@ public class ManageBookingServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/datphong/datphong.jsp").forward(req, resp);
     }
 
-    // Đọc phòng + ngày, kiểm tra, tính tạm tính. Sai thì trả false.
     private boolean chuanBi(HttpServletRequest req) throws SQLException {
         try {
             int phongId = Integer.parseInt(req.getParameter("phongId"));
             LocalDate den = LocalDate.parse(req.getParameter("ngayDen"));
             LocalDate di = LocalDate.parse(req.getParameter("ngayDi"));
             Room phong = roomDao.layTheoId(phongId);
-            if (phong == null || den.isBefore(LocalDate.now()) || !di.isAfter(den)) return false;
+            if (phong == null || den.isBefore(LocalDate.now())) {
+                return false;
+            }
 
-            long soDem = ChronoUnit.DAYS.between(den, di);
+            String hinhThuc = "QUA_DEM";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(
+                         "SELECT l.hinh_thuc FROM phong p JOIN loai_phong l ON p.loai_phong_id = l.id WHERE p.id = ?")) {
+                ps.setInt(1, phongId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        hinhThuc = rs.getString("hinh_thuc");
+                    }
+                }
+            }
+            boolean laTheoGio = "THEO_GIO".equals(hinhThuc);
+
+            String gioDenStr = req.getParameter("gioDen");
+            String gioDiStr = req.getParameter("gioDi");
+            if (gioDenStr == null || gioDenStr.trim().isEmpty()) {
+                gioDenStr = laTheoGio ? "08:00" : "14:00";
+            }
+            if (gioDiStr == null || gioDiStr.trim().isEmpty()) {
+                gioDiStr = laTheoGio ? "18:00" : "12:00";
+            }
+
+            LocalTime gioNhan = LocalTime.parse(gioDenStr.trim());
+            LocalTime gioTra = LocalTime.parse(gioDiStr.trim());
+            LocalDateTime thoiGianDen = LocalDateTime.of(den, gioNhan);
+            LocalDateTime thoiGianDi = LocalDateTime.of(di, gioTra);
+
+            if (!thoiGianDi.isAfter(thoiGianDen)) {
+                return false;
+            }
+            if (!laTheoGio && !di.isAfter(den)) {
+                return false;
+            }
+
+            long soDonVi;
+            if (laTheoGio) {
+                long phut = Duration.between(thoiGianDen, thoiGianDi).toMinutes();
+                soDonVi = (long) Math.ceil(phut / 60.0);
+                if (soDonVi < 1) {
+                    soDonVi = 1;
+                }
+            } else {
+                soDonVi = ChronoUnit.DAYS.between(den, di);
+            }
+
             req.setAttribute("phong", phong);
             req.setAttribute("ngayDen", den.toString());
             req.setAttribute("ngayDi", di.toString());
-            req.setAttribute("soDem", soDem);
-            req.setAttribute("tamTinh", soDem * phong.getDonGia());
+            req.setAttribute("gioDen", gioNhan.toString());
+            req.setAttribute("gioDi", gioTra.toString());
+            req.setAttribute("hinhThuc", hinhThuc);
+            req.setAttribute("thoiGianDen", thoiGianDen);
+            req.setAttribute("thoiGianDi", thoiGianDi);
+            req.setAttribute("soDem", soDonVi);
+            req.setAttribute("tamTinh", soDonVi * phong.getDonGia());
             req.setAttribute("dsKhach", customerDao.layTatCa());
             return true;
         } catch (NumberFormatException | DateTimeParseException | NullPointerException e) {
