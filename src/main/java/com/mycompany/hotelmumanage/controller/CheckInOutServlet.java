@@ -13,6 +13,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -73,10 +75,17 @@ public class CheckInOutServlet extends HttpServlet {
             throws ServletException, IOException {
         try {
             String base = req.getContextPath() + req.getServletPath();
-            String rolePrefix = req.getServletPath().startsWith("/quanly") ? "/quanly" : "/letan";
+            String rolePrefix = "/letan";
+            if (req.getServletPath().startsWith("/quanly")) {
+                rolePrefix = "/quanly";
+            }
             String prefix = req.getContextPath() + rolePrefix;
+
             String tuKhoa = req.getParameter("tuKhoa");
-            String kw = (tuKhoa == null) ? "" : tuKhoa.trim();
+            String kw = "";
+            if (tuKhoa != null) {
+                kw = tuKhoa.trim();
+            }
 
             List<DonInfo> dsCheckIn = layDanhSachCheckIn(kw);
             List<DonInfo> dsDangO = layDanhSachDangO(kw);
@@ -150,19 +159,20 @@ public class CheckInOutServlet extends HttpServlet {
         }
     }
 
+    // Lấy toàn bộ đơn Đã xác nhận (không giới hạn ngày đến để khách có thể check-in bất kỳ lúc nào)
     private List<DonInfo> layDanhSachCheckIn(String kw) throws SQLException {
         String sql = "SELECT d.id, d.ngay_den, d.ngay_di, d.tien_coc, "
                 + "k.ho_ten, k.sdt, k.cccd, p.so_phong, p.trang_thai AS trang_thai_phong "
                 + "FROM dat_phong d "
                 + "JOIN khach_hang k ON d.khach_hang_id = k.id "
                 + "JOIN phong p ON d.phong_id = p.id "
-                + "WHERE d.trang_thai = 'DA_XAC_NHAN' AND DATE(d.ngay_den) <= CURDATE() "
+                + "WHERE d.trang_thai = 'DA_XAC_NHAN' "
                 + "AND (CAST(d.id AS CHAR) LIKE ? OR k.ho_ten LIKE ? OR k.sdt LIKE ? "
                 + "OR COALESCE(k.cccd, '') LIKE ? OR p.so_phong LIKE ?) "
                 + "ORDER BY d.ngay_den ASC, d.id ASC";
 
         List<DonInfo> list = new ArrayList<>();
-        LocalDate homNay = LocalDate.now();
+        LocalDateTime bayGio = LocalDateTime.now();
         String p = "%" + kw + "%";
 
         try (Connection c = DBConnection.getConnection();
@@ -189,7 +199,7 @@ public class CheckInOutServlet extends HttpServlet {
                     item.setNgayDenHienThi(ngayDen.format(FMT));
                     item.setNgayDiHienThi(ngayDi.format(FMT));
                     item.setTienCoc(rs.getLong("tien_coc"));
-                    item.setQuaHan(ngayDen.toLocalDate().isBefore(homNay));
+                    item.setQuaHan(ngayDen.isBefore(bayGio));
                     list.add(item);
                 }
             }
@@ -200,7 +210,7 @@ public class CheckInOutServlet extends HttpServlet {
     private List<DonInfo> layDanhSachDangO(String kw) throws SQLException {
         String sql = "SELECT d.id, d.ngay_den, d.ngay_di, "
                 + "k.ho_ten, k.sdt, p.so_phong, "
-                + "COALESCE((SELECT SUM(s.so_luong * dv.don_gia) FROM su_dung_dich_vu s "
+                + "COALESCE((SELECT SUM(s.so_luong * dv.don_gia) FROM dich_vu_su_dung s "
                 + "JOIN dich_vu dv ON s.dich_vu_id = dv.id WHERE s.dat_phong_id = d.id), 0) AS tien_dv "
                 + "FROM dat_phong d "
                 + "JOIN khach_hang k ON d.khach_hang_id = k.id "
@@ -212,6 +222,7 @@ public class CheckInOutServlet extends HttpServlet {
 
         List<DonInfo> list = new ArrayList<>();
         LocalDate homNay = LocalDate.now();
+        LocalDateTime bayGio = LocalDateTime.now();
         String p = "%" + kw + "%";
 
         try (Connection c = DBConnection.getConnection();
@@ -237,7 +248,7 @@ public class CheckInOutServlet extends HttpServlet {
                     item.setNgayDiHienThi(ngayDi.format(FMT));
                     item.setTienDichVu(rs.getLong("tien_dv"));
                     item.setDenHanTra(!ngayTra.isAfter(homNay));
-                    item.setQuaHanTra(ngayTra.isBefore(homNay));
+                    item.setQuaHanTra(ngayDi.isBefore(bayGio));
                     list.add(item);
                 }
             }
@@ -250,7 +261,10 @@ public class CheckInOutServlet extends HttpServlet {
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
         }
     }
 
@@ -259,12 +273,19 @@ public class CheckInOutServlet extends HttpServlet {
             c.setAutoCommit(false);
             try {
                 int phongId;
+                long donGia;
                 String trangThaiDp;
                 String trangThaiPhong;
                 String soPhong;
+                LocalDateTime ngayDenCu;
+                LocalDateTime ngayDiCu;
 
-                String q = "SELECT d.phong_id, d.trang_thai, p.so_phong, p.trang_thai AS tt_phong "
-                        + "FROM dat_phong d JOIN phong p ON d.phong_id = p.id WHERE d.id = ? FOR UPDATE";
+                String q = "SELECT d.phong_id, d.trang_thai, d.ngay_den, d.ngay_di, "
+                        + "p.so_phong, p.trang_thai AS tt_phong, lp.don_gia "
+                        + "FROM dat_phong d "
+                        + "JOIN phong p ON d.phong_id = p.id "
+                        + "JOIN loai_phong lp ON p.loai_phong_id = lp.id "
+                        + "WHERE d.id = ? FOR UPDATE";
                 try (PreparedStatement ps = c.prepareStatement(q)) {
                     ps.setInt(1, datPhongId);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -274,8 +295,11 @@ public class CheckInOutServlet extends HttpServlet {
                         }
                         phongId = rs.getInt("phong_id");
                         trangThaiDp = rs.getString("trang_thai");
+                        ngayDenCu = rs.getTimestamp("ngay_den").toLocalDateTime();
+                        ngayDiCu = rs.getTimestamp("ngay_di").toLocalDateTime();
                         soPhong = rs.getString("so_phong");
                         trangThaiPhong = rs.getString("tt_phong");
+                        donGia = rs.getLong("don_gia");
                     }
                 }
 
@@ -288,9 +312,21 @@ public class CheckInOutServlet extends HttpServlet {
                     return "Phòng " + soPhong + " hiện chưa trống (đang " + trangThaiPhong + "), không thể check-in.";
                 }
 
+                LocalDateTime bayGio = LocalDateTime.now();
+                LocalDateTime ngayDiMoi = ngayDiCu;
+                if (!ngayDiMoi.isAfter(bayGio)) {
+                    long phutThue = Duration.between(ngayDenCu, ngayDiCu).toMinutes();
+                    if (phutThue <= 0) {
+                        phutThue = 60;
+                    }
+                    ngayDiMoi = bayGio.plusMinutes(phutThue);
+                }
+
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE dat_phong SET trang_thai = 'DA_NHAN_PHONG', ngay_den = NOW() WHERE id = ?")) {
-                    ps.setInt(1, datPhongId);
+                        "UPDATE dat_phong SET trang_thai = 'DA_NHAN_PHONG', ngay_den = ?, ngay_di = ? WHERE id = ?")) {
+                    ps.setTimestamp(1, Timestamp.valueOf(bayGio));
+                    ps.setTimestamp(2, Timestamp.valueOf(ngayDiMoi));
+                    ps.setInt(3, datPhongId);
                     ps.executeUpdate();
                 }
 
@@ -301,8 +337,11 @@ public class CheckInOutServlet extends HttpServlet {
                 }
 
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE lich_su_phong SET tu_ngay = NOW() WHERE dat_phong_id = ?")) {
+                        "INSERT INTO lich_su_phong (dat_phong_id, phong_id, tu_ngay, don_gia) VALUES (?, ?, ?, ?)")) {
                     ps.setInt(1, datPhongId);
+                    ps.setInt(2, phongId);
+                    ps.setTimestamp(3, Timestamp.valueOf(bayGio));
+                    ps.setLong(4, donGia);
                     ps.executeUpdate();
                 }
 
@@ -323,8 +362,9 @@ public class CheckInOutServlet extends HttpServlet {
             try {
                 int phongId;
                 String trangThaiDp;
+                LocalDateTime ngayDen;
 
-                String q = "SELECT phong_id, trang_thai FROM dat_phong WHERE id = ? FOR UPDATE";
+                String q = "SELECT phong_id, trang_thai, ngay_den FROM dat_phong WHERE id = ? FOR UPDATE";
                 try (PreparedStatement ps = c.prepareStatement(q)) {
                     ps.setInt(1, datPhongId);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -334,6 +374,7 @@ public class CheckInOutServlet extends HttpServlet {
                         }
                         phongId = rs.getInt("phong_id");
                         trangThaiDp = rs.getString("trang_thai");
+                        ngayDen = rs.getTimestamp("ngay_den").toLocalDateTime();
                     }
                 }
 
@@ -342,15 +383,22 @@ public class CheckInOutServlet extends HttpServlet {
                     return "Đơn #" + datPhongId + " không ở trạng thái Đang ở.";
                 }
 
+                LocalDateTime thoiGianTra = LocalDateTime.now();
+                if (!thoiGianTra.isAfter(ngayDen)) {
+                    thoiGianTra = ngayDen.plusMinutes(1);
+                }
+
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE dat_phong SET trang_thai = 'DA_TRA_PHONG', ngay_di = NOW() WHERE id = ?")) {
-                    ps.setInt(1, datPhongId);
+                        "UPDATE dat_phong SET trang_thai = 'DA_TRA_PHONG', ngay_di = ? WHERE id = ?")) {
+                    ps.setTimestamp(1, Timestamp.valueOf(thoiGianTra));
+                    ps.setInt(2, datPhongId);
                     ps.executeUpdate();
                 }
 
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE lich_su_phong SET den_ngay = NOW() WHERE dat_phong_id = ?")) {
-                    ps.setInt(1, datPhongId);
+                        "UPDATE lich_su_phong SET den_ngay = ? WHERE dat_phong_id = ? AND den_ngay IS NULL")) {
+                    ps.setTimestamp(1, Timestamp.valueOf(thoiGianTra));
+                    ps.setInt(2, datPhongId);
                     ps.executeUpdate();
                 }
 

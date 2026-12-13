@@ -39,7 +39,7 @@ public class InvoiceDAO {
             + "(COALESCE((SELECT SUM(GREATEST(1, DATEDIFF(DATE(l.den_ngay), DATE(l.tu_ngay))) * l.don_gia) "
             + "          FROM lich_su_phong l WHERE l.dat_phong_id = d.id), 0) "
             + " + COALESCE((SELECT SUM(s.so_luong * dv.don_gia) "
-            + "             FROM su_dung_dich_vu s JOIN dich_vu dv ON s.dich_vu_id = dv.id "
+            + "             FROM dich_vu_su_dung s JOIN dich_vu dv ON s.dich_vu_id = dv.id "
             + "             WHERE s.dat_phong_id = d.id), 0)) AS tam_tinh "
             + "FROM hoa_don h "
             + "JOIN dat_phong d ON h.dat_phong_id = d.id "
