@@ -7,6 +7,7 @@ import com.mycompany.hotelmumanage.model.Booking;
 import com.mycompany.hotelmumanage.model.Invoice;
 import com.mycompany.hotelmumanage.model.RoomStay;
 import com.mycompany.hotelmumanage.model.ServiceUsage;
+import com.mycompany.hotelmumanage.util.CsrfUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -29,9 +30,18 @@ public class InvoiceServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
+            String base = req.getContextPath() + req.getServletPath();
+            req.setAttribute("base", base);
+            req.setAttribute("danhSachDatPhongUrl", danhSachDatPhongUrl(req));
+
             int datPhongId = soNguyen(req.getParameter("datPhongId"), 0);
+            if (datPhongId <= 0) {
+                hienDanhSach(req, resp);
+                return;
+            }
+
             if (!chuanBi(req, datPhongId)) {
-                resp.sendRedirect(danhSachUrl(req));
+                resp.sendRedirect(base + "?loi=khongtimthay");
                 return;
             }
             hienTrang(req, resp);
@@ -43,10 +53,18 @@ public class InvoiceServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        if (!CsrfUtil.hopLe(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "CSRF token không hợp lệ");
+            return;
+        }
         try {
+            String base = req.getContextPath() + req.getServletPath();
+            req.setAttribute("base", base);
+            req.setAttribute("danhSachDatPhongUrl", danhSachDatPhongUrl(req));
+
             int datPhongId = soNguyen(req.getParameter("datPhongId"), 0);
             if (!chuanBi(req, datPhongId)) {
-                resp.sendRedirect(danhSachUrl(req));
+                resp.sendRedirect(base);
                 return;
             }
             long tong = (Long) req.getAttribute("tong");
@@ -84,10 +102,43 @@ public class InvoiceServlet extends HttpServlet {
                 hienTrang(req, resp);
                 return;
             }
-            resp.sendRedirect(req.getContextPath() + req.getServletPath() + "?datPhongId=" + datPhongId + "&ok=1");
+            resp.sendRedirect(base + "?datPhongId=" + datPhongId + "&ok=1");
         } catch (SQLException e) {
             throw new ServletException(e);
         }
+    }
+
+    private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp)
+            throws SQLException, ServletException, IOException {
+        String tuKhoa = req.getParameter("tuKhoa");
+        String trangThai = req.getParameter("trangThai");
+
+        List<Invoice> dsHoaDon = invoiceDao.layDanhSach(tuKhoa, trangThai);
+        int soChuaThanhToan = 0;
+        int soDaThanhToan = 0;
+        long tongDaThu = 0;
+
+        for (Invoice h : dsHoaDon) {
+            if (h.isDaThanhToan()) {
+                soDaThanhToan++;
+                long thucThu = Math.max(0, h.getTongHienThi() - h.getGiamGia());
+                tongDaThu += thucThu;
+            } else {
+                soChuaThanhToan++;
+            }
+        }
+
+        if ("khongtimthay".equals(req.getParameter("loi"))) {
+            req.setAttribute("loi", "Không tìm thấy hóa đơn hoặc đặt phòng chưa trả phòng.");
+        }
+
+        req.setAttribute("tuKhoa", tuKhoa == null ? "" : tuKhoa.trim());
+        req.setAttribute("trangThai", trangThai == null ? "" : trangThai.trim());
+        req.setAttribute("dsHoaDon", dsHoaDon);
+        req.setAttribute("soChuaThanhToan", soChuaThanhToan);
+        req.setAttribute("soDaThanhToan", soDaThanhToan);
+        req.setAttribute("tongDaThu", tongDaThu);
+        hienTrang(req, resp);
     }
 
     // Nạp đặt phòng, hóa đơn, các dòng tiền và tổng. Trả false nếu đặt phòng không tồn tại hoặc chưa trả phòng.
@@ -96,9 +147,6 @@ public class InvoiceServlet extends HttpServlet {
         if (booking == null || !"DA_TRA_PHONG".equals(booking.getTrangThai())) {
             return false;
         }
-
-        req.setAttribute("base", req.getContextPath() + req.getServletPath());
-        req.setAttribute("danhSachUrl", danhSachUrl(req));
         napDuLieuHoaDon(req, booking, invoiceDao, usageDao);
         return true;
     }
@@ -135,7 +183,7 @@ public class InvoiceServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/datphong/hoadon.jsp").forward(req, resp);
     }
 
-    private String danhSachUrl(HttpServletRequest req) {
+    private String danhSachDatPhongUrl(HttpServletRequest req) {
         return req.getContextPath() + req.getServletPath().replace("hoadon", "datphong");
     }
 

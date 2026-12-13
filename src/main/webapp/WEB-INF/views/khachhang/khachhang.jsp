@@ -1,21 +1,23 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="com.mycompany.hotelmumanage.model.User" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.mycompany.hotelmumanage.model.User"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
     User currentUser = (User) session.getAttribute("user");
     boolean quanLy = currentUser != null && "QUAN_LY".equals(currentUser.getVaiTro());
     String ctx = request.getContextPath();
-    String home = ctx + (quanLy ? "/quanly" : "/letan") + "/home";
+    String prefix = ctx + (quanLy ? "/quanly" : "/letan");
+    String home = prefix + "/home";
+    String baseUrl = prefix + "/khachhang";
 
     String[][] menu = {
-        {"tongquan", quanLy ? "Dashboard" : "Trang chủ", quanLy ? "Bảng điều khiển quản lý" : "Quầy lễ tân"},
-        {"phong", "Phòng", "Quản lý phòng"},
-        {"datphong", "Đặt phòng", "Quản lý đặt phòng"},
-        {"checkin", "Check-in / Check-out", "Check-in / Check-out"},
-        {"khachhang", "Khách hàng", "Quản lý khách hàng"},
-        {"dichvu", "Dịch vụ", "Quản lý dịch vụ"},
-        {"hoadon", "Hoá đơn", "Hoá đơn và thanh toán"},
-        {"nhanvien", "Nhân viên", "Quản lý nhân viên"}
+        {"tongquan", quanLy ? "Dashboard" : "Trang chủ"},
+        {"phong", "Phòng"},
+        {"datphong", "Đặt phòng"},
+        {"checkin", "Check-in / Check-out"},
+        {"khachhang", "Khách hàng"},
+        {"dichvu", "Dịch vụ"},
+        {"hoadon", "Hoá đơn"},
+        {"nhanvien", "Nhân viên"}
     };
 %>
 <!DOCTYPE html>
@@ -26,42 +28,144 @@
     <title>Quản lý khách hàng - YOU'LL NEVER WALK ALONE HOTEL</title>
     <link rel="stylesheet" href="<%= ctx %>/static/css/style.css">
     <style>
-        .search-input {
-            padding: 8px 12px; border: 1px solid #d8cfc4; border-radius: 6px;
-            font-size: 14px; background: #fff; color: #2c1e16; min-width: 260px;
+        .inline-card {
+            background: #faf7f2;
+            border: 1px solid #d5bfa6;
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
         }
-        .form-grid input {
-            padding: 8px 12px; border: 1px solid #d8cfc4; border-radius: 6px;
-            font-size: 14px; background: #fff; color: #2c1e16;
+        .inline-card h4 {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a3525;
         }
+        .inline-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .field-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a3525;
+        }
+        .field-box input {
+            padding: 8px 11px;
+            border: 1px solid #d8cfc4;
+            border-radius: 6px;
+            background: #fff;
+            color: #2c1e16;
+            font-size: 13px;
+        }
+        .field-box input:focus {
+            outline: none;
+            border-color: #b8926a;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #d8cfc4;
+            border-radius: 6px;
+            background: #fff;
+            color: #2c1e16;
+            font-size: 13px;
+            min-width: 240px;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #b8926a;
+            color: #faf7f2;
+            border: 1px solid #b8926a;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary:hover { background: #a37e58; }
         .btn-outline {
-            padding: 8px 14px; border: 1px solid #b8926a; border-radius: 6px;
-            color: #6e5034; text-decoration: none; font-size: 13px; background: #faf7f2;
+            display: inline-block;
+            padding: 6px 12px;
+            background: #fff;
+            color: #2c1e16;
+            border: 1px solid #d8cfc4;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
         }
         .btn-outline:hover { background: #efe8de; }
-        .btn-edit-sm {
-            padding: 5px 10px; border: 1px solid #b8926a; border-radius: 5px;
-            background: #faf7f2; color: #6e5034; cursor: pointer; font-size: 13px; margin-right: 4px;
+        .btn-danger {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #fff;
+            color: #b91c1c;
+            border: 1px solid #f5c2c2;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
         }
-        .btn-danger-sm {
-            padding: 5px 10px; border: 1px solid #d98282; border-radius: 5px;
-            background: #fdf2f2; color: #b91c1c; cursor: pointer; font-size: 13px;
+        .btn-danger:hover { background: #fdf2f2; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
         }
-        .form-card { border: 1px solid #b8926a; background: #fdfbf8; }
-        .form-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px; margin: 14px 0;
+        .badge-yes { background: #dcfce7; color: #166534; }
+        .badge-no { background: #efe8de; color: #6e5034; }
+        .alert-error {
+            background: #fdf2f2;
+            color: #991b1b;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            border: 1px solid #f5c2c2;
+            font-size: 13px;
         }
-        .form-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4a3525; }
-        .badge-tk-co {
-            display: inline-block; padding: 3px 10px; border-radius: 12px;
-            font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534;
+        .pagination {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 16px;
+            font-size: 13px;
         }
-        .badge-tk-khong {
-            display: inline-block; padding: 3px 10px; border-radius: 12px;
-            font-size: 12px; font-weight: 600; background: #efe8de; color: #6e5034;
+        .pagination a {
+            padding: 6px 11px;
+            border: 1px solid #d8cfc4;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #2c1e16;
+            background: #fff;
         }
-        .alert-loi { color: #b91c1c; background: #fdf2f2; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; border: 1px solid #f5c2c2; }
+        .pagination .active-page {
+            background: #b8926a;
+            color: #fff;
+            border-color: #b8926a;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -75,10 +179,12 @@
         <% for (String[] m : menu) {
             if ("nhanvien".equals(m[0]) && !quanLy) continue;
             String linkMenu = home + "?trang=" + m[0];
-            if ("phong".equals(m[0])) linkMenu = ctx + (quanLy ? "/quanly/phong" : "/letan/phong");
-            if ("datphong".equals(m[0])) linkMenu = ctx + (quanLy ? "/quanly" : "/letan") + "/datphong";
-            if ("khachhang".equals(m[0])) linkMenu = ctx + (quanLy ? "/quanly" : "/letan") + "/khachhang";
-            if ("dichvu".equals(m[0])) linkMenu = ctx + (quanLy ? "/quanly/dichvu" : "/letan/dichvu");
+            if ("phong".equals(m[0])) linkMenu = prefix + "/phong";
+            if ("datphong".equals(m[0])) linkMenu = prefix + "/datphong";
+            if ("checkin".equals(m[0])) linkMenu = prefix + "/checkin";
+            if ("khachhang".equals(m[0])) linkMenu = prefix + "/khachhang";
+            if ("dichvu".equals(m[0])) linkMenu = prefix + "/dichvu";
+            if ("hoadon".equals(m[0])) linkMenu = prefix + "/hoadon";
         %>
             <a href="<%= linkMenu %>" class="<%= "khachhang".equals(m[0]) ? "active" : "" %>"><%= m[1] %></a>
         <% } %>
@@ -95,166 +201,155 @@
 
         <div class="content">
 
-            <c:if test="${not empty loi}">
-                <div class="alert-loi"><c:out value="${loi}"/></div>
-            </c:if>
+            <div id="boxThemKhach" class="inline-card" style="display: ${not empty loiThem ? 'block' : 'none'};">
+                <h4>Thêm khách hàng mới</h4>
 
-            <!-- KHUNG FORM THÊM / SỬA KHÁCH HÀNG NGAY TRÊN 1 TRANG -->
-            <div id="khungFormKhachHang" class="panel form-card" style="display: none;">
-                <h3 id="tieuDeFormKH">Thêm khách hàng mới</h3>
-                <form action="${base}" method="post">
+                <c:if test="${not empty loiThem}">
+                    <div class="alert-error"><c:out value="${loiThem}"/></div>
+                </c:if>
+
+                <form method="post" action="<%= baseUrl %>">
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                     <input type="hidden" name="action" value="luu">
-                    <input type="hidden" name="id" id="formKhachId" value="">
 
-                    <div class="form-grid">
-                        <div class="form-field">
+                    <div class="inline-form-grid">
+                        <div class="field-box">
                             <label>Họ tên *</label>
-                            <input type="text" name="hoTen" id="formHoTen" placeholder="Nhập họ tên khách..." required>
+                            <input type="text" name="hoTen" value="<c:out value='${khachNhap.hoTen}'/>" placeholder="Nhập họ tên khách..." required>
                         </div>
-                        <div class="form-field">
+
+                        <div class="field-box">
                             <label>Số điện thoại *</label>
-                            <input type="text" name="sdt" id="formSdt" placeholder="VD: 0912345678" required>
+                            <input type="text" name="sdt" value="<c:out value='${khachNhap.sdt}'/>" placeholder="VD: 0912345678" required>
                         </div>
-                        <div class="form-field">
+
+                        <div class="field-box">
                             <label>CCCD</label>
-                            <input type="text" name="cccd" id="formCccd" placeholder="Số căn cước công dân...">
+                            <input type="text" name="cccd" value="<c:out value='${khachNhap.cccd}'/>" placeholder="Số căn cước công dân...">
                         </div>
-                        <div class="form-field">
+
+                        <div class="field-box">
                             <label>Email</label>
-                            <input type="text" name="email" id="formEmail" placeholder="example@gmail.com">
+                            <input type="email" name="email" value="<c:out value='${khachNhap.email}'/>" placeholder="example@gmail.com">
                         </div>
-                        <div class="form-field">
+
+                        <div class="field-box">
                             <label>Địa chỉ</label>
-                            <input type="text" name="diaChi" id="formDiaChi" placeholder="Tỉnh / Thành phố...">
+                            <input type="text" name="diaChi" value="<c:out value='${khachNhap.diaChi}'/>" placeholder="Tỉnh / Thành phố...">
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 8px;">
-                        <button type="submit" class="btn-sm" style="cursor: pointer;">Lưu khách hàng</button>
-                        <button type="button" class="btn-outline" style="cursor: pointer;" onclick="dongFormKH()">Hủy</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn-primary">Lưu khách hàng</button>
+                        <button type="button" class="btn-outline" onclick="toggleThemKhach()">Hủy</button>
                     </div>
                 </form>
             </div>
 
-            <!-- DANH SÁCH KHÁCH HÀNG -->
             <div class="panel">
-                <div class="toolbar" style="flex-wrap: wrap; gap: 12px;">
-                    <input type="text" id="oTimKhach" class="search-input"
-                           placeholder="Tìm tên, số điện thoại, CCCD..." onkeyup="locKhachHang()">
+
+                <c:if test="${not empty loi}">
+                    <div class="alert-error"><c:out value="${loi}"/></div>
+                </c:if>
+
+                <div class="filter-bar">
+                    <form method="get" action="<%= baseUrl %>" class="filter-group">
+                        <input type="text" name="tuKhoa" value="<c:out value='${tuKhoa}'/>" placeholder="Tìm tên, số điện thoại, CCCD...">
+                        <button type="submit" class="btn-outline">Tìm</button>
+                        <c:if test="${not empty tuKhoa}">
+                            <a href="<%= baseUrl %>" class="btn-outline">Xóa lọc</a>
+                        </c:if>
+                    </form>
+
                     <div>
-                        <button type="button" class="btn-sm" style="cursor: pointer;" onclick="moFormThemKH()">+ Thêm khách hàng</button>
+                        <button type="button" class="btn-primary" onclick="toggleThemKhach()">+ Thêm khách hàng</button>
                     </div>
                 </div>
 
-                <table id="bangKhachHang">
-                    <tr>
-                        <th>ID</th>
-                        <th>Họ tên</th>
-                        <th>CCCD</th>
-                        <th>SĐT</th>
-                        <th>Email</th>
-                        <th>Địa chỉ</th>
-                        <th>Tài khoản</th>
-                        <th style="width: 140px;">Thao tác</th>
-                    </tr>
-                    <c:choose>
-                        <c:when test="${empty dsKhach}">
-                            <tr><td colspan="8" class="empty">Chưa có dữ liệu khách hàng</td></tr>
-                        </c:when>
-                        <c:otherwise>
-                            <c:forEach var="k" items="${dsKhach}">
-                                <tr class="dong-khach">
-                                    <td><strong>#${k.id}</strong></td>
-                                    <td><strong><c:out value="${k.hoTen}"/></strong></td>
-                                    <td><c:out value="${k.cccd}"/></td>
-                                    <td><c:out value="${k.sdt}"/></td>
-                                    <td><c:out value="${k.email}"/></td>
-                                    <td><c:out value="${k.diaChi}"/></td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${empty k.taiKhoanId}">
-                                                <span class="badge-tk-khong">Không</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge-tk-co">Có</span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td>
-                                        <button type="button" class="btn-edit-sm"
-                                                data-id="${k.id}"
-                                                data-hoten="<c:out value='${k.hoTen}'/>"
-                                                data-sdt="<c:out value='${k.sdt}'/>"
-                                                data-cccd="<c:out value='${k.cccd}'/>"
-                                                data-email="<c:out value='${k.email}'/>"
-                                                data-diachi="<c:out value='${k.diaChi}'/>"
-                                                onclick="moFormSuaKH(this)">
-                                            Sửa
-                                        </button>
-                                        <c:if test="${sessionScope.user.vaiTro == 'QUAN_LY'}">
-                                            <form action="${base}" method="post" style="display:inline"
-                                                  onsubmit="return confirm('Xóa khách hàng này?')">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>CCCD</th>
+                            <th>SĐT</th>
+                            <th>Email</th>
+                            <th>Địa chỉ</th>
+                            <th>Tài khoản</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <c:choose>
+                            <c:when test="${empty dsKhachHang}">
+                                <tr>
+                                    <td colspan="8" class="empty">Không tìm thấy khách hàng phù hợp</td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="kh" items="${dsKhachHang}">
+                                    <tr>
+                                        <td><strong>#${kh.id}</strong></td>
+                                        <td><strong><c:out value="${kh.hoTen}"/></strong></td>
+                                        <td><c:out value="${kh.cccd}"/></td>
+                                        <td><c:out value="${kh.sdt}"/></td>
+                                        <td><c:out value="${kh.email}"/></td>
+                                        <td><c:out value="${kh.diaChi}"/></td>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${kh.taiKhoanId != null}">
+                                                    <span class="badge badge-yes">Có</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge badge-no">Không</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            <a href="<%= baseUrl %>?action=sua&id=${kh.id}" class="btn-outline">Sửa</a>
+                                            <form method="post" action="<%= baseUrl %>" style="display:inline;"
+                                                  onsubmit="return confirm('Xóa khách hàng ${kh.hoTen}?');">
                                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="action" value="xoa">
-                                                <input type="hidden" name="id" value="${k.id}">
-                                                <button type="submit" class="btn-danger-sm">Xóa</button>
+                                                <input type="hidden" name="id" value="${kh.id}">
+                                                <button type="submit" class="btn-danger">Xóa</button>
                                             </form>
-                                        </c:if>
-                                    </td>
-                                </tr>
-                            </c:forEach>
-                        </c:otherwise>
-                    </c:choose>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
+                    </tbody>
                 </table>
-            </div>
 
+                <c:if test="${tongTrang > 1}">
+                    <div class="pagination">
+                        <c:forEach begin="1" end="${tongTrang}" var="i">
+                            <c:url var="pageUrl" value="<%= baseUrl %>">
+                                <c:param name="tuKhoa" value="${tuKhoa}"/>
+                                <c:param name="trang" value="${i}"/>
+                            </c:url>
+                            <a href="${pageUrl}" class="${i == trang ? 'active-page' : ''}">${i}</a>
+                        </c:forEach>
+                    </div>
+                </c:if>
+
+            </div>
         </div>
     </div>
 
 </div>
 
 <script>
-    function moFormThemKH() {
-        document.getElementById('tieuDeFormKH').innerText = 'Thêm khách hàng mới';
-        document.getElementById('formKhachId').value = '';
-        document.getElementById('formHoTen').value = '';
-        document.getElementById('formSdt').value = '';
-        document.getElementById('formCccd').value = '';
-        document.getElementById('formEmail').value = '';
-        document.getElementById('formDiaChi').value = '';
-
-        var khung = document.getElementById('khungFormKhachHang');
-        khung.style.display = 'block';
-        khung.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        document.getElementById('formHoTen').focus();
-    }
-
-    function moFormSuaKH(btn) {
-        document.getElementById('tieuDeFormKH').innerText = 'Sửa thông tin khách hàng #' + btn.dataset.id;
-        document.getElementById('formKhachId').value = btn.dataset.id;
-        document.getElementById('formHoTen').value = btn.dataset.hoten || '';
-        document.getElementById('formSdt').value = btn.dataset.sdt || '';
-        document.getElementById('formCccd').value = btn.dataset.cccd || '';
-        document.getElementById('formEmail').value = btn.dataset.email || '';
-        document.getElementById('formDiaChi').value = btn.dataset.diachi || '';
-
-        var khung = document.getElementById('khungFormKhachHang');
-        khung.style.display = 'block';
-        khung.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        document.getElementById('formHoTen').focus();
-    }
-
-    function dongFormKH() {
-        document.getElementById('khungFormKhachHang').style.display = 'none';
-    }
-
-    function locKhachHang() {
-        var tuKhoa = document.getElementById('oTimKhach').value.toLowerCase();
-        var cacDong = document.querySelectorAll('#bangKhachHang .dong-khach');
-        for (var i = 0; i < cacDong.length; i++) {
-            var noiDung = cacDong[i].innerText.toLowerCase();
-            cacDong[i].style.display = noiDung.indexOf(tuKhoa) > -1 ? '' : 'none';
+    function toggleThemKhach() {
+        var box = document.getElementById("boxThemKhach");
+        if (box) {
+            var mo = (box.style.display === "none");
+            box.style.display = mo ? "block" : "none";
+            if (mo) {
+                var input = box.querySelector("input[name='hoTen']");
+                if (input) input.focus();
+            }
         }
     }
 </script>

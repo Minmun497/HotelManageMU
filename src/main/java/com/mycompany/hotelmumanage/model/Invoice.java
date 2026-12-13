@@ -12,6 +12,13 @@ public class Invoice {
     private Long tongTien;
     private LocalDateTime ngayTao;
 
+    // Các trường lấy qua JOIN để hiển thị trên danh sách hóa đơn
+    private String tenKhach;
+    private String sdtKhach;
+    private String soPhong;
+    private long tienCoc;
+    private long tamTinh;
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public int getDatPhongId() { return datPhongId; }
@@ -27,8 +34,27 @@ public class Invoice {
     public LocalDateTime getNgayTao() { return ngayTao; }
     public void setNgayTao(LocalDateTime ngayTao) { this.ngayTao = ngayTao; }
 
+    public String getTenKhach() { return tenKhach; }
+    public void setTenKhach(String tenKhach) { this.tenKhach = tenKhach; }
+    public String getSdtKhach() { return sdtKhach; }
+    public void setSdtKhach(String sdtKhach) { this.sdtKhach = sdtKhach; }
+    public String getSoPhong() { return soPhong; }
+    public void setSoPhong(String soPhong) { this.soPhong = soPhong; }
+    public long getTienCoc() { return tienCoc; }
+    public void setTienCoc(long tienCoc) { this.tienCoc = tienCoc; }
+    public long getTamTinh() { return tamTinh; }
+    public void setTamTinh(long tamTinh) { this.tamTinh = tamTinh; }
+
     // ---- chỉ để hiển thị ----
     public boolean isDaThanhToan() { return "DA_THANH_TOAN".equals(trangThai); }
+
+    public long getTongHienThi() {
+        return (isDaThanhToan() && tongTien != null) ? tongTien : tamTinh;
+    }
+
+    public long getKhachCanTra() {
+        return getTongHienThi() - giamGia - tienCoc;
+    }
 
     public String getNgayTaoHienThi() {
         return ngayTao == null ? "" : ngayTao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
