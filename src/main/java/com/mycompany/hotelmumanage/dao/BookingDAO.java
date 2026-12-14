@@ -27,7 +27,7 @@ public class BookingDAO {
                             c.rollback();
                             return false;
                         }
-                    }
+                    }      
                 }
 
                 String sqlTrung = "SELECT COUNT(*) FROM dat_phong WHERE phong_id = ? "

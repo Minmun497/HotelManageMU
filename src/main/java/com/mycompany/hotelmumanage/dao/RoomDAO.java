@@ -272,4 +272,36 @@ public class RoomDAO {
         }
         return ds;
     }
+
+    // Tìm phòng họp (theo giờ) còn trống trong khoảng [den, di). loaiId = 0 nghĩa là mọi loại.
+    public List<Room> timPhongHopTrong(LocalDateTime den, LocalDateTime di, int loaiId) throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT_JOIN)
+                .append("WHERE l.hinh_thuc = 'THEO_GIO' AND p.trang_thai <> 'BAO_TRI' ");
+        if (loaiId > 0) {
+            sql.append("AND p.loai_phong_id = ? ");
+        }
+        sql.append("AND NOT EXISTS ( ")
+                .append("    SELECT 1 FROM dat_phong d ")
+                .append("    WHERE d.phong_id = p.id ")
+                .append("    AND d.trang_thai IN ('CHO_XAC_NHAN', 'DA_XAC_NHAN', 'DA_NHAN_PHONG') ")
+                .append("    AND d.ngay_den < ? AND d.ngay_di > ? ) ")
+                .append("ORDER BY p.so_phong");
+
+        List<Room> ds = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            int viTri = 1;
+            if (loaiId > 0) {
+                ps.setInt(viTri++, loaiId);
+            }
+            ps.setTimestamp(viTri++, Timestamp.valueOf(di));
+            ps.setTimestamp(viTri, Timestamp.valueOf(den));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(doc(rs));
+                }
+            }
+        }
+        return ds;
+    }
 }

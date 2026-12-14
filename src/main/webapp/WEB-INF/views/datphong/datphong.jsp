@@ -156,8 +156,9 @@
                         <button type="submit" class="btn-sm" style="cursor: pointer;">Lọc</button>
                     </form>
 
-                    <div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <a href="${timPhongUrl}" class="btn-sm">+ Đặt phòng mới</a>
+                        <a href="${base.replace('/datphong', '/phonghop')}" class="btn-outline">+ Đặt phòng họp</a>
                     </div>
                 </div>
 
