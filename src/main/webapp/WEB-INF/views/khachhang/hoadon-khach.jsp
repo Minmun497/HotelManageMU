@@ -29,8 +29,13 @@
                     <td><c:out value="${r.soPhong}"/></td>
                     <td><c:out value="${r.tuNgayHienThi}"/></td>
                     <td><c:out value="${r.denNgayHienThi}"/></td>
-                    <td>${r.soDem}</td>
-                    <td>${r.donGia}</td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${r.theoGio}">${r.soBlock} block (30 phút)</c:when>
+                            <c:otherwise>${r.soDem}</c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td>${r.donGia}<c:if test="${r.theoGio}">/giờ</c:if></td>
                     <td>${r.thanhTien}</td>
                 </tr>
             </c:forEach>

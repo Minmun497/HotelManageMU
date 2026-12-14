@@ -296,8 +296,13 @@
                                     <td><strong>${r.soPhong}</strong></td>
                                     <td>${r.tuNgayHienThi}</td>
                                     <td>${r.denNgayHienThi}</td>
-                                    <td>${r.soDem}</td>
-                                    <td class="num-col"><fmt:formatNumber value="${r.donGia}" pattern="#,##0"/> đ</td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${r.theoGio}">${r.soBlock} block (30 phút)</c:when>
+                                            <c:otherwise>${r.soDem}</c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td class="num-col"><fmt:formatNumber value="${r.donGia}" pattern="#,##0"/> đ<c:if test="${r.theoGio}">/giờ</c:if></td>
                                     <td class="num-col"><fmt:formatNumber value="${r.thanhTien}" pattern="#,##0"/> đ</td>
                                 </tr>
                             </c:forEach>

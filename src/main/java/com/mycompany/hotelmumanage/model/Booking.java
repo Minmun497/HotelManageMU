@@ -60,10 +60,16 @@ public class Booking {
     };
     }
     
-    // true nếu hôm nay nằm trong khoảng [ngày đến, ngày đi): được phép nhận phòng
+        // true nếu hôm nay được phép nhận phòng.
+    // Phòng qua đêm: hôm nay nằm trong [ngày đến, ngày đi).
+    // Phòng họp (ngày đến = ngày đi): đúng ngày họp.
     public boolean isDenNgayNhan() {
-    if (ngayDen == null || ngayDi == null) return false;
-    java.time.LocalDate homNay = java.time.LocalDate.now();
-    return !homNay.isBefore(ngayDen.toLocalDate()) && homNay.isBefore(ngayDi.toLocalDate());
+        if (ngayDen == null || ngayDi == null) return false;
+        java.time.LocalDate homNay = java.time.LocalDate.now();
+        java.time.LocalDate ngayDenD = ngayDen.toLocalDate();
+        java.time.LocalDate ngayDiD = ngayDi.toLocalDate();
+        if (homNay.isBefore(ngayDenD)) return false;
+        if (ngayDenD.equals(ngayDiD)) return homNay.equals(ngayDenD);
+        return homNay.isBefore(ngayDiD);
     }
 }
