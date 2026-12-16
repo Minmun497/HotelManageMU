@@ -182,6 +182,10 @@ public class ManageRoomServlet extends HttpServlet {
                             && !chuyenTrangThaiHopLe(hienTai.getTrangThai(), trangThaiMoi)) {
                         loi = LOI_CHUYEN_TRANG_THAI;
                     }
+                    if (loi == null && r.getLoaiPhongId() != hienTai.getLoaiPhongId()
+                            && dao.coDonHoatDong(r.getId())) {
+                        loi = "Phòng đang có đơn đặt, không đổi được loại phòng";
+                    }
 
                     String trangThaiChon = ("TRONG".equals(trangThaiMoi) || "BAO_TRI".equals(trangThaiMoi))
                             ? trangThaiMoi : null;

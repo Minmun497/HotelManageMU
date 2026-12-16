@@ -120,6 +120,19 @@ public class RoomDAO {
         }
     }
 
+    public boolean coDonHoatDong(int phongId) throws SQLException {
+        String sql = "SELECT 1 FROM dat_phong WHERE phong_id = ? "
+                + "AND trang_thai IN ('CHO_XAC_NHAN','DA_XAC_NHAN','DA_NHAN_PHONG') "
+                + "AND (trang_thai = 'DA_NHAN_PHONG' OR ngay_di > NOW()) LIMIT 1";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, phongId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public void them(Room r) throws SQLException {
         String sql = "INSERT INTO phong (so_phong, tang, loai_phong_id) VALUES (?,?,?)";
         try (Connection c = DBConnection.getConnection();
