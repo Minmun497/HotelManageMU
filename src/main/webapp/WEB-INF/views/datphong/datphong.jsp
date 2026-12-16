@@ -220,8 +220,12 @@
                                                     <button type="submit" class="btn-action-sm">Nhận phòng</button>
                                                 </form>
                                             </c:if>
+                                            <c:set var="msgHuy" value="Hủy đặt phòng này?"/>
+                                            <c:if test="${b.tienCoc > 0}">
+                                                <c:set var="msgHuy">Hủy đặt phòng này? Đơn có tiền cọc <fmt:formatNumber value="${b.tienCoc}" pattern="#,##0"/> đ: hoàn lại cho khách.</c:set>
+                                            </c:if>
                                             <form action="${base}" method="post" style="display:inline"
-                                                  onsubmit="return confirm('Hủy đặt phòng này?')">
+                                                  onsubmit="return confirm('${msgHuy}')">
                                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="action" value="huy">
                                                 <input type="hidden" name="id" value="${b.id}">
