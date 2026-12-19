@@ -38,11 +38,9 @@ public class InvoiceDAO {
 
         StringBuilder sql = new StringBuilder(
             "SELECT h.*, d.tien_coc, k.ho_ten AS ten_khach, k.sdt AS sdt_khach, p.so_phong, "
-            + "(COALESCE((SELECT SUM(GREATEST(1, DATEDIFF(DATE(l.den_ngay), DATE(l.tu_ngay))) * l.don_gia) "
-            + "          FROM lich_su_phong l WHERE l.dat_phong_id = d.id), 0) "
-            + " + COALESCE((SELECT SUM(s.so_luong * dv.don_gia) "
-            + "             FROM dich_vu_su_dung s JOIN dich_vu dv ON s.dich_vu_id = dv.id "
-            + "             WHERE s.dat_phong_id = d.id), 0)) AS tam_tinh "
+            + "COALESCE((SELECT SUM(s.so_luong * s.don_gia) "
+            + "          FROM dich_vu_su_dung s "
+            + "          WHERE s.dat_phong_id = d.id), 0) AS tien_dich_vu "
             + "FROM hoa_don h "
             + "JOIN dat_phong d ON h.dat_phong_id = d.id "
             + "JOIN khach_hang k ON d.khach_hang_id = k.id "
@@ -80,12 +78,24 @@ public class InvoiceDAO {
                     h.setSdtKhach(rs.getString("sdt_khach"));
                     h.setSoPhong(rs.getString("so_phong"));
                     h.setTienCoc(rs.getLong("tien_coc"));
-                    h.setTamTinh(rs.getLong("tam_tinh"));
+                    h.setTamTinh(rs.getLong("tien_dich_vu"));
                     ds.add(h);
                 }
             }
         }
+        // Tính tiền phòng sau khi đóng kết nối danh sách để tránh giữ 2 kết nối cùng lúc
+        for (Invoice h : ds) {
+            h.setTamTinh(tinhTienPhong(h.getDatPhongId()) + h.getTamTinh());
+        }
         return ds;
+    }
+
+    private long tinhTienPhong(int datPhongId) throws SQLException {
+        long tong = 0;
+        for (RoomStay s : layDoanO(datPhongId)) {
+            tong += s.getThanhTien();
+        }
+        return tong;
     }
 
     public Invoice layTheoDatPhong(int datPhongId) throws SQLException {
