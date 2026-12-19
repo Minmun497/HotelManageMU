@@ -19,12 +19,13 @@
         {"nhanvien", "Nhân viên"}
     };
 %>
+<c:set var="laThemMoi" value="${empty nhanVien or nhanVien.id == 0}"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sửa thông tin nhân viên - YOU'LL NEVER WALK ALONE HOTEL</title>
+    <title>${laThemMoi ? 'Thêm lễ tân mới' : 'Sửa thông tin nhân viên'} - YOU'LL NEVER WALK ALONE HOTEL</title>
     <link rel="stylesheet" href="<%= ctx %>/static/css/style.css">
     <style>
         .form-grid {
@@ -99,9 +100,9 @@
 
     <div class="main">
         <div class="topbar">
-            <h2>Sửa thông tin nhân viên</h2>
+            <h2>${laThemMoi ? 'Thêm lễ tân mới' : 'Sửa thông tin nhân viên'}</h2>
             <div class="user">
-                <span><%= currentUser != null ? currentUser.getTenDangNhap() : "" %> (Quản lý)</span>
+                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (Quản lý)</span>
                 <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
             </div>
         </div>
@@ -109,7 +110,12 @@
         <div class="content">
             <div class="panel">
                 <div class="toolbar">
-                    <h3 style="margin:0;">Cập nhật nhân viên: <c:out value="${nhanVien.hoTen}"/></h3>
+                    <h3 style="margin:0;">
+                        <c:choose>
+                            <c:when test="${laThemMoi}">Thêm lễ tân mới</c:when>
+                            <c:otherwise>Cập nhật nhân viên: <c:out value="${nhanVien.hoTen}"/></c:otherwise>
+                        </c:choose>
+                    </h3>
                     <a href="<%= baseUrl %>" class="btn-outline">&laquo; Về danh sách nhân viên</a>
                 </div>
 
@@ -118,37 +124,55 @@
                 </c:if>
 
                 <form method="post" action="<%= baseUrl %>">
-                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
                     <input type="hidden" name="action" value="luu">
-                    <input type="hidden" name="id" value="${nhanVien.id}">
+                    <c:choose>
+                        <c:when test="${laThemMoi}">
+                            <input type="hidden" name="id" value="">
+                        </c:when>
+                        <c:otherwise>
+                            <input type="hidden" name="id" value="<c:out value='${nhanVien.id}'/>">
+                        </c:otherwise>
+                    </c:choose>
 
                     <div class="form-grid">
                         <div class="form-field">
-                            <label>Tên đăng nhập</label>
-                            <input type="text" value="<c:out value='${nhanVien.tenDangNhap}'/>" readonly>
+                            <label>Tên đăng nhập${laThemMoi ? ' *' : ''}</label>
+                            <c:choose>
+                                <c:when test="${laThemMoi}">
+                                    <input type="text" name="tenDangNhap" value="<c:out value='${nhanVien.tenDangNhap}'/>" minlength="4" maxlength="50" placeholder="VD: letan02" required>
+                                </c:when>
+                                <c:otherwise>
+                                    <input type="text" value="<c:out value='${nhanVien.tenDangNhap}'/>" readonly>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
+
+                        <c:if test="${laThemMoi}">
+                            <div class="form-field">
+                                <label>Mật khẩu *</label>
+                                <input type="password" name="matKhau" minlength="6" maxlength="72" placeholder="Tối thiểu 6 ký tự" required>
+                            </div>
+                        </c:if>
 
                         <div class="form-field">
                             <label>Họ tên nhân viên *</label>
-                            <input type="text" name="hoTen" value="<c:out value='${nhanVien.hoTen}'/>" required>
+                            <input type="text" name="hoTen" value="<c:out value='${nhanVien.hoTen}'/>" maxlength="100" required>
                         </div>
 
                         <div class="form-field">
-                            <label>Chức vụ *</label>
-                            <select name="vaiTro" required>
-                                <option value="LE_TAN" ${nhanVien.vaiTro == 'LE_TAN' ? 'selected' : ''}>Lễ tân</option>
-                                <option value="QUAN_LY" ${nhanVien.vaiTro == 'QUAN_LY' ? 'selected' : ''}>Quản lý</option>
-                            </select>
+                            <label>Số điện thoại</label>
+                            <input type="text" name="sdt" value="<c:out value='${nhanVien.sdt}'/>" pattern="0[0-9]{9}" maxlength="10" title="SĐT phải đúng 10 số và bắt đầu bằng 0" placeholder="VD: 0912345678">
                         </div>
 
                         <div class="form-field">
-                            <label>Đổi mật khẩu mới (để trống nếu giữ nguyên)</label>
-                            <input type="password" name="matKhauMoi" placeholder="Nhập mật khẩu mới nếu cần đổi...">
+                            <label>Chức vụ</label>
+                            <input type="text" name="chucVu" value="<c:out value='${nhanVien.chucVu}'/>" maxlength="50" placeholder="VD: Lễ tân ca sáng">
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn-sm" style="cursor: pointer;">Lưu thay đổi</button>
+                        <button type="submit" class="btn-sm" style="cursor: pointer;">${laThemMoi ? 'Thêm lễ tân' : 'Lưu thay đổi'}</button>
                         <a href="<%= baseUrl %>" class="btn-outline">Hủy</a>
                     </div>
                 </form>

@@ -146,6 +146,30 @@
             border: 1px solid #f5c2c2;
             font-size: 13px;
         }
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .reset-pw-form {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .reset-pw-form input[type="password"] {
+            padding: 5px 8px;
+            border: 1px solid #d8cfc4;
+            border-radius: 6px;
+            font-size: 12px;
+            width: 120px;
+            background: #fff;
+            color: #2c1e16;
+        }
+        .reset-pw-form input[type="password"]:focus {
+            outline: none;
+            border-color: #b8926a;
+        }
     </style>
 </head>
 <body>
@@ -174,55 +198,12 @@
         <div class="topbar">
             <h2>Quản lý nhân viên</h2>
             <div class="user">
-                <span><%= currentUser != null ? currentUser.getTenDangNhap() : "" %> (Quản lý)</span>
+                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (Quản lý)</span>
                 <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
             </div>
         </div>
 
         <div class="content">
-
-            <div id="boxThemNhanVien" class="inline-card" style="display: ${not empty loiThem ? 'block' : 'none'};">
-                <h4>Thêm nhân viên mới</h4>
-
-                <c:if test="${not empty loiThem}">
-                    <div class="alert-error"><c:out value="${loiThem}"/></div>
-                </c:if>
-
-                <form method="post" action="<%= baseUrl %>">
-                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                    <input type="hidden" name="action" value="luu">
-
-                    <div class="inline-form-grid">
-                        <div class="field-box">
-                            <label>Họ tên nhân viên *</label>
-                            <input type="text" name="hoTen" value="<c:out value='${nvNhap.hoTen}'/>" placeholder="Nhập họ tên..." required>
-                        </div>
-
-                        <div class="field-box">
-                            <label>Chức vụ *</label>
-                            <select name="vaiTro" required>
-                                <option value="LE_TAN" ${nvNhap.vaiTro == 'LE_TAN' ? 'selected' : ''}>Lễ tân</option>
-                                <option value="QUAN_LY" ${nvNhap.vaiTro == 'QUAN_LY' ? 'selected' : ''}>Quản lý</option>
-                            </select>
-                        </div>
-
-                        <div class="field-box">
-                            <label>Tên đăng nhập *</label>
-                            <input type="text" name="tenDangNhap" value="<c:out value='${nvNhap.tenDangNhap}'/>" placeholder="VD: letan02" required>
-                        </div>
-
-                        <div class="field-box">
-                            <label>Mật khẩu *</label>
-                            <input type="password" name="matKhau" placeholder="Tối thiểu 4 ký tự..." required>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 8px;">
-                        <button type="submit" class="btn-primary">Lưu nhân viên</button>
-                        <button type="button" class="btn-outline" onclick="toggleThemNhanVien()">Hủy</button>
-                    </div>
-                </form>
-            </div>
 
             <div class="panel">
 
@@ -230,18 +211,8 @@
                     <div class="alert-error"><c:out value="${loi}"/></div>
                 </c:if>
 
-                <div class="filter-bar">
-                    <form method="get" action="<%= baseUrl %>" class="filter-group">
-                        <input type="text" name="tuKhoa" value="<c:out value='${tuKhoa}'/>" placeholder="Tìm nhân viên...">
-                        <button type="submit" class="btn-outline">Tìm</button>
-                        <c:if test="${not empty tuKhoa}">
-                            <a href="<%= baseUrl %>" class="btn-outline">Xóa lọc</a>
-                        </c:if>
-                    </form>
-
-                    <div>
-                        <button type="button" class="btn-primary" onclick="toggleThemNhanVien()">+ Thêm nhân viên</button>
-                    </div>
+                <div class="filter-bar" style="justify-content: flex-end;">
+                    <a href="<%= baseUrl %>?action=them" class="btn-primary">+ Thêm lễ tân</a>
                 </div>
 
                 <table>
@@ -249,6 +220,7 @@
                         <tr>
                             <th>Mã</th>
                             <th>Họ tên</th>
+                            <th>SĐT</th>
                             <th>Chức vụ</th>
                             <th>Tài khoản</th>
                             <th>Trạng thái</th>
@@ -259,14 +231,15 @@
                         <c:choose>
                             <c:when test="${empty dsNhanVien}">
                                 <tr>
-                                    <td colspan="6" class="empty">Chưa có dữ liệu</td>
+                                    <td colspan="7" class="empty">Chưa có dữ liệu</td>
                                 </tr>
                             </c:when>
                             <c:otherwise>
                                 <c:forEach var="nv" items="${dsNhanVien}">
                                     <tr>
-                                        <td><strong>#NV${nv.id}</strong></td>
+                                        <td><strong>#NV<c:out value="${nv.id}"/></strong></td>
                                         <td><strong><c:out value="${nv.hoTen}"/></strong></td>
+                                        <td><c:out value="${not empty nv.sdt ? nv.sdt : '-'}"/></td>
                                         <td><span class="badge badge-role"><c:out value="${not empty nv.chucVu ? nv.chucVu : (nv.vaiTro == 'QUAN_LY' ? 'Quản lý' : 'Lễ tân')}"/></span></td>
                                         <td><c:out value="${not empty nv.tenDangNhap ? nv.tenDangNhap : '-'}"/></td>
                                         <td>
@@ -279,19 +252,33 @@
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
-                                        <td style="white-space: nowrap;">
-                                            <a href="<%= baseUrl %>?action=sua&id=${nv.id}" class="btn-outline">Sửa</a>
-                                            <c:if test="${nv.taiKhoanId != null}">
-                                                <form method="post" action="<%= baseUrl %>" style="display:inline;"
-                                                      onsubmit="return confirm('${nv.trangThai == 'KHOA' ? 'Mở khóa' : 'Khóa'} tài khoản của ${nv.hoTen}?');">
-                                                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                                                    <input type="hidden" name="action" value="doiTrangThai">
-                                                    <input type="hidden" name="id" value="${nv.id}">
-                                                    <button type="submit" class="${nv.trangThai == 'KHOA' ? 'btn-outline' : 'btn-danger'}">
-                                                        ${nv.trangThai == 'KHOA' ? 'Mở khóa' : 'Khóa'}
-                                                    </button>
-                                                </form>
-                                            </c:if>
+                                        <td>
+                                            <div class="actions-cell">
+                                                <a href="<%= baseUrl %>?action=sua&id=<c:out value='${nv.id}'/>" class="btn-outline">Sửa</a>
+                                                <c:if test="${nv.taiKhoanId > 0 and nv.taiKhoanId != sessionScope.user.id}">
+                                                    <form method="post" action="<%= baseUrl %>" style="display:inline;"
+                                                          data-hanh-dong="${nv.trangThai == 'KHOA' ? 'mở khóa' : 'khóa'}"
+                                                          data-ten="<c:out value='${nv.hoTen}'/>"
+                                                          onsubmit="return confirm('Xác nhận ' + this.dataset.hanhDong + ' tài khoản của ' + this.dataset.ten + '?');">
+                                                        <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
+                                                        <input type="hidden" name="action" value="doitrangthai">
+                                                        <input type="hidden" name="id" value="<c:out value='${nv.id}'/>">
+                                                        <input type="hidden" name="trangThai" value="${nv.trangThai == 'KHOA' ? 'HOAT_DONG' : 'KHOA'}">
+                                                        <button type="submit" class="${nv.trangThai == 'KHOA' ? 'btn-outline' : 'btn-danger'}">
+                                                            ${nv.trangThai == 'KHOA' ? 'Mở khóa' : 'Khóa'}
+                                                        </button>
+                                                    </form>
+                                                </c:if>
+                                                <c:if test="${nv.vaiTro == 'LE_TAN'}">
+                                                    <form method="post" action="<%= baseUrl %>" class="reset-pw-form">
+                                                        <input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>">
+                                                        <input type="hidden" name="action" value="datlaimatkhau">
+                                                        <input type="hidden" name="id" value="<c:out value='${nv.id}'/>">
+                                                        <input type="password" name="matKhauMoi" minlength="6" maxlength="72" placeholder="Mật khẩu mới" required>
+                                                        <button type="submit" class="btn-outline">Đặt lại MK</button>
+                                                    </form>
+                                                </c:if>
+                                            </div>
                                         </td>
                                     </tr>
                                 </c:forEach>
@@ -305,19 +292,5 @@
     </div>
 
 </div>
-
-<script>
-    function toggleThemNhanVien() {
-        var box = document.getElementById("boxThemNhanVien");
-        if (box) {
-            var mo = (box.style.display === "none");
-            box.style.display = mo ? "block" : "none";
-            if (mo) {
-                var input = box.querySelector("input[name='hoTen']");
-                if (input) input.focus();
-            }
-        }
-    }
-</script>
 </body>
 </html>
