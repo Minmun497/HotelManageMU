@@ -1,7 +1,10 @@
 package com.mycompany.hotelmumanage.controller;
 
+import com.mycompany.hotelmumanage.dao.ReportDAO;
+import com.mycompany.hotelmumanage.model.RevenueRow;
 import com.mycompany.hotelmumanage.model.User;
 import com.mycompany.hotelmumanage.util.DBConnection;
+import com.mycompany.hotelmumanage.util.RevenueUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -13,6 +16,8 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -106,19 +111,6 @@ public class HomeServlet extends HttpServlet {
                 }
             }
 
-            // 6. Doanh thu hóa đơn đã thanh toán hôm nay
-            String sqlDoanhThu = "SELECT COALESCE(SUM(tong_tien), 0) FROM hoa_don "
-                    + "WHERE trang_thai = 'DA_THANH_TOAN' AND DATE(ngay_tao) = CURDATE()";
-            try (PreparedStatement ps = conn.prepareStatement(sqlDoanhThu);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    BigDecimal ketQua = rs.getBigDecimal(1);
-                    if (ketQua != null) {
-                        doanhThuHomNay = ketQua;
-                    }
-                }
-            }
-
             // 7. Danh sách 8 đơn đặt phòng gần nhất
             String sqlGanDay = "SELECT dp.id, kh.ho_ten, kh.sdt, p.so_phong, lp.ten_loai, "
                     + "dp.ngay_den, dp.ngay_di, dp.trang_thai, dp.nguon "
@@ -146,6 +138,17 @@ public class HomeServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("loiDashboard", "Không thể tải đầy đủ dữ liệu thống kê: " + e.getMessage());
+        }
+
+        // 6. Doanh thu hóa đơn đã thanh toán hôm nay (không trừ tiền cọc, khớp trang báo cáo)
+        try {
+            ReportDAO reportDao = new ReportDAO();
+            LocalDate homNay = LocalDate.now();
+            List<RevenueRow> dsHoaDonHomNay = reportDao.layDoanhThuTungHoaDon(homNay, homNay);
+            long giaTriDoanhThu = RevenueUtil.tong(dsHoaDonHomNay).getDoanhThu();
+            doanhThuHomNay = BigDecimal.valueOf(giaTriDoanhThu);
+        } catch (SQLException e) {
+            throw new ServletException(e);
         }
 
         req.setAttribute("phongTrong", phongTrong);
