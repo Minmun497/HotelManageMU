@@ -76,22 +76,8 @@
 <body>
 <div class="app">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>YOU'LL NEVER WALK ALONE </h1>
-            <span>HOTEL</span>
-        </div>
-        <% for (String[] m : menu) {
-            if ("nhanvien".equals(m[0]) && !quanLy) continue;
-            String linkMenu = home + "?trang=" + m[0];
-            if ("phong".equals(m[0])) linkMenu = prefix + "/phong";
-            if ("datphong".equals(m[0])) linkMenu = prefix + "/datphong";
-            if ("khachhang".equals(m[0])) linkMenu = prefix + "/khachhang";
-            if ("dichvu".equals(m[0])) linkMenu = prefix + "/dichvu";
-        %>
-            <a href="<%= linkMenu %>" class="<%= "dichvu".equals(m[0]) ? "active" : "" %>"><%= m[1] %></a>
-        <% } %>
-    </aside>
+<jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
+
 
     <div class="main">
         <div class="topbar">

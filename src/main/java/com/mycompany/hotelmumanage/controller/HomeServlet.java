@@ -18,6 +18,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,10 +31,7 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         HttpSession session = req.getSession(false);
-        User user = null;
-        if (session != null) {
-            user = (User) session.getAttribute("user");
-        }
+        User user = (session != null) ? (User) session.getAttribute("user") : null;
 
         if (user == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
@@ -140,13 +138,20 @@ public class HomeServlet extends HttpServlet {
             req.setAttribute("loiDashboard", "Không thể tải đầy đủ dữ liệu thống kê: " + e.getMessage());
         }
 
-        // 6. Doanh thu hóa đơn đã thanh toán hôm nay (không trừ tiền cọc, khớp trang báo cáo)
+        // 6. Doanh thu & thống kê đồng bộ với DashboardServlet / Báo cáo
         try {
             ReportDAO reportDao = new ReportDAO();
             LocalDate homNay = LocalDate.now();
             List<RevenueRow> dsHoaDonHomNay = reportDao.layDoanhThuTungHoaDon(homNay, homNay);
             long giaTriDoanhThu = RevenueUtil.tong(dsHoaDonHomNay).getDoanhThu();
             doanhThuHomNay = BigDecimal.valueOf(giaTriDoanhThu);
+
+            req.setAttribute("homNay", homNay.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+            req.setAttribute("chiTietDoanhThu", RevenueUtil.tong(dsHoaDonHomNay));
+            req.setAttribute("phongO", reportDao.demPhong("QUA_DEM"));
+            req.setAttribute("phongHop", reportDao.demPhong("THEO_GIO"));
+            req.setAttribute("soCheckIn", reportDao.demCheckIn(homNay));
+            req.setAttribute("soCheckOut", reportDao.demCheckOut(homNay));
         } catch (SQLException e) {
             throw new ServletException(e);
         }
