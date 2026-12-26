@@ -27,6 +27,11 @@ public class ManageServiceServlet extends HttpServlet {
         String baseUrl = duongDanGoc(req, quanLy);
         try {
             String action = req.getParameter("action");
+            if (!quanLy && ("them".equals(action) || "sua".equals(action)
+                    || "xoa".equals(action) || "luu".equals(action))) {
+                resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
             if ("them".equals(action)) {
                 hienForm(req, resp);
             } else if ("sua".equals(action)) {
@@ -50,6 +55,10 @@ public class ManageServiceServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         boolean quanLy = laQuanLy(req);
+        if (!quanLy) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         String baseUrl = duongDanGoc(req, quanLy);
 
         try {

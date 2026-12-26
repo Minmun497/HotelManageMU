@@ -94,6 +94,7 @@
                 <div class="alert-loi"><c:out value="${loi}"/></div>
             </c:if>
 
+            <% if (quanLy) { %>
             <!-- KHUNG FORM THÊM / SỬA DỊCH VỤ NGAY TRÊN 1 TRANG -->
             <div id="khungFormDichVu" class="panel form-card" style="display: none;">
                 <h3 id="tieuDeFormDV">Thêm dịch vụ mới</h3>
@@ -137,6 +138,7 @@
                     </div>
                 </form>
             </div>
+            <% } %>
 
             <!-- DANH MỤC DỊCH VỤ -->
             <div class="panel">
@@ -144,8 +146,9 @@
                     <input type="text" id="oTimDichVu" class="search-input"
                            placeholder="Tìm tên dịch vụ, loại..." onkeyup="locDichVu()">
                     <div style="display: flex; gap: 8px; align-items: center;">
-                        <button type="button" class="btn-sm" style="cursor: pointer;" onclick="moFormThemDV()">+ Thêm dịch vụ</button>
-                        <% if (!quanLy) { %>
+                        <% if (quanLy) { %>
+                            <button type="button" class="btn-sm" style="cursor: pointer;" onclick="moFormThemDV()">+ Thêm dịch vụ</button>
+                        <% } else { %>
                             <a href="<%= ctx %>/letan/goidichvu" class="btn-outline">+ Gọi dịch vụ cho phòng</a>
                         <% } %>
                     </div>
@@ -190,25 +193,26 @@
                                         </c:choose>
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        <button type="button" class="btn-edit-sm"
-                                                data-id="${s.id}"
-                                                data-ten="<c:out value='${s.tenDichVu}'/>"
-                                                data-loai="${s.loai}"
-                                                data-gia="${s.donGia}"
-                                                data-dangban="${s.dangBan}"
-                                                onclick="moFormSuaDV(this)">
-                                            Sửa
-                                        </button>
-                                        <form action="<%= prefix %>/dichvu" method="post" style="display:inline"
-                                              onsubmit="return confirm('Xóa dịch vụ này?')">
-                                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                                            <input type="hidden" name="action" value="xoa">
-                                            <input type="hidden" name="id" value="${s.id}">
-                                            <button type="submit" class="btn-danger-sm">Xóa</button>
-                                        </form>
-                                        <% if (!quanLy) { %>
+                                        <% if (quanLy) { %>
+                                            <button type="button" class="btn-edit-sm"
+                                                    data-id="${s.id}"
+                                                    data-ten="<c:out value='${s.tenDichVu}'/>"
+                                                    data-loai="${s.loai}"
+                                                    data-gia="${s.donGia}"
+                                                    data-dangban="${s.dangBan}"
+                                                    onclick="moFormSuaDV(this)">
+                                                Sửa
+                                            </button>
+                                            <form action="<%= prefix %>/dichvu" method="post" style="display:inline"
+                                                  onsubmit="return confirm('Xóa dịch vụ này?')">
+                                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                                <input type="hidden" name="action" value="xoa">
+                                                <input type="hidden" name="id" value="${s.id}">
+                                                <button type="submit" class="btn-danger-sm">Xóa</button>
+                                            </form>
+                                        <% } else { %>
                                             <c:if test="${s.dangBan}">
-                                                <a href="<%= ctx %>/letan/goidichvu?dichVuId=${s.id}" class="btn-edit-sm" style="margin-left: 4px;">Gọi cho phòng</a>
+                                                <a href="<%= ctx %>/letan/goidichvu?dichVuId=${s.id}" class="btn-edit-sm">Gọi cho phòng</a>
                                             </c:if>
                                         <% } %>
                                     </td>
@@ -225,6 +229,7 @@
 </div>
 
 <script>
+    <% if (quanLy) { %>
     function moFormThemDV() {
         document.getElementById('tieuDeFormDV').innerText = 'Thêm dịch vụ mới';
         document.getElementById('formDichVuId').value = '';
@@ -256,6 +261,7 @@
     function dongFormDV() {
         document.getElementById('khungFormDichVu').style.display = 'none';
     }
+    <% } %>
 
     function locDichVu() {
         var tuKhoa = document.getElementById('oTimDichVu').value.toLowerCase();
