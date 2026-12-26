@@ -602,7 +602,7 @@
             <div class="user">
                 <div class="user-pill">
                     <span class="user-avatar"><%= chuDau %></span>
-                    <span><%= tenHienThi %> &bull; <%= quanLy ? "Quản lý" : "Lễ tân" %></span>
+                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; <c:choose><c:when test="${sessionScope.user.vaiTro == 'QUAN_LY'}">Quản lý</c:when><c:when test="${sessionScope.user.vaiTro == 'LE_TAN'}">Lễ tân</c:when><c:when test="${sessionScope.user.vaiTro == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose></span>
                 </div>
                 <a href="<%= ctx %>/logout" class="btn">Đăng xuất</a>
             </div>

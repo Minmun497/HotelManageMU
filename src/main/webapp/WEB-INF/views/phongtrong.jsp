@@ -4,15 +4,12 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%
     User currentUser = (User) session.getAttribute("user");
-    String vaiTro = (currentUser != null && currentUser.getVaiTro() != null) ? currentUser.getVaiTro() : "";
-    boolean quanLy = "QUAN_LY".equals(vaiTro);
-    boolean khachHang = "KHACH_HANG".equals(vaiTro);
     String ctx = request.getContextPath();
-    String prefix = ctx + (quanLy ? "/quanly" : (khachHang ? "/khach" : "/letan"));
     String tenHienThi = (currentUser != null && currentUser.getTenDangNhap() != null) ? currentUser.getTenDangNhap() : "";
     String chuDau = !tenHienThi.isEmpty() ? tenHienThi.substring(0, 1).toUpperCase() : "U";
-    String vaiTroLabel = quanLy ? "Quản lý" : (khachHang ? "Khách hàng" : "Lễ tân");
 %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="vaiTro" value="${sessionScope.user != null ? sessionScope.user.vaiTro : ''}"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -328,28 +325,7 @@
 <body>
 <div class="app">
 
-    <% if (khachHang) { %>
-        <aside class="sidebar">
-            <div class="cust-brand">
-                <div class="cust-brand-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 21h18"/>
-                        <path d="M5 21V7l7-4 7 4v14"/>
-                        <path d="M9 9h1M14 9h1M9 13h1M14 13h1"/>
-                        <path d="M10 21v-4h4v4"/>
-                    </svg>
-                </div>
-                <h1>YOU'LL NEVER<br>WALK ALONE</h1>
-                <span>HOTEL</span>
-            </div>
-            <a href="<%= ctx %>/khach/home">Trang chủ</a>
-            <a href="<%= ctx %>/khach/phongtrong" class="active">Đặt phòng</a>
-            <a href="<%= ctx %>/khach/donkhach">Đơn của tôi</a>
-            <a href="<%= ctx %>/khach/hoadon">Hoá đơn</a>
-        </aside>
-    <% } else { %>
-        <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
-    <% } %>
+    <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
 
     <div class="main">
         <div class="topbar">
@@ -357,9 +333,9 @@
             <div class="user">
                 <div class="user-pill">
                     <span class="user-avatar"><%= chuDau %></span>
-                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; <%= vaiTroLabel %></span>
+                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; <c:choose><c:when test="${vaiTro == 'QUAN_LY'}">Quản lý</c:when><c:when test="${vaiTro == 'LE_TAN'}">Lễ tân</c:when><c:when test="${vaiTro == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose></span>
                 </div>
-                <a href="<%= ctx %>/logout" class="btn">Đăng xuất</a>
+                <a href="${ctx}/logout" class="btn">Đăng xuất</a>
             </div>
         </div>
 
@@ -372,9 +348,18 @@
             <div class="panel">
                 <div class="panel-head-row">
                     <h3>Chọn thời gian nhận &amp; trả phòng</h3>
-                    <% if (!khachHang) { %>
-                        <a href="<%= prefix %>/datphong" class="btn-outline-ynwa">&laquo; Về danh sách đặt phòng</a>
-                    <% } %>
+                    <c:choose>
+                        <c:when test="${vaiTro == 'QUAN_LY'}">
+                            <a href="${ctx}/quanly/datphong" class="btn-outline-ynwa">&laquo; Về danh sách đặt phòng</a>
+                        </c:when>
+                        <c:when test="${vaiTro == 'LE_TAN'}">
+                            <a href="${ctx}/letan/datphong" class="btn-outline-ynwa">&laquo; Về danh sách đặt phòng</a>
+                        </c:when>
+                        <c:when test="${vaiTro == 'KHACH_HANG'}">
+                            <a href="${ctx}/khach/datphong" class="btn-outline-ynwa">&laquo; Đặt phòng của tôi</a>
+                        </c:when>
+                        <c:otherwise/>
+                    </c:choose>
                 </div>
 
                 <div class="preset-bar">

@@ -85,26 +85,47 @@
             <h1>YOU'LL NEVER WALK ALONE </h1>
             <span>HOTEL</span>
         </div>
-        <% for (String[] m : menu) {
-            if ("nhanvien".equals(m[0]) && !quanLy) continue;
-            String linkMenu = home + "?trang=" + m[0];
-            if ("phong".equals(m[0])) linkMenu = prefix + "/phong";
-            if ("datphong".equals(m[0])) linkMenu = prefix + "/datphong";
-            if ("checkin".equals(m[0])) linkMenu = prefix + "/checkin";
-            if ("khachhang".equals(m[0])) linkMenu = prefix + "/khachhang";
-            if ("dichvu".equals(m[0])) linkMenu = prefix + "/dichvu";
-            if ("hoadon".equals(m[0])) linkMenu = prefix + "/hoadon";
-        %>
-            <a href="<%= linkMenu %>" class="<%= "khachhang".equals(m[0]) ? "active" : "" %>"><%= m[1] %></a>
-        <% } %>
+        <c:set var="navCtx" value="${pageContext.request.contextPath}"/>
+        <c:set var="navRole" value="${sessionScope.user != null ? sessionScope.user.vaiTro : ''}"/>
+        <c:choose>
+            <c:when test="${navRole == 'QUAN_LY'}">
+                <a href="${navCtx}/quanly/home?trang=tongquan">Dashboard</a>
+                <a href="${navCtx}/quanly/phong">Phòng</a>
+                <a href="${navCtx}/quanly/datphong">Đặt phòng</a>
+                <a href="${navCtx}/quanly/checkin">Check-in / Check-out</a>
+                <a href="${navCtx}/quanly/khachhang" class="active">Khách hàng</a>
+                <a href="${navCtx}/quanly/dichvu">Dịch vụ</a>
+                <a href="${navCtx}/quanly/hoadon">Hoá đơn</a>
+                <a href="${navCtx}/quanly/home?trang=nhanvien">Nhân viên</a>
+            </c:when>
+            <c:when test="${navRole == 'LE_TAN'}">
+                <a href="${navCtx}/letan/home?trang=tongquan">Trang chủ</a>
+                <a href="${navCtx}/letan/phong">Phòng</a>
+                <a href="${navCtx}/letan/datphong">Đặt phòng</a>
+                <a href="${navCtx}/letan/checkin">Check-in / Check-out</a>
+                <a href="${navCtx}/letan/khachhang" class="active">Khách hàng</a>
+                <a href="${navCtx}/letan/dichvu">Dịch vụ</a>
+                <a href="${navCtx}/letan/hoadon">Hoá đơn</a>
+            </c:when>
+            <c:when test="${navRole == 'KHACH_HANG'}">
+                <a href="${navCtx}/khach/home">Trang chủ</a>
+                <a href="${navCtx}/khach/phongtrong">Tìm phòng trống</a>
+                <a href="${navCtx}/khach/datphong">Đặt phòng của tôi</a>
+                <a href="${navCtx}/khach/hoso">Hồ sơ</a>
+                <a href="${navCtx}/logout">Đăng xuất</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${navCtx}/logout">Đăng xuất</a>
+            </c:otherwise>
+        </c:choose>
     </aside>
 
     <div class="main">
         <div class="topbar">
             <h2>${khachHang != null && khachHang.id > 0 ? 'Sửa thông tin khách hàng' : 'Thêm khách hàng mới'}</h2>
             <div class="user">
-                <span><%= currentUser != null ? currentUser.getTenDangNhap() : "" %> (<%= quanLy ? "Quản lý" : "Lễ tân" %>)</span>
-                <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
+                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (<c:choose><c:when test="${navRole == 'QUAN_LY'}">Quản lý</c:when><c:when test="${navRole == 'LE_TAN'}">Lễ tân</c:when><c:when test="${navRole == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose>)</span>
+                <a href="${navCtx}/logout" class="btn">ĐĂNG XUẤT</a>
             </div>
         </div>
 

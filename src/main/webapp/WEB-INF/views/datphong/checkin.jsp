@@ -94,7 +94,7 @@
         <div class="topbar">
             <h2>Check-in / Check-out</h2>
             <div class="user">
-                <span><%= currentUser != null ? currentUser.getTenDangNhap() : "" %> (<%= quanLy ? "Quản lý" : "Lễ tân" %>)</span>
+                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (<c:choose><c:when test="${sessionScope.user.vaiTro == 'QUAN_LY'}">Quản lý</c:when><c:when test="${sessionScope.user.vaiTro == 'LE_TAN'}">Lễ tân</c:when><c:when test="${sessionScope.user.vaiTro == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose>)</span>
                 <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
             </div>
         </div>

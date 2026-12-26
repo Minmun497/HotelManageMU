@@ -1,11 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.mycompany.hotelmumanage.model.User"%>
+<%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
-    User sbUser = (User) session.getAttribute("user");
-    boolean sbQuanLy = sbUser != null && "QUAN_LY".equals(sbUser.getVaiTro());
     String sbCtx = request.getContextPath();
-    String sbPrefix = sbCtx + (sbQuanLy ? "/quanly" : "/letan");
-    String sbHome = sbPrefix + "/home";
 
     String sbActive = request.getParameter("active");
     if (sbActive == null || sbActive.isEmpty()) {
@@ -18,6 +15,8 @@
         else if (sbPath.endsWith("/phong") || sbPath.endsWith("/loaiphong")
                 || sbPath.endsWith("/thietbi") || sbPath.endsWith("/phongthietbi")
                 || sbPath.endsWith("/donxong") || sbPath.endsWith("/kiemke")) sbActive = "phong";
+        else if (sbPath.endsWith("/phongtrong")) sbActive = "phongtrong";
+        else if (sbPath.endsWith("/hoso")) sbActive = "hoso";
         else if (sbPath.endsWith("/datphong") || sbPath.endsWith("/phonghop")) sbActive = "datphong";
         else if (sbPath.endsWith("/checkin")) sbActive = "checkin";
         else if (sbPath.endsWith("/khachhang") || sbPath.endsWith("/timkhach")) sbActive = "khachhang";
@@ -27,7 +26,10 @@
         else if (sbPath.endsWith("/nhanvien")) sbActive = "nhanvien";
         else sbActive = "tongquan";
     }
+    pageContext.setAttribute("sbActive", sbActive);
 %>
+<c:set var="sbCtx" value="${pageContext.request.contextPath}"/>
+<c:set var="sbVaiTro" value="${sessionScope.user != null ? sessionScope.user.vaiTro : ''}"/>
 <!-- Ép toàn bộ trang (kể cả trang cũ chưa gắn ?v=...) nạp lại CSS mới -->
 <link rel="stylesheet" href="<%= sbCtx %>/static/css/style.css?v=3">
 <style>
@@ -266,7 +268,7 @@
     <div class="ynwa-loader-brand">HUCE</div>
     <div class="ynwa-loader-sub">You'll Never Walk Alone &bull; Hotel</div>
     <div class="ynwa-loader-track"><div class="ynwa-loader-bar" id="ynwaLoaderBar"></div></div>
-    <div class="ynwa-loader-text" id="ynwaLoaderText"><%= sbQuanLy ? "Đang mở bảng điều khiển Quản lý..." : "Đang mở không gian làm việc Lễ tân..." %></div>
+    <div class="ynwa-loader-text" id="ynwaLoaderText"><c:choose><c:when test="${sbVaiTro == 'QUAN_LY'}">Đang mở bảng điều khiển Quản lý...</c:when><c:when test="${sbVaiTro == 'LE_TAN'}">Đang mở không gian làm việc Lễ tân...</c:when><c:when test="${sbVaiTro == 'KHACH_HANG'}">Đang mở trang Khách hàng...</c:when><c:otherwise>Đang mở hệ thống...</c:otherwise></c:choose></div>
 </div>
 <script>
     (function () {
@@ -316,91 +318,207 @@
         <span>HOTEL</span>
     </div>
 
-    <div class="nav-label">Tổng quan</div>
-    <a href="<%= sbHome %>" class="<%= "tongquan".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
-        </svg>
-        <span><%= sbQuanLy ? "Dashboard" : "Trang chủ" %></span>
-    </a>
+    <c:choose>
+        <c:when test="${sbVaiTro == 'QUAN_LY'}">
+            <div class="nav-label">Tổng quan</div>
+            <a href="${sbCtx}/quanly/home" class="${sbActive == 'tongquan' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>Dashboard</span>
+            </a>
 
-    <% if (sbQuanLy) { %>
-    <a href="<%= sbPrefix %>/baocao" class="<%= "baocao".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/>
-        </svg>
-        <span>Báo cáo</span>
-    </a>
-    <% } %>
+            <a href="${sbCtx}/quanly/baocao" class="${sbActive == 'baocao' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/>
+                </svg>
+                <span>Báo cáo</span>
+            </a>
 
-    <div class="nav-label">Vận hành</div>
-    <a href="<%= sbPrefix %>/phong" class="<%= "phong".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 7v11"/><path d="M21 18v-7a2 2 0 0 0-2-2H8v9"/>
-            <path d="M3 14h18"/><circle cx="6.5" cy="10.5" r="1.5"/>
-        </svg>
-        <span>Phòng</span>
-    </a>
+            <div class="nav-label">Vận hành</div>
+            <a href="${sbCtx}/quanly/phong" class="${sbActive == 'phong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7v11"/><path d="M21 18v-7a2 2 0 0 0-2-2H8v9"/>
+                    <path d="M3 14h18"/><circle cx="6.5" cy="10.5" r="1.5"/>
+                </svg>
+                <span>Phòng</span>
+            </a>
 
-    <a href="<%= sbPrefix %>/sodophong" class="<%= "sodophong".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 21V9"/>
-        </svg>
-        <span>Sơ đồ phòng</span>
-    </a>
+            <a href="${sbCtx}/quanly/sodophong" class="${sbActive == 'sodophong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 21V9"/>
+                </svg>
+                <span>Sơ đồ phòng</span>
+            </a>
 
-    <a href="<%= sbPrefix %>/datphong" class="<%= "datphong".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-            <path d="m9 16 2 2 4-4"/>
-        </svg>
-        <span>Đặt phòng</span>
-    </a>
+            <a href="${sbCtx}/quanly/datphong" class="${sbActive == 'datphong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                    <path d="m9 16 2 2 4-4"/>
+                </svg>
+                <span>Đặt phòng</span>
+            </a>
 
-    <a href="<%= sbPrefix %>/checkin" class="<%= "checkin".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-            <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
-        </svg>
-        <span>Check-in / Check-out</span>
-    </a>
+            <a href="${sbCtx}/quanly/checkin" class="${sbActive == 'checkin' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+                <span>Check-in / Check-out</span>
+            </a>
 
-    <div class="nav-label">Khách &amp; Tài chính</div>
-    <a href="<%= sbPrefix %>/khachhang" class="<%= "khachhang".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-        <span>Khách hàng</span>
-    </a>
+            <div class="nav-label">Khách &amp; Tài chính</div>
+            <a href="${sbCtx}/quanly/khachhang" class="${sbActive == 'khachhang' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Khách hàng</span>
+            </a>
 
-    <a href="<%= sbPrefix %>/dichvu" class="<%= "dichvu".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
-            <line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
-        </svg>
-        <span>Dịch vụ</span>
-    </a>
+            <a href="${sbCtx}/quanly/dichvu" class="${sbActive == 'dichvu' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+                    <line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+                </svg>
+                <span>Dịch vụ</span>
+            </a>
 
-    <a href="<%= sbPrefix %>/hoadon" class="<%= "hoadon".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
-        </svg>
-        <span>Hoá đơn</span>
-    </a>
+            <a href="${sbCtx}/quanly/hoadon" class="${sbActive == 'hoadon' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+                </svg>
+                <span>Hoá đơn</span>
+            </a>
 
-    <% if (sbQuanLy) { %>
-    <div class="nav-label">Hệ thống</div>
-    <a href="<%= sbPrefix %>/nhanvien" class="<%= "nhanvien".equals(sbActive) ? "active" : "" %>">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <circle cx="12" cy="10" r="2.5"/><path d="M8.5 16c.8-1.6 2.1-2.5 3.5-2.5s2.7.9 3.5 2.5"/>
-        </svg>
-        <span>Nhân viên</span>
-    </a>
-    <% } %>
+            <div class="nav-label">Hệ thống</div>
+            <a href="${sbCtx}/quanly/nhanvien" class="${sbActive == 'nhanvien' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="10" r="2.5"/><path d="M8.5 16c.8-1.6 2.1-2.5 3.5-2.5s2.7.9 3.5 2.5"/>
+                </svg>
+                <span>Nhân viên</span>
+            </a>
+        </c:when>
+        <c:when test="${sbVaiTro == 'LE_TAN'}">
+            <div class="nav-label">Tổng quan</div>
+            <a href="${sbCtx}/letan/home" class="${sbActive == 'tongquan' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>Trang chủ</span>
+            </a>
+
+            <div class="nav-label">Vận hành</div>
+            <a href="${sbCtx}/letan/phong" class="${sbActive == 'phong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7v11"/><path d="M21 18v-7a2 2 0 0 0-2-2H8v9"/>
+                    <path d="M3 14h18"/><circle cx="6.5" cy="10.5" r="1.5"/>
+                </svg>
+                <span>Phòng</span>
+            </a>
+
+            <a href="${sbCtx}/letan/sodophong" class="${sbActive == 'sodophong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 21V9"/>
+                </svg>
+                <span>Sơ đồ phòng</span>
+            </a>
+
+            <a href="${sbCtx}/letan/datphong" class="${sbActive == 'datphong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                    <path d="m9 16 2 2 4-4"/>
+                </svg>
+                <span>Đặt phòng</span>
+            </a>
+
+            <a href="${sbCtx}/letan/checkin" class="${sbActive == 'checkin' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+                <span>Check-in / Check-out</span>
+            </a>
+
+            <div class="nav-label">Khách &amp; Tài chính</div>
+            <a href="${sbCtx}/letan/khachhang" class="${sbActive == 'khachhang' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Khách hàng</span>
+            </a>
+
+            <a href="${sbCtx}/letan/dichvu" class="${sbActive == 'dichvu' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+                    <line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+                </svg>
+                <span>Dịch vụ</span>
+            </a>
+
+            <a href="${sbCtx}/letan/hoadon" class="${sbActive == 'hoadon' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+                </svg>
+                <span>Hoá đơn</span>
+            </a>
+        </c:when>
+        <c:when test="${sbVaiTro == 'KHACH_HANG'}">
+            <div class="nav-label">Khách hàng</div>
+            <a href="${sbCtx}/khach/home" class="${sbActive == 'tongquan' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>Trang chủ</span>
+            </a>
+
+            <a href="${sbCtx}/khach/phongtrong" class="${sbActive == 'phongtrong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>Tìm phòng trống</span>
+            </a>
+
+            <a href="${sbCtx}/khach/datphong" class="${sbActive == 'datphong' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                    <path d="m9 16 2 2 4-4"/>
+                </svg>
+                <span>Đặt phòng của tôi</span>
+            </a>
+
+            <a href="${sbCtx}/khach/hoso" class="${sbActive == 'hoso' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Hồ sơ</span>
+            </a>
+
+            <a href="${sbCtx}/logout">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Đăng xuất</span>
+            </a>
+        </c:when>
+        <c:otherwise>
+            <a href="${sbCtx}/logout">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Đăng xuất</span>
+            </a>
+        </c:otherwise>
+    </c:choose>
 
     <div class="sidebar-footer">YNWA HOTEL &bull; PMS</div>
 </aside>
