@@ -210,6 +210,7 @@
                     </table>
                 </div>
 
+                <c:if test="${tuNgay ne denNgay}">
                 <div class="panel">
                     <h3>Doanh thu theo tháng</h3>
                     <table>
@@ -278,6 +279,7 @@
                         </tbody>
                     </table>
                 </div>
+                </c:if>
 
                 <div class="panel">
                     <h3>Lượng khách</h3>
