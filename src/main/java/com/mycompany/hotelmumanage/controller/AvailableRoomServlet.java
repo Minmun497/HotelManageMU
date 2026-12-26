@@ -4,6 +4,7 @@ import com.mycompany.hotelmumanage.dao.RoomDAO;
 import com.mycompany.hotelmumanage.dao.RoomTypeDAO;
 import com.mycompany.hotelmumanage.model.Room;
 import com.mycompany.hotelmumanage.util.DBConnection;
+import com.mycompany.hotelmumanage.util.GioQuyDinh;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -54,11 +55,12 @@ public class AvailableRoomServlet extends HttpServlet {
             String gioDenStr = req.getParameter("gioDen");
             String gioDiStr = req.getParameter("gioDi");
 
+            boolean timTrongNgay = denStr != null && denStr.equals(diStr);
             if (gioDenStr == null || gioDenStr.trim().isEmpty()) {
-                gioDenStr = "08:00";
+                gioDenStr = timTrongNgay ? "08:00" : String.format("%02d:00", GioQuyDinh.GIO_NHAN);
             }
             if (gioDiStr == null || gioDiStr.trim().isEmpty()) {
-                gioDiStr = "18:00";
+                gioDiStr = timTrongNgay ? "18:00" : String.format("%02d:00", GioQuyDinh.GIO_TRA);
             }
             req.setAttribute("gioDen", gioDenStr);
             req.setAttribute("gioDi", gioDiStr);
