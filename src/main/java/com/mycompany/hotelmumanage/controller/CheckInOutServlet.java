@@ -164,7 +164,7 @@ public class CheckInOutServlet extends HttpServlet {
         }
     }
 
-    // Lấy toàn bộ đơn Đã xác nhận (không giới hạn ngày đến để khách có thể check-in bất kỳ lúc nào)
+    // Lấy toàn bộ đơn Đã xác nhận (nút Check-in chỉ hiện và chỉ được phép khi đúng khoảng ngày đặt)
     private List<DonInfo> layDanhSachCheckIn(String kw) throws SQLException {
         String sql = "SELECT d.id, d.ngay_den, d.ngay_di, d.tien_coc, "
                 + "k.ho_ten, k.sdt, k.cccd, p.so_phong, p.trang_thai AS trang_thai_phong, lp.hinh_thuc "

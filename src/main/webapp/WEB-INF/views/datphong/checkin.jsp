@@ -207,7 +207,9 @@
                                     <td style="white-space: nowrap;">
                                         <c:if test="${b.denNgayNhan}">
                                             <form action="${base}" method="post" style="display:inline;"
-                                                  onsubmit="return confirm('Xác nhận Check-in cho khách ${b.hoTen} vào phòng ${b.soPhong}?')">
+                                                  data-ho-ten="<c:out value='${b.hoTen}'/>"
+                                                  data-so-phong="<c:out value='${b.soPhong}'/>"
+                                                  onsubmit="return confirm('Xác nhận Check-in cho khách ' + this.dataset.hoTen + ' vào phòng ' + this.dataset.soPhong + '?')">
                                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="action" value="checkin">
                                                 <input type="hidden" name="id" value="${b.id}">
@@ -277,7 +279,8 @@
                                     <td style="white-space: nowrap;">
                                         <a href="${ctx}/letan/goidichvu?datPhongId=${b.id}" class="btn-outline">+ Dịch vụ</a>
                                         <form action="${base}" method="post" style="display:inline; margin-left: 4px;"
-                                              onsubmit="return confirm('Xác nhận Check-out phòng ${b.soPhong} và lập hoá đơn thanh toán?')">
+                                              data-so-phong="<c:out value='${b.soPhong}'/>"
+                                              onsubmit="return confirm('Xác nhận Check-out phòng ' + this.dataset.soPhong + ' và lập hoá đơn thanh toán?')">
                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="action" value="checkout">
                                             <input type="hidden" name="id" value="${b.id}">

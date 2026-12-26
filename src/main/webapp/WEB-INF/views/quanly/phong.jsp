@@ -390,7 +390,8 @@
                                                     <td style="white-space: nowrap;">
                                                         <a href="<%= ctx %>/quanly/phong?action=sua&id=${p.id}" class="btn-outline">Sửa</a>
                                                         <form method="post" action="<%= ctx %>/quanly/phong" style="display:inline;"
-                                                              onsubmit="return confirm('Xóa phòng ${p.soPhong}?');">
+                                                              data-so-phong="<c:out value='${p.soPhong}'/>"
+                                                              onsubmit="return confirm('Xóa phòng ' + this.dataset.soPhong + '?');">
                                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                             <input type="hidden" name="action" value="xoa">
                                                             <input type="hidden" name="id" value="${p.id}">

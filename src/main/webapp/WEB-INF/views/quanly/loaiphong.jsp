@@ -273,7 +273,8 @@
                                                 <td style="white-space: nowrap;">
                                                     <a href="<%= baseUrl %>?action=sua&id=${lp.id}" class="btn-outline">Sửa</a>
                                                     <form method="post" action="<%= baseUrl %>" style="display:inline;"
-                                                          onsubmit="return confirm('Xóa loại phòng ${lp.tenLoai}?');">
+                                                          data-ten-loai="<c:out value='${lp.tenLoai}'/>"
+                                                          onsubmit="return confirm('Xóa loại phòng ' + this.dataset.tenLoai + '?');">
                                                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="action" value="xoa">
                                                         <input type="hidden" name="id" value="${lp.id}">

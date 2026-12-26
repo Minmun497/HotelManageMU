@@ -291,7 +291,8 @@
                                         <td style="white-space: nowrap;">
                                             <a href="<%= baseUrl %>?action=sua&id=${kh.id}" class="btn-outline">Sửa</a>
                                             <form method="post" action="<%= baseUrl %>" style="display:inline;"
-                                                  onsubmit="return confirm('Xóa khách hàng ${kh.hoTen}?');">
+                                                  data-ho-ten="<c:out value='${kh.hoTen}'/>"
+                                                  onsubmit="return confirm('Xóa khách hàng ' + this.dataset.hoTen + '?');">
                                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="action" value="xoa">
                                                 <input type="hidden" name="id" value="${kh.id}">
