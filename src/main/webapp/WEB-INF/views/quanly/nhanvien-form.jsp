@@ -1,23 +1,13 @@
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.mycompany.hotelmumanage.model.User"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ page import="com.mycompany.hotelmumanage.model.User" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%
     User currentUser = (User) session.getAttribute("user");
     String ctx = request.getContextPath();
     String prefix = ctx + "/quanly";
-    String home = prefix + "/home";
     String baseUrl = prefix + "/nhanvien";
-
-    String[][] menu = {
-        {"tongquan", "Dashboard"},
-        {"phong", "Phòng"},
-        {"datphong", "Đặt phòng"},
-        {"checkin", "Check-in / Check-out"},
-        {"khachhang", "Khách hàng"},
-        {"dichvu", "Dịch vụ"},
-        {"hoadon", "Hoá đơn"},
-        {"nhanvien", "Nhân viên"}
-    };
+    String tenHienThi = (currentUser != null && currentUser.getTenDangNhap() != null) ? currentUser.getTenDangNhap() : "";
+    String chuDau = !tenHienThi.isEmpty() ? tenHienThi.substring(0, 1).toUpperCase() : "Q";
 %>
 <c:set var="laThemMoi" value="${empty nhanVien or nhanVien.id == 0}"/>
 <!DOCTYPE html>
@@ -26,97 +16,248 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${laThemMoi ? 'Thêm lễ tân mới' : 'Sửa thông tin nhân viên'} - YOU'LL NEVER WALK ALONE HOTEL</title>
-    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css">
+    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css?v=2">
     <style>
+        .panel-head-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+        .head-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .head-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--sand-100);
+            color: var(--espresso-800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .panel-head-row h3 {
+            margin: 0;
+            font-family: var(--font-2);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--espresso-900);
+        }
+
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 20px;
+            margin-bottom: 22px;
         }
         .form-field {
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-width: 0;
+        }
+        .form-field label {
             font-size: 13px;
             font-weight: 600;
-            color: #4a3525;
+            color: var(--espresso-800);
         }
-        .form-field input, .form-field select {
-            padding: 9px 12px;
-            border: 1px solid #d8cfc4;
-            border-radius: 6px;
+        .field-hint {
+            font-size: 11.8px;
+            color: var(--text-muted);
+        }
+        .form-field input {
+            width: 100%;
+            height: 43px;
+            padding: 0 14px;
+            border: 1.5px solid var(--sand-200);
+            border-radius: 10px;
+            font-family: var(--font-1);
             font-size: 14px;
-            background: #fff;
-            color: #2c1e16;
+            background: #FCFAF7;
+            color: var(--espresso-900);
+            outline: none;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+        .form-field input:focus {
+            background: #FFFFFF;
+            border-color: var(--sand-500);
+            box-shadow: 0 0 0 3px rgba(182, 141, 101, 0.18);
         }
         .form-field input[readonly] {
-            background: #f3efe9;
-            color: #6e5034;
+            background: var(--sand-50);
+            color: var(--text-muted);
+            cursor: not-allowed;
         }
-        .btn-outline {
-            padding: 7px 14px;
-            border: 1px solid #b8926a;
-            border-radius: 6px;
-            color: #6e5034;
+        .form-field input[readonly]:focus {
+            border-color: var(--sand-200);
+            box-shadow: none;
+        }
+
+        /* Ô mật khẩu kèm nút ẩn/hiện */
+        .pw-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .pw-wrap input {
+            padding-right: 44px;
+        }
+        .pw-toggle {
+            position: absolute;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: none;
+            text-transform: none;
+            transition: var(--transition);
+        }
+        .pw-toggle:hover {
+            background: var(--sand-100);
+            color: var(--espresso-900);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-hairline);
+        }
+        .btn-primary-ynwa {
+            height: 42px;
+            padding: 0 24px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--sand-500) 0%, var(--sand-600) 100%);
+            color: #FFFFFF;
+            font-family: var(--font-1);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0.01em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(142, 101, 64, 0.24);
+            transition: var(--transition);
+        }
+        .btn-primary-ynwa:hover {
+            background: var(--espresso-800);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(26, 19, 14, 0.24);
+        }
+        .btn-outline-ynwa {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9px;
+            border: 1.5px solid var(--sand-200);
+            background: var(--sand-50);
+            color: var(--espresso-800);
+            font-family: var(--font-1);
+            font-size: 13px;
+            font-weight: 600;
             text-decoration: none;
-            font-size: 13px;
-            background: #faf7f2;
-            display: inline-block;
+            text-transform: none;
+            letter-spacing: 0;
+            box-shadow: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: var(--transition);
         }
-        .btn-outline:hover { background: #efe8de; }
+        .btn-outline-ynwa:hover {
+            background: var(--sand-100);
+            border-color: var(--sand-400);
+            color: var(--espresso-900);
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-outline-ynwa.btn-lg {
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+        }
+
         .alert-loi {
-            color: #b91c1c;
-            background: #fdf2f2;
-            padding: 10px 14px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-            border: 1px solid #f5c2c2;
-            font-size: 13px;
+            background: var(--err-bg, #FCEAEA);
+            color: var(--err-text, #A61B1B);
+            border: 1px solid #F5B5B5;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 <div class="app">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>YOU'LL NEVER WALK ALONE </h1>
-            <span>HOTEL</span>
-        </div>
-        <% for (String[] m : menu) {
-            String linkMenu = home + "?trang=" + m[0];
-            if ("phong".equals(m[0])) linkMenu = prefix + "/phong";
-            if ("datphong".equals(m[0])) linkMenu = prefix + "/datphong";
-            if ("checkin".equals(m[0])) linkMenu = prefix + "/checkin";
-            if ("khachhang".equals(m[0])) linkMenu = prefix + "/khachhang";
-            if ("dichvu".equals(m[0])) linkMenu = prefix + "/dichvu";
-            if ("hoadon".equals(m[0])) linkMenu = prefix + "/hoadon";
-            if ("nhanvien".equals(m[0])) linkMenu = prefix + "/nhanvien";
-        %>
-            <a href="<%= linkMenu %>" class="<%= "nhanvien".equals(m[0]) ? "active" : "" %>"><%= m[1] %></a>
-        <% } %>
-    </aside>
+    <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
 
     <div class="main">
         <div class="topbar">
             <h2>${laThemMoi ? 'Thêm lễ tân mới' : 'Sửa thông tin nhân viên'}</h2>
             <div class="user">
-                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (Quản lý)</span>
-                <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
+                <div class="user-pill">
+                    <span class="user-avatar"><%= chuDau %></span>
+                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; Quản lý</span>
+                </div>
+                <a href="<%= ctx %>/logout" class="btn">Đăng xuất</a>
             </div>
         </div>
 
         <div class="content">
             <div class="panel">
-                <div class="toolbar">
-                    <h3 style="margin:0;">
-                        <c:choose>
-                            <c:when test="${laThemMoi}">Thêm lễ tân mới</c:when>
-                            <c:otherwise>Cập nhật nhân viên: <c:out value="${nhanVien.hoTen}"/></c:otherwise>
-                        </c:choose>
-                    </h3>
-                    <a href="<%= baseUrl %>" class="btn-outline">&laquo; Về danh sách nhân viên</a>
+                <div class="panel-head-row">
+                    <div class="head-title-wrap">
+                        <div class="head-icon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <line x1="19" y1="8" x2="19" y2="14"/>
+                                <line x1="22" y1="11" x2="16" y2="11"/>
+                            </svg>
+                        </div>
+                        <h3>
+                            <c:choose>
+                                <c:when test="${laThemMoi}">Thông tin lễ tân mới</c:when>
+                                <c:otherwise>Cập nhật nhân viên: <c:out value="${nhanVien.hoTen}"/></c:otherwise>
+                            </c:choose>
+                        </h3>
+                    </div>
+                    <a href="<%= baseUrl %>" class="btn-outline-ynwa">&laquo; Về danh sách nhân viên</a>
                 </div>
 
                 <c:if test="${not empty loi}">
@@ -137,43 +278,53 @@
 
                     <div class="form-grid">
                         <div class="form-field">
-                            <label>Tên đăng nhập${laThemMoi ? ' *' : ''}</label>
+                            <label for="tenDangNhap">Tên đăng nhập${laThemMoi ? ' *' : ''}</label>
                             <c:choose>
                                 <c:when test="${laThemMoi}">
-                                    <input type="text" name="tenDangNhap" value="<c:out value='${nhanVien.tenDangNhap}'/>" minlength="4" maxlength="50" placeholder="VD: letan02" required>
+                                    <input type="text" id="tenDangNhap" name="tenDangNhap" value="<c:out value='${nhanVien.tenDangNhap}'/>" minlength="4" maxlength="50" placeholder="VD: letan02" required>
+                                    <span class="field-hint">Từ 4 đến 50 ký tự</span>
                                 </c:when>
                                 <c:otherwise>
-                                    <input type="text" value="<c:out value='${nhanVien.tenDangNhap}'/>" readonly>
+                                    <input type="text" id="tenDangNhap" value="<c:out value='${nhanVien.tenDangNhap}'/>" readonly>
                                 </c:otherwise>
                             </c:choose>
                         </div>
 
                         <c:if test="${laThemMoi}">
                             <div class="form-field">
-                                <label>Mật khẩu *</label>
-                                <input type="password" name="matKhau" minlength="6" maxlength="72" placeholder="Tối thiểu 6 ký tự" required>
+                                <label for="matKhau">Mật khẩu *</label>
+                                <div class="pw-wrap">
+                                    <input type="password" id="matKhau" name="matKhau" minlength="6" maxlength="72" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required>
+                                    <button type="button" class="pw-toggle" onclick="togglePw('matKhau', this)" aria-label="Hiện hoặc ẩn mật khẩu">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <span class="field-hint">Tối thiểu 6 ký tự, tối đa 72 ký tự</span>
                             </div>
                         </c:if>
 
                         <div class="form-field">
-                            <label>Họ tên nhân viên *</label>
-                            <input type="text" name="hoTen" value="<c:out value='${nhanVien.hoTen}'/>" maxlength="100" required>
+                            <label for="hoTen">Họ tên nhân viên *</label>
+                            <input type="text" id="hoTen" name="hoTen" value="<c:out value='${nhanVien.hoTen}'/>" maxlength="100" placeholder="Nhập họ và tên đầy đủ" required>
                         </div>
 
                         <div class="form-field">
-                            <label>Số điện thoại</label>
-                            <input type="text" name="sdt" value="<c:out value='${nhanVien.sdt}'/>" pattern="0[0-9]{9}" maxlength="10" title="SĐT phải đúng 10 số và bắt đầu bằng 0" placeholder="VD: 0912345678">
+                            <label for="sdt">Số điện thoại</label>
+                            <input type="text" id="sdt" name="sdt" value="<c:out value='${nhanVien.sdt}'/>" pattern="0[0-9]{9}" maxlength="10" title="SĐT phải đúng 10 số và bắt đầu bằng 0" placeholder="VD: 0912345678">
+                            <span class="field-hint">10 số, bắt đầu bằng 0</span>
                         </div>
 
                         <div class="form-field">
-                            <label>Chức vụ</label>
-                            <input type="text" name="chucVu" value="<c:out value='${nhanVien.chucVu}'/>" maxlength="50" placeholder="VD: Lễ tân ca sáng">
+                            <label for="chucVu">Chức vụ</label>
+                            <input type="text" id="chucVu" name="chucVu" value="<c:out value='${nhanVien.chucVu}'/>" maxlength="50" placeholder="VD: Lễ tân ca sáng">
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn-sm" style="cursor: pointer;">${laThemMoi ? 'Thêm lễ tân' : 'Lưu thay đổi'}</button>
-                        <a href="<%= baseUrl %>" class="btn-outline">Hủy</a>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary-ynwa">${laThemMoi ? 'Thêm lễ tân' : 'Lưu thay đổi'}</button>
+                        <a href="<%= baseUrl %>" class="btn-outline-ynwa btn-lg">Hủy</a>
                     </div>
                 </form>
             </div>
@@ -181,5 +332,15 @@
     </div>
 
 </div>
+
+<script>
+    function togglePw(id, btn) {
+        var inp = document.getElementById(id);
+        if (!inp) return;
+        var isHidden = inp.type === 'password';
+        inp.type = isHidden ? 'text' : 'password';
+        btn.style.color = isHidden ? 'var(--sand-600)' : 'var(--text-muted)';
+    }
+</script>
 </body>
 </html>
