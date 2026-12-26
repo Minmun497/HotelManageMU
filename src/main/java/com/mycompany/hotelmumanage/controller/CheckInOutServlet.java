@@ -1,6 +1,7 @@
 package com.mycompany.hotelmumanage.controller;
 
-import com.mycompany.hotelmumanage.dao.InvoiceDAO;
+import com.mycompany.hotelmumanage.dao.BookingDAO;
+import com.mycompany.hotelmumanage.model.Booking;
 import com.mycompany.hotelmumanage.util.CsrfUtil;
 import com.mycompany.hotelmumanage.util.DBConnection;
 import jakarta.servlet.ServletException;
@@ -13,8 +14,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -25,7 +24,7 @@ import java.util.List;
 public class CheckInOutServlet extends HttpServlet {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private final InvoiceDAO invoiceDao = new InvoiceDAO();
+    private final BookingDAO bookingDao = new BookingDAO();
 
     public static class DonInfo {
         private int id;
@@ -39,6 +38,8 @@ public class CheckInOutServlet extends HttpServlet {
         private long tienCoc;
         private long tienDichVu;
         private boolean quaHan;
+        private boolean chuaDenNgay;
+        private boolean denNgayNhan;
         private boolean denHanTra;
         private boolean quaHanTra;
 
@@ -64,6 +65,10 @@ public class CheckInOutServlet extends HttpServlet {
         public void setTienDichVu(long tienDichVu) { this.tienDichVu = tienDichVu; }
         public boolean isQuaHan() { return quaHan; }
         public void setQuaHan(boolean quaHan) { this.quaHan = quaHan; }
+        public boolean isChuaDenNgay() { return chuaDenNgay; }
+        public void setChuaDenNgay(boolean chuaDenNgay) { this.chuaDenNgay = chuaDenNgay; }
+        public boolean isDenNgayNhan() { return denNgayNhan; }
+        public void setDenNgayNhan(boolean denNgayNhan) { this.denNgayNhan = denNgayNhan; }
         public boolean isDenHanTra() { return denHanTra; }
         public void setDenHanTra(boolean denHanTra) { this.denHanTra = denHanTra; }
         public boolean isQuaHanTra() { return quaHanTra; }
@@ -132,14 +137,14 @@ public class CheckInOutServlet extends HttpServlet {
 
         try {
             if ("checkin".equals(action)) {
-                String loi = thucHienCheckIn(id);
+                String loi = bookingDao.nhanPhong(id);
                 if (loi != null) {
                     req.getSession().setAttribute("flashLoi", loi);
                 } else {
                     req.getSession().setAttribute("flashOk", "Check-in thành công cho đơn đặt phòng #" + id + "!");
                 }
             } else if ("checkout".equals(action)) {
-                String loi = thucHienCheckOut(id);
+                String loi = bookingDao.traPhong(id);
                 if (loi != null) {
                     req.getSession().setAttribute("flashLoi", loi);
                 } else {
@@ -159,20 +164,21 @@ public class CheckInOutServlet extends HttpServlet {
         }
     }
 
-    // Lấy toàn bộ đơn Đã xác nhận (không giới hạn ngày đến để khách có thể check-in bất kỳ lúc nào)
+    // Lấy toàn bộ đơn Đã xác nhận (nút Check-in chỉ hiện và chỉ được phép khi đúng khoảng ngày đặt)
     private List<DonInfo> layDanhSachCheckIn(String kw) throws SQLException {
         String sql = "SELECT d.id, d.ngay_den, d.ngay_di, d.tien_coc, "
-                + "k.ho_ten, k.sdt, k.cccd, p.so_phong, p.trang_thai AS trang_thai_phong "
+                + "k.ho_ten, k.sdt, k.cccd, p.so_phong, p.trang_thai AS trang_thai_phong, lp.hinh_thuc "
                 + "FROM dat_phong d "
                 + "JOIN khach_hang k ON d.khach_hang_id = k.id "
                 + "JOIN phong p ON d.phong_id = p.id "
+                + "JOIN loai_phong lp ON p.loai_phong_id = lp.id "
                 + "WHERE d.trang_thai = 'DA_XAC_NHAN' "
                 + "AND (CAST(d.id AS CHAR) LIKE ? OR k.ho_ten LIKE ? OR k.sdt LIKE ? "
                 + "OR COALESCE(k.cccd, '') LIKE ? OR p.so_phong LIKE ?) "
                 + "ORDER BY d.ngay_den ASC, d.id ASC";
 
         List<DonInfo> list = new ArrayList<>();
-        LocalDateTime bayGio = LocalDateTime.now();
+        LocalDate homNay = LocalDate.now();
         String p = "%" + kw + "%";
 
         try (Connection c = DBConnection.getConnection();
@@ -199,7 +205,16 @@ public class CheckInOutServlet extends HttpServlet {
                     item.setNgayDenHienThi(ngayDen.format(FMT));
                     item.setNgayDiHienThi(ngayDi.format(FMT));
                     item.setTienCoc(rs.getLong("tien_coc"));
-                    item.setQuaHan(ngayDen.isBefore(bayGio));
+                    LocalDate ngayDenD = ngayDen.toLocalDate();
+                    Booking kiemTra = new Booking();
+                    kiemTra.setNgayDen(ngayDen);
+                    kiemTra.setNgayDi(ngayDi);
+                    boolean hopLeNgay = "THEO_GIO".equals(rs.getString("hinh_thuc"))
+                            ? homNay.equals(ngayDenD)
+                            : kiemTra.isDenNgayNhan();
+                    item.setDenNgayNhan(hopLeNgay);
+                    item.setChuaDenNgay(homNay.isBefore(ngayDenD));
+                    item.setQuaHan(ngayDenD.isBefore(homNay));
                     list.add(item);
                 }
             }
@@ -266,159 +281,6 @@ public class CheckInOutServlet extends HttpServlet {
             }
             return 0;
         }
-    }
-
-    private String thucHienCheckIn(int datPhongId) throws SQLException {
-        try (Connection c = DBConnection.getConnection()) {
-            c.setAutoCommit(false);
-            try {
-                int phongId;
-                long donGia;
-                String trangThaiDp;
-                String trangThaiPhong;
-                String soPhong;
-                LocalDateTime ngayDenCu;
-                LocalDateTime ngayDiCu;
-
-                String q = "SELECT d.phong_id, d.trang_thai, d.ngay_den, d.ngay_di, "
-                        + "p.so_phong, p.trang_thai AS tt_phong, lp.don_gia "
-                        + "FROM dat_phong d "
-                        + "JOIN phong p ON d.phong_id = p.id "
-                        + "JOIN loai_phong lp ON p.loai_phong_id = lp.id "
-                        + "WHERE d.id = ? FOR UPDATE";
-                try (PreparedStatement ps = c.prepareStatement(q)) {
-                    ps.setInt(1, datPhongId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) {
-                            c.rollback();
-                            return "Không tìm thấy đơn đặt phòng #" + datPhongId;
-                        }
-                        phongId = rs.getInt("phong_id");
-                        trangThaiDp = rs.getString("trang_thai");
-                        ngayDenCu = rs.getTimestamp("ngay_den").toLocalDateTime();
-                        ngayDiCu = rs.getTimestamp("ngay_di").toLocalDateTime();
-                        soPhong = rs.getString("so_phong");
-                        trangThaiPhong = rs.getString("tt_phong");
-                        donGia = rs.getLong("don_gia");
-                    }
-                }
-
-                if (!"DA_XAC_NHAN".equals(trangThaiDp)) {
-                    c.rollback();
-                    return "Đơn #" + datPhongId + " không ở trạng thái Đã xác nhận.";
-                }
-                if (!"TRONG".equals(trangThaiPhong)) {
-                    c.rollback();
-                    return "Phòng " + soPhong + " hiện chưa trống (đang " + trangThaiPhong + "), không thể check-in.";
-                }
-
-                LocalDateTime bayGio = LocalDateTime.now();
-                LocalDateTime ngayDiMoi = ngayDiCu;
-                if (!ngayDiMoi.isAfter(bayGio)) {
-                    long phutThue = Duration.between(ngayDenCu, ngayDiCu).toMinutes();
-                    if (phutThue <= 0) {
-                        phutThue = 60;
-                    }
-                    ngayDiMoi = bayGio.plusMinutes(phutThue);
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE dat_phong SET trang_thai = 'DA_NHAN_PHONG', ngay_den = ?, ngay_di = ? WHERE id = ?")) {
-                    ps.setTimestamp(1, Timestamp.valueOf(bayGio));
-                    ps.setTimestamp(2, Timestamp.valueOf(ngayDiMoi));
-                    ps.setInt(3, datPhongId);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE phong SET trang_thai = 'DANG_O' WHERE id = ?")) {
-                    ps.setInt(1, phongId);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "INSERT INTO lich_su_phong (dat_phong_id, phong_id, tu_ngay, don_gia) VALUES (?, ?, ?, ?)")) {
-                    ps.setInt(1, datPhongId);
-                    ps.setInt(2, phongId);
-                    ps.setTimestamp(3, Timestamp.valueOf(bayGio));
-                    ps.setLong(4, donGia);
-                    ps.executeUpdate();
-                }
-
-                c.commit();
-                return null;
-            } catch (SQLException ex) {
-                c.rollback();
-                throw ex;
-            } finally {
-                c.setAutoCommit(true);
-            }
-        }
-    }
-
-    private String thucHienCheckOut(int datPhongId) throws SQLException {
-        try (Connection c = DBConnection.getConnection()) {
-            c.setAutoCommit(false);
-            try {
-                int phongId;
-                String trangThaiDp;
-                LocalDateTime ngayDen;
-
-                String q = "SELECT phong_id, trang_thai, ngay_den FROM dat_phong WHERE id = ? FOR UPDATE";
-                try (PreparedStatement ps = c.prepareStatement(q)) {
-                    ps.setInt(1, datPhongId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) {
-                            c.rollback();
-                            return "Không tìm thấy đơn đặt phòng #" + datPhongId;
-                        }
-                        phongId = rs.getInt("phong_id");
-                        trangThaiDp = rs.getString("trang_thai");
-                        ngayDen = rs.getTimestamp("ngay_den").toLocalDateTime();
-                    }
-                }
-
-                if (!"DA_NHAN_PHONG".equals(trangThaiDp)) {
-                    c.rollback();
-                    return "Đơn #" + datPhongId + " không ở trạng thái Đang ở.";
-                }
-
-                LocalDateTime thoiGianTra = LocalDateTime.now();
-                if (!thoiGianTra.isAfter(ngayDen)) {
-                    thoiGianTra = ngayDen.plusMinutes(1);
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE dat_phong SET trang_thai = 'DA_TRA_PHONG', ngay_di = ? WHERE id = ?")) {
-                    ps.setTimestamp(1, Timestamp.valueOf(thoiGianTra));
-                    ps.setInt(2, datPhongId);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE lich_su_phong SET den_ngay = ? WHERE dat_phong_id = ? AND den_ngay IS NULL")) {
-                    ps.setTimestamp(1, Timestamp.valueOf(thoiGianTra));
-                    ps.setInt(2, datPhongId);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE phong SET trang_thai = 'DANG_DON_DEP' WHERE id = ?")) {
-                    ps.setInt(1, phongId);
-                    ps.executeUpdate();
-                }
-
-                c.commit();
-            } catch (SQLException ex) {
-                c.rollback();
-                throw ex;
-            } finally {
-                c.setAutoCommit(true);
-            }
-        }
-
-        invoiceDao.taoNeuChuaCo(datPhongId);
-        return null;
     }
 
     private void huyDon(int datPhongId) throws SQLException {

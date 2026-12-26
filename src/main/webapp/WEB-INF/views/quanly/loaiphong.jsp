@@ -482,8 +482,13 @@
                                                 <div class="row-actions">
                                                     <a href="<%= baseUrl %>?action=sua&id=${lp.id}" class="btn-outline-ynwa btn-outline-sm">Sửa</a>
                                                     <form method="post" action="<%= baseUrl %>" style="display:inline;"
+<<<<<<< HEAD
                                                           data-ten="<c:out value='${lp.tenLoai}'/>"
                                                           onsubmit="return confirm('Xóa loại phòng ' + this.getAttribute('data-ten') + '?');">
+=======
+                                                          data-ten-loai="<c:out value='${lp.tenLoai}'/>"
+                                                          onsubmit="return confirm('Xóa loại phòng ' + this.dataset.tenLoai + '?');">
+>>>>>>> 0bfe86c63a9ee8daa498aad8210bfbe18a9bf257
                                                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="action" value="xoa">
                                                         <input type="hidden" name="id" value="${lp.id}">

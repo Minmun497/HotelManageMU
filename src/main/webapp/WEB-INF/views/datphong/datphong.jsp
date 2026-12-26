@@ -219,7 +219,7 @@
 
                                         <c:if test="${b.trangThai == 'DA_NHAN_PHONG'}">
                                             <a href="${dichVuUrl}?datPhongId=${b.id}" class="btn-outline">Gọi dịch vụ</a>
-                                            <button type="button" class="btn-outline" onclick="moGiaHan(${b.id}, '${b.soPhong}')">Gia hạn</button>
+                                            <button type="button" class="btn-outline" data-so-phong="<c:out value='${b.soPhong}'/>" onclick="moGiaHan(${b.id}, this.dataset.soPhong)">Gia hạn</button>
                                             <form action="${base}" method="post" style="display:inline"
                                                   onsubmit="return confirm('Trả phòng cho khách này?')">
                                                 <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">

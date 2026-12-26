@@ -8,7 +8,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -199,7 +201,7 @@ public class BookingDAO {
         }
     }
 
-    // Cho phép nhận phòng bất kỳ lúc nào (sớm hoặc muộn), tự động cập nhật mốc giờ thực tế
+    // Chỉ cho nhận phòng trong ngày đặt (qua đêm: [ngày đến, ngày đi); theo giờ: đúng ngày họp)
     public String nhanPhong(int datPhongId) throws SQLException {
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
@@ -211,7 +213,7 @@ public class BookingDAO {
                 LocalDateTime ngayDiCu = null;
 
                 String sql = "SELECT d.phong_id, d.trang_thai, d.ngay_den, d.ngay_di, "
-                        + "p.trang_thai AS tt_phong, l.don_gia "
+                        + "p.trang_thai AS tt_phong, l.don_gia, l.hinh_thuc "
                         + "FROM dat_phong d JOIN phong p ON d.phong_id = p.id "
                         + "JOIN loai_phong l ON p.loai_phong_id = l.id WHERE d.id = ? FOR UPDATE";
                 try (PreparedStatement ps = c.prepareStatement(sql)) {
@@ -220,15 +222,33 @@ public class BookingDAO {
                         if (!rs.next()) {
                             loi = "Không tìm thấy đặt phòng";
                         } else {
-                            if (!"DA_XAC_NHAN".equals(rs.getString("trang_thai"))) {
-                                loi = "Chỉ nhận phòng được với đặt phòng đã xác nhận";
-                            } else if (!"TRONG".equals(rs.getString("tt_phong"))) {
-                                loi = "Phòng chưa sẵn sàng để nhận (đang có khách, đang dọn hoặc bảo trì)";
-                            }
                             phongId = rs.getInt("phong_id");
                             donGia = rs.getLong("don_gia");
                             ngayDenCu = rs.getTimestamp("ngay_den").toLocalDateTime();
                             ngayDiCu = rs.getTimestamp("ngay_di").toLocalDateTime();
+                            String hinhThuc = rs.getString("hinh_thuc");
+
+                            LocalDate homNay = LocalDate.now();
+                            Booking kiemTra = new Booking();
+                            kiemTra.setNgayDen(ngayDenCu);
+                            kiemTra.setNgayDi(ngayDiCu);
+                            boolean hopLeNgay = "THEO_GIO".equals(hinhThuc)
+                                    ? homNay.equals(ngayDenCu.toLocalDate())
+                                    : kiemTra.isDenNgayNhan();
+
+                            if (!"DA_XAC_NHAN".equals(rs.getString("trang_thai"))) {
+                                loi = "Chỉ nhận phòng được với đặt phòng đã xác nhận";
+                            } else if (!hopLeNgay) {
+                                if (homNay.isBefore(ngayDenCu.toLocalDate())) {
+                                    loi = "Chưa đến ngày nhận phòng (ngày nhận: "
+                                            + ngayDenCu.toLocalDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                            + ")";
+                                } else {
+                                    loi = "Đã ngoài thời gian đặt phòng, không thể nhận phòng";
+                                }
+                            } else if (!"TRONG".equals(rs.getString("tt_phong"))) {
+                                loi = "Phòng chưa sẵn sàng để nhận (đang có khách, đang dọn hoặc bảo trì)";
+                            }
                         }
                     }
                 }

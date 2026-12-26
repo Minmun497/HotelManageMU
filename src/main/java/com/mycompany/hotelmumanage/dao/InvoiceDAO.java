@@ -6,6 +6,7 @@ import com.mycompany.hotelmumanage.util.DBConnection;
 import com.mycompany.hotelmumanage.util.GioHop;
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -127,13 +128,14 @@ public class InvoiceDAO {
 
     // Các đoạn ở của một đặt phòng (mỗi đoạn là một dòng tiền phòng)
     public List<RoomStay> layDoanO(int datPhongId) throws SQLException {
-        String sql = "SELECT p.so_phong, lp.hinh_thuc, l.tu_ngay, l.den_ngay, l.don_gia, "
-                + "GREATEST(1, DATEDIFF(DATE(l.den_ngay), DATE(l.tu_ngay))) AS so_dem "
+        String sql = "SELECT p.so_phong, lp.hinh_thuc, l.tu_ngay, l.den_ngay, l.don_gia "
                 + "FROM lich_su_phong l "
                 + "JOIN phong p ON l.phong_id = p.id "
                 + "JOIN loai_phong lp ON p.loai_phong_id = lp.id "
-                + "WHERE l.dat_phong_id = ? ORDER BY l.id";
+                + "WHERE l.dat_phong_id = ? ORDER BY l.tu_ngay, l.id";
         List<RoomStay> ds = new ArrayList<>();
+        int tongDem = 0;
+        RoomStay doanQuaDemCuoi = null;
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, datPhongId);
@@ -142,6 +144,7 @@ public class InvoiceDAO {
                     LocalDateTime tuNgay = rs.getTimestamp("tu_ngay").toLocalDateTime();
                     Timestamp den = rs.getTimestamp("den_ngay");
                     LocalDateTime denNgay = (den == null) ? null : den.toLocalDateTime();
+                    LocalDateTime mocKetThuc = (denNgay == null) ? LocalDateTime.now() : denNgay;
                     boolean theoGio = "THEO_GIO".equals(rs.getString("hinh_thuc"));
 
                     RoomStay s = new RoomStay();
@@ -151,14 +154,19 @@ public class InvoiceDAO {
                     s.setDonGia(rs.getLong("don_gia"));
                     s.setTheoGio(theoGio);
                     if (theoGio) {
-                        LocalDateTime mocKetThuc = (denNgay == null) ? LocalDateTime.now() : denNgay;
                         s.setSoBlock(Math.max(2, GioHop.soBlock(tuNgay, mocKetThuc)));
                     } else {
-                        s.setSoDem(rs.getInt("so_dem"));
+                        int soDem = (int) Math.max(0, ChronoUnit.DAYS.between(tuNgay.toLocalDate(), mocKetThuc.toLocalDate()));
+                        s.setSoDem(soDem);
+                        tongDem += soDem;
+                        doanQuaDemCuoi = s;
                     }
                     ds.add(s);
                 }
             }
+        }
+        if (doanQuaDemCuoi != null && tongDem == 0) {
+            doanQuaDemCuoi.setSoDem(1);
         }
         return ds;
     }
