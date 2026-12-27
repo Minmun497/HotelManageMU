@@ -83,6 +83,13 @@ public class GoiDichVuServlet extends HttpServlet {
         List<Booking> dsDangO = bookingDao.timKiem("DA_NHAN_PHONG");
         req.setAttribute("dsDangO", dsDangO);
 
+        if (req.getAttribute("dichVuChon") == null) {
+            int dvParam = soNguyen(req.getParameter("dichVuId"), 0);
+            if (dvParam > 0) {
+                req.setAttribute("dichVuChon", dvParam);
+            }
+        }
+
         String idStr = req.getParameter("datPhongId");
         if (idStr != null && !idStr.isEmpty()) {
             int id = soNguyen(idStr, 0);
@@ -99,7 +106,7 @@ public class GoiDichVuServlet extends HttpServlet {
                 long tong = 0;
                 for (ServiceUsage u : ds) tong += u.getThanhTien();
                 req.setAttribute("booking", chon);
-                req.setAttribute("dsDichVu", serviceDao.layDichVuPhong());
+                req.setAttribute("dsDichVu", serviceDao.layDangBan());
                 req.setAttribute("dsSuDung", ds);
                 req.setAttribute("tongDichVu", tong);
             }

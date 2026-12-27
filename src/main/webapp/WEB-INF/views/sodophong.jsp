@@ -305,7 +305,7 @@
         .room-card.trangthai-khac { border-top-color: var(--sand-400); background: #FCFBF9; }
         .room-card.trangthai-khac .room-status { background: var(--muted-bg); color: var(--muted-text); }
 
-        /* Ô CHƯA CÓ PHÒNG (dấu +) */
+        /* Ô CHƯA CÓ PHÒNG (chỉ dùng cho quản lý) */
         .empty-slot {
             min-height: 132px;
             width: 100%;
@@ -365,17 +365,6 @@
             font-size: 10.5px;
             font-weight: 500;
             color: #B09B85;
-        }
-        .empty-slot.is-readonly {
-            cursor: default;
-            background: #F9F7F4;
-            border-color: #E3DBD0;
-            color: #B7AA9C;
-        }
-        .empty-slot.is-readonly:hover {
-            background: #F9F7F4;
-            border-color: #E3DBD0;
-            color: #B7AA9C;
         }
 
         /* TẦNG TRỆT / SẢNH LỄ TÂN */
@@ -627,12 +616,14 @@
                         </button>
                     </div>
 
+                    <% if (quanLy) { %>
                     <div class="slot-ctrl" title="Số ô tối thiểu mỗi tầng trên mặt cắt">
                         <span>Ô / tầng</span>
                         <button type="button" class="slot-btn" onclick="doiSoO(-1)" aria-label="Giảm số ô">&minus;</button>
                         <span class="slot-val" id="slotValText">4</span>
                         <button type="button" class="slot-btn" onclick="doiSoO(1)" aria-label="Tăng số ô">+</button>
                     </div>
+                    <% } %>
                 </div>
             </div>
 
@@ -836,12 +827,14 @@
         if (!body) return;
 
         var rows = body.querySelectorAll('.floor-row');
+        var visibleFloors = 0;
         var maxRooms = 1;
         var totalRooms = 0;
         var totalTrong = 0;
 
         for (var i = 0; i < rows.length; i++) {
             var cards = rows[i].querySelectorAll('.room-card');
+            if (IS_QUAN_LY || cards.length > 0) visibleFloors++;
             if (cards.length > maxRooms) maxRooms = cards.length;
             totalRooms += cards.length;
             for (var j = 0; j < cards.length; j++) {
@@ -849,13 +842,13 @@
             }
         }
 
-        var cols = Math.max(slotsPerFloor, maxRooms);
+        var cols = IS_QUAN_LY ? Math.max(slotsPerFloor, maxRooms) : Math.max(1, maxRooms);
         var slotValText = document.getElementById('slotValText');
         if (slotValText) slotValText.textContent = cols;
 
         var roofSummary = document.getElementById('roofSummary');
         if (roofSummary) {
-            roofSummary.textContent = rows.length + ' tầng \u2022 ' + totalRooms + ' phòng (' + totalTrong + ' trống)';
+            roofSummary.textContent = visibleFloors + ' tầng \u2022 ' + totalRooms + ' phòng (' + totalTrong + ' trống)';
         }
 
         for (var r = 0; r < rows.length; r++) {
@@ -874,6 +867,14 @@
             }
 
             var roomCards = grid.querySelectorAll('.room-card');
+
+            // Bên lễ tân chỉ hiện các phòng đang có, không tạo ô trống
+            if (!IS_QUAN_LY) {
+                row.style.display = roomCards.length === 0 ? 'none' : '';
+                continue;
+            }
+
+            row.style.display = '';
             var usedMap = {};
             for (var c = 0; c < roomCards.length; c++) {
                 var num = (roomCards[c].getAttribute('data-room-num') || '').trim();
@@ -883,47 +884,37 @@
             var emptyCount = cols - roomCards.length;
             for (var e = 0; e < emptyCount; e++) {
                 var suggest = goiYSoPhong(floorNum, usedMap, e);
-                if (IS_QUAN_LY) {
-                    var btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'empty-slot js-empty-slot';
-                    btn.setAttribute('title', 'Thêm phòng vào ' + floorName);
-                    (function (fn, sg, fnum) {
-                        btn.addEventListener('click', function () {
-                            moModalThemPhong(fn, sg, fnum);
-                        });
-                    })(floorName, suggest, floorNum);
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'empty-slot js-empty-slot';
+                btn.setAttribute('title', 'Thêm phòng vào ' + floorName);
+                (function (fn, sg, fnum) {
+                    btn.addEventListener('click', function () {
+                        moModalThemPhong(fn, sg, fnum);
+                    });
+                })(floorName, suggest, floorNum);
 
-                    var circle = document.createElement('span');
-                    circle.className = 'plus-circle';
-                    circle.textContent = '+';
-                    btn.appendChild(circle);
+                var circle = document.createElement('span');
+                circle.className = 'plus-circle';
+                circle.textContent = '+';
+                btn.appendChild(circle);
 
-                    var title = document.createElement('span');
-                    title.className = 'empty-title';
-                    title.textContent = 'Thêm phòng';
-                    btn.appendChild(title);
+                var title = document.createElement('span');
+                title.className = 'empty-title';
+                title.textContent = 'Thêm phòng';
+                btn.appendChild(title);
 
-                    if (suggest) {
-                        var sub = document.createElement('span');
-                        sub.className = 'empty-suggest';
-                        sub.textContent = 'Gợi ý: ' + suggest;
-                        btn.appendChild(sub);
-                    }
-                    grid.appendChild(btn);
-                } else {
-                    var box = document.createElement('div');
-                    box.className = 'empty-slot is-readonly js-empty-slot';
-                    var lbl = document.createElement('span');
-                    lbl.className = 'empty-title';
-                    lbl.textContent = 'Chưa có phòng';
-                    box.appendChild(lbl);
-                    grid.appendChild(box);
+                if (suggest) {
+                    var sub = document.createElement('span');
+                    sub.className = 'empty-suggest';
+                    sub.textContent = 'Gợi ý: ' + suggest;
+                    btn.appendChild(sub);
                 }
+                grid.appendChild(btn);
             }
         }
 
-        apDungBoLoc(cols);
+        apDungBoLoc(IS_QUAN_LY ? cols : null);
     }
 
     function apDungBoLoc(cols) {
@@ -943,7 +934,9 @@
             var countEl = rows[g].querySelector('.floor-count');
             if (countEl) {
                 if (activeFilter === 'all') {
-                    countEl.textContent = cards.length + (cols ? ('/' + cols) : '') + ' phòng';
+                    countEl.textContent = (IS_QUAN_LY && cols)
+                        ? (cards.length + '/' + cols + ' phòng')
+                        : (cards.length + ' phòng');
                 } else {
                     countEl.textContent = matched + '/' + cards.length + ' khớp';
                 }
@@ -958,10 +951,11 @@
         if (btn) btn.classList.add('active');
         var slotValText = document.getElementById('slotValText');
         var cols = slotValText ? parseInt(slotValText.textContent, 10) : null;
-        apDungBoLoc(isNaN(cols) ? null : cols);
+        apDungBoLoc((IS_QUAN_LY && !isNaN(cols)) ? cols : null);
     }
 
     function doiSoO(delta) {
+        if (!IS_QUAN_LY) return;
         var rows = document.querySelectorAll('.floor-row');
         var maxRooms = MIN_SLOTS;
         for (var i = 0; i < rows.length; i++) {

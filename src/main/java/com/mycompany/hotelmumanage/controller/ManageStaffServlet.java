@@ -68,6 +68,10 @@ public class ManageStaffServlet extends HttpServlet {
             String loi = null;
             if ("datlaimatkhau".equals(action)) {
                 loi = datLaiMatKhau(req, s);
+                if (loi == null) {
+                    resp.sendRedirect(req.getContextPath() + "/quanly/nhanvien?ok=mk");
+                    return;
+                }
             } else if ("doitrangthai".equals(action)) {
                 loi = doiTrangThai(req, s);
             }
@@ -120,18 +124,23 @@ public class ManageStaffServlet extends HttpServlet {
         else if (!sdt.isEmpty() && !sdt.matches("0[0-9]{9}")) loi = "SĐT phải đúng 10 số và bắt đầu bằng 0";
         else if (chucVu.length() > 50) loi = "Chức vụ tối đa 50 ký tự";
 
-        // --- chỉ khi thêm mới: tên đăng nhập + mật khẩu ---
+        // --- chỉ khi thêm mới: tên đăng nhập + mật khẩu + nhập lại mật khẩu ---
         String matKhau = "";
         if (themMoi) {
             s.setTenDangNhap(giaTri(req.getParameter("tenDangNhap")));
             s.setVaiTro("LE_TAN");   // cố định, không đọc vai trò từ form
             String matKhauRaw = req.getParameter("matKhau");
+            String xacNhanRaw = req.getParameter("xacNhanMatKhau");
             matKhau = (matKhauRaw == null) ? "" : matKhauRaw;   // không trim mật khẩu
+            String xacNhan = (xacNhanRaw == null) ? "" : xacNhanRaw;
 
             if (loi == null) {
                 int dai = s.getTenDangNhap().length();
                 if (dai < 4 || dai > 50) loi = "Tên đăng nhập phải từ 4 đến 50 ký tự";
                 else loi = kiemTraMatKhau(matKhau);
+            }
+            if (loi == null && !matKhau.equals(xacNhan)) {
+                loi = "Mật khẩu nhập lại không khớp";
             }
             if (loi == null && userDao.tonTaiTenDangNhap(s.getTenDangNhap())) {
                 loi = "Tên đăng nhập đã tồn tại";
@@ -162,9 +171,14 @@ public class ManageStaffServlet extends HttpServlet {
         if (s == null) return "Nhân viên không tồn tại";
         if (!"LE_TAN".equals(s.getVaiTro())) return "Chỉ đặt lại mật khẩu cho tài khoản lễ tân";
         String raw = req.getParameter("matKhauMoi");
+        String confirmRaw = req.getParameter("xacNhanMatKhauMoi");
         String matKhauMoi = (raw == null) ? "" : raw;
+        String xacNhan = (confirmRaw == null) ? "" : confirmRaw;
         String loi = kiemTraMatKhau(matKhauMoi);
         if (loi != null) return loi + " (" + s.getTenDangNhap() + ")";
+        if (!matKhauMoi.equals(xacNhan)) {
+            return "Mật khẩu nhập lại không khớp (" + s.getTenDangNhap() + ")";
+        }
         dao.datLaiMatKhau(s.getTaiKhoanId(), matKhauMoi);
         return null;
     }

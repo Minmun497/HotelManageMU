@@ -144,7 +144,14 @@ public class ManageBookingServlet extends HttpServlet {
         }
         boolean ok = false;
         switch (action) {
-            case "xacnhan" -> ok = bookingDao.doiTrangThai(id, "DA_XAC_NHAN", "CHO_XAC_NHAN");
+            case "xacnhan" -> {
+                User user = (User) req.getSession().getAttribute("user");
+                if (user == null) {
+                    resp.sendRedirect(req.getContextPath() + "/login");
+                    return;
+                }
+                ok = bookingDao.xacNhanDon(id, user.getId());
+            }
             case "tuchoi" -> ok = bookingDao.doiTrangThai(id, "HUY", "CHO_XAC_NHAN");
             case "huy" -> ok = bookingDao.doiTrangThai(id, "HUY", "CHO_XAC_NHAN", "DA_XAC_NHAN");
             default -> {

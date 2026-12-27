@@ -29,7 +29,7 @@ public class BookingDAO {
                             c.rollback();
                             return false;
                         }
-                    }      
+                    }
                 }
 
                 String sqlTrung = "SELECT COUNT(*) FROM dat_phong WHERE phong_id = ? "
@@ -177,6 +177,28 @@ public class BookingDAO {
                 rs.next();
                 return rs.getInt(1);
             }
+        }
+    }
+
+    public int demTatCaDonChoXacNhan() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM dat_phong WHERE trang_thai = 'CHO_XAC_NHAN'";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    public boolean xacNhanDon(int id, int taiKhoanId) throws SQLException {
+        String sql = "UPDATE dat_phong SET trang_thai = 'DA_XAC_NHAN', "
+                + "nhan_vien_id = COALESCE(nhan_vien_id, (SELECT id FROM nhan_vien WHERE tai_khoan_id = ?)) "
+                + "WHERE id = ? AND trang_thai = 'CHO_XAC_NHAN'";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, taiKhoanId);
+            ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
         }
     }
 

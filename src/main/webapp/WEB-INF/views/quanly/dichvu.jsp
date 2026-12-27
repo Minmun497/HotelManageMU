@@ -1,23 +1,16 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ page import="com.mycompany.hotelmumanage.model.User" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%
     User currentUser = (User) session.getAttribute("user");
     boolean quanLy = currentUser != null && "QUAN_LY".equals(currentUser.getVaiTro());
     String ctx = request.getContextPath();
     String prefix = ctx + (quanLy ? "/quanly" : "/letan");
-    String home = prefix + "/home";
 
-    String[][] menu = {
-        {"tongquan", quanLy ? "Dashboard" : "Trang chủ", quanLy ? "Bảng điều khiển quản lý" : "Quầy lễ tân"},
-        {"phong", "Phòng", "Quản lý phòng"},
-        {"datphong", "Đặt phòng", "Quản lý đặt phòng"},
-        {"checkin", "Check-in / Check-out", "Check-in / Check-out"},
-        {"khachhang", "Khách hàng", "Quản lý khách hàng"},
-        {"dichvu", "Dịch vụ", "Quản lý dịch vụ"},
-        {"hoadon", "Hoá đơn", "Hoá đơn và thanh toán"},
-        {"nhanvien", "Nhân viên", "Quản lý nhân viên"}
-    };
+    String tenHienThi = (currentUser != null && currentUser.getTenDangNhap() != null)
+            ? currentUser.getTenDangNhap() : "";
+    String chuDau = !tenHienThi.isEmpty() ? tenHienThi.substring(0, 1).toUpperCase() : "U";
 %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -25,91 +18,555 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= quanLy ? "Quản lý dịch vụ" : "Danh mục dịch vụ" %> - YOU'LL NEVER WALK ALONE HOTEL</title>
-    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css">
+    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css?v=4">
     <style>
-        .search-input {
-            padding: 8px 12px; border: 1px solid #d8cfc4; border-radius: 6px;
-            font-size: 14px; background: #fff; color: #2c1e16; min-width: 260px;
+        /* Nút & header đồng bộ trực tiếp (không phụ thuộc cache style.css) */
+        .topbar a.btn,
+        .topbar a.btn:link,
+        .topbar a.btn:visited {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 16px;
+            margin-left: 0;
+            border-radius: 9px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            background: #FFFFFF;
+            color: var(--espresso-800, #2E2219);
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: 0;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: none;
+            transition: var(--transition, all 0.22s ease);
         }
-        .form-grid input[type="text"], .form-grid select {
-            padding: 8px 12px; border: 1px solid #d8cfc4; border-radius: 6px;
-            font-size: 14px; background: #fff; color: #2c1e16;
+        .topbar a.btn:hover {
+            background: var(--sand-100, #F4EDE4);
+            border-color: var(--sand-400, #C9A58E);
+            color: var(--espresso-900, #1F1712);
+            text-decoration: none;
         }
-        .btn-outline {
-            padding: 8px 14px; border: 1px solid #b8926a; border-radius: 6px;
-            color: #6e5034; text-decoration: none; font-size: 13px; background: #faf7f2;
+
+        .btn-primary-ynwa,
+        a.btn-primary-ynwa,
+        a.btn-primary-ynwa:link,
+        a.btn-primary-ynwa:visited,
+        button.btn-primary-ynwa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 18px;
+            margin-left: 0;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--sand-500, #B68D65) 0%, var(--sand-600, #8F6844) 100%);
+            color: #FFFFFF;
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: 0.01em;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(142, 101, 64, 0.22);
+            transition: var(--transition, all 0.22s ease);
+        }
+        .btn-primary-ynwa:hover,
+        a.btn-primary-ynwa:hover,
+        button.btn-primary-ynwa:hover {
+            background: var(--espresso-800, #2E2219);
+            color: #FFFFFF;
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(26, 19, 14, 0.22);
+        }
+
+        .btn-outline-ynwa,
+        a.btn-outline-ynwa,
+        a.btn-outline-ynwa:link,
+        a.btn-outline-ynwa:visited,
+        button.btn-outline-ynwa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 15px;
+            margin-left: 0;
+            border-radius: 10px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            background: #FFFFFF;
+            color: var(--espresso-800, #2E2219);
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: 0;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .btn-outline-ynwa:hover,
+        a.btn-outline-ynwa:hover,
+        button.btn-outline-ynwa:hover {
+            background: var(--sand-100, #F4EDE4);
+            border-color: var(--sand-400, #C9A58E);
+            color: var(--espresso-900, #1F1712);
+            text-decoration: none;
+        }
+
+        .btn-danger-ynwa,
+        a.btn-danger-ynwa,
+        button.btn-danger-ynwa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 15px;
+            margin-left: 0;
+            border-radius: 10px;
+            border: 1.5px solid #F2B8B5;
+            background: #FFF6F6;
+            color: #B42318;
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: 0;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .btn-danger-ynwa:hover,
+        a.btn-danger-ynwa:hover,
+        button.btn-danger-ynwa:hover {
+            background: #FEE4E2;
+            border-color: #E28681;
+            color: #912018;
+            text-decoration: none;
+        }
+
+        .btn-row,
+        a.btn-row,
+        a.btn-row:link,
+        a.btn-row:visited,
+        button.btn-row {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+        }
+
+        /* Alert */
+        .alert-box--error {
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 500;
+            background: var(--err-bg, #FCEAEA);
+            color: var(--err-text, #B91C1C);
+            border: 1px solid var(--err-border, #F5B5B5);
+        }
+        .inline-form-error {
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #FCEAEA;
+            color: #B91C1C;
+            border: 1px solid #F5B5B5;
+        }
+
+        /* Hero */
+        .dash-hero {
+            padding: 20px 26px;
+            background: linear-gradient(125deg, #FFFFFF 0%, #FBF8F3 100%);
+            border-left: 4px solid var(--sand-500, #B68D65);
+        }
+        .dash-hero .toolbar {
+            margin-bottom: 0;
+        }
+        .dash-hero h3 {
+            font-size: 20px;
+            margin: 2px 0 0;
+        }
+        .dash-hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Form thêm / sửa inline */
+        .inline-panel {
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF7F2 100%);
+            border: 1.5px solid var(--sand-300, #DCC1AA);
+            border-left: 4px solid var(--sand-500, #B68D65);
+            border-radius: var(--radius-lg, 14px);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm, 0 2px 10px rgba(22, 16, 12, 0.04));
+        }
+        .inline-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-hairline, rgba(31, 23, 18, 0.09));
+        }
+        .inline-card-header h4 {
+            margin: 0;
+            font-family: var(--font-2, "Manrope", "Inter", sans-serif);
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--espresso-900, #1F1712);
+        }
+        .inline-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 14px;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+        .field-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--espresso-700, #4A3525);
+        }
+        .field-box input[type="text"],
+        .field-box select {
+            height: 38px;
+            padding: 0 12px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: var(--text-dark, #1E1712);
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .field-box input[type="text"]:focus,
+        .field-box select:focus {
+            border-color: var(--sand-500, #B68D65);
+            box-shadow: 0 0 0 3px rgba(182, 141, 101, 0.16);
+        }
+        .field-box input[type="text"].is-invalid {
+            border-color: #DC2626;
+            background: #FFF9F9;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+        }
+        .field-hint {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted, #76695E);
+            line-height: 1.3;
+        }
+        .checkbox-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            height: 38px;
+            padding: 0 14px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            border-radius: 10px;
+            background: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--espresso-800, #2E2219);
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .checkbox-card:hover {
+            border-color: var(--sand-400, #C9A58E);
+            background: #FFFDF9;
+        }
+        .checkbox-card input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--sand-600, #8F6844);
+            cursor: pointer;
+            margin: 0;
+        }
+        .inline-form-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Panel lọc */
+        .filter-panel {
+            padding: 16px 22px;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 1 1 260px;
+            max-width: 340px;
+        }
+        .search-wrap svg {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted, #76695E);
+            pointer-events: none;
+        }
+        .filter-group input[type="text"] {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 36px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            border-radius: 10px;
+            background: #FCFAF7;
+            color: var(--text-dark, #1E1712);
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .filter-group select {
+            height: 38px;
+            padding: 0 12px;
+            border: 1.5px solid var(--sand-200, #EADBCB);
+            border-radius: 10px;
+            background: #FCFAF7;
+            color: var(--text-dark, #1E1712);
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition, all 0.22s ease);
+        }
+        .filter-group input[type="text"]:focus,
+        .filter-group select:focus {
+            background: #FFFFFF;
+            border-color: var(--sand-500, #B68D65);
+            box-shadow: 0 0 0 3px rgba(182, 141, 101, 0.16);
+        }
+
+        /* Header panel danh sách */
+        .panel-head-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-hairline, rgba(31, 23, 18, 0.09));
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .head-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .head-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--sand-100, #F4EDE4);
+            color: var(--espresso-800, #2E2219);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .panel .panel-head-row h3 {
+            margin: 0;
+            font-family: var(--font-2, "Manrope", "Inter", sans-serif);
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--espresso-900, #1F1712);
+        }
+        .count-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--sand-50, #FAF7F2);
+            border: 1px solid var(--sand-200, #EADBCB);
+            color: var(--espresso-800, #2E2219);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Bảng dữ liệu */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .num-col,
+        .panel th.num-col {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .panel th.actions-col {
+            text-align: right;
+        }
+        .price-val {
+            font-weight: 700;
+            color: var(--espresso-900, #1F1712);
+        }
+
+        /* Badge loại dịch vụ */
+        .cat-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .cat-phong { background: var(--sand-50, #FAF7F2); border-color: var(--sand-200, #EADBCB); color: var(--espresso-700, #4A3525); }
+        .cat-spa { background: #F5F0FF; border-color: #E2D6FA; color: #6D28D9; }
+        .cat-hop { background: var(--info-bg, #E8F1FD); border-color: #C5DCFA; color: var(--info-text, #1D4ED8); }
+        .cat-duadon { background: var(--warn-bg, #FEF5DC); border-color: #F6DFA0; color: var(--warn-text, #92400E); }
+        .cat-other { background: var(--muted-bg, #EFECE8); border-color: #DDD6CE; color: var(--muted-text, #574F49); }
+
+        /* Badge trạng thái đồng màu home.jsp & phong.jsp */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-ok { background: var(--ok-bg, #E6F6EC); color: var(--ok-text, #166534); }
+        .badge-out { background: var(--muted-bg, #EFECE8); color: var(--muted-text, #574F49); }
+        .badge-ok::before,
+        .badge-out::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
             display: inline-block;
+            flex-shrink: 0;
         }
-        .btn-outline:hover { background: #efe8de; }
-        .btn-edit-sm {
-            padding: 5px 10px; border: 1px solid #b8926a; border-radius: 5px;
-            background: #faf7f2; color: #6e5034; cursor: pointer; font-size: 13px; margin-right: 4px;
-            text-decoration: none; display: inline-block;
+
+        .row-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: nowrap;
         }
-        .btn-edit-sm:hover { background: #efe8de; }
-        .btn-danger-sm {
-            padding: 5px 10px; border: 1px solid #d98282; border-radius: 5px;
-            background: #fdf2f2; color: #b91c1c; cursor: pointer; font-size: 13px;
+
+        @media (max-width: 720px) {
+            .search-wrap {
+                max-width: 100%;
+                width: 100%;
+            }
+            .filter-group select {
+                width: 100%;
+            }
         }
-        .form-card { border: 1px solid #b8926a; background: #fdfbf8; }
-        .form-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px; margin: 14px 0; align-items: end;
-        }
-        .form-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4a3525; }
-        .checkbox-wrap {
-            display: flex; align-items: center; gap: 8px; padding: 9px 0;
-            font-size: 14px; font-weight: 600; color: #4a3525; cursor: pointer;
-        }
-        .checkbox-wrap input { width: 16px; height: 16px; accent-color: #b8926a; cursor: pointer; }
-        .badge-ban {
-            display: inline-block; padding: 3px 10px; border-radius: 12px;
-            font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534;
-        }
-        .badge-ngung {
-            display: inline-block; padding: 3px 10px; border-radius: 12px;
-            font-size: 12px; font-weight: 600; background: #efe8de; color: #6e5034;
-        }
-        .alert-loi { color: #b91c1c; background: #fdf2f2; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; border: 1px solid #f5c2c2; }
     </style>
 </head>
 <body>
 <div class="app">
 
-<jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
-
+    <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
 
     <div class="main">
         <div class="topbar">
             <h2><%= quanLy ? "Quản lý dịch vụ" : "Danh mục dịch vụ" %></h2>
             <div class="user">
-                <span><c:out value="${sessionScope.user.tenDangNhap}"/> (<c:choose><c:when test="${sessionScope.user.vaiTro == 'QUAN_LY'}">Quản lý</c:when><c:when test="${sessionScope.user.vaiTro == 'LE_TAN'}">Lễ tân</c:when><c:when test="${sessionScope.user.vaiTro == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose>)</span>
-                <a href="<%= ctx %>/logout" class="btn">ĐĂNG XUẤT</a>
+                <div class="user-pill">
+                    <span class="user-avatar"><%= chuDau %></span>
+                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; <c:choose><c:when test="${sessionScope.user.vaiTro == 'QUAN_LY'}">Quản lý</c:when><c:when test="${sessionScope.user.vaiTro == 'LE_TAN'}">Lễ tân</c:when><c:when test="${sessionScope.user.vaiTro == 'KHACH_HANG'}">Khách hàng</c:when><c:otherwise>Không xác định</c:otherwise></c:choose></span>
+                </div>
+                <a href="<%= ctx %>/logout" class="btn">Đăng xuất</a>
             </div>
         </div>
 
         <div class="content">
-
             <c:if test="${not empty loi}">
-                <div class="alert-loi"><c:out value="${loi}"/></div>
+                <div class="alert-box--error"><c:out value="${loi}"/></div>
             </c:if>
 
+            <div class="panel dash-hero">
+                <div class="toolbar">
+                    <div>
+                        <div class="pretitle">Tiện ích &amp; dịch vụ khách sạn</div>
+                        <h3><%= quanLy ? "Danh mục &amp; bảng giá dịch vụ" : "Tra cứu &amp; gọi dịch vụ cho phòng" %></h3>
+                    </div>
+                    <div class="dash-hero-actions">
+                        <% if (!quanLy) { %>
+                            <a href="<%= ctx %>/letan/goidichvu" class="btn-outline-ynwa">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                                + Gọi dịch vụ cho phòng
+                            </a>
+                        <% } else { %>
+                            <button type="button" class="btn-primary-ynwa" onclick="moFormThemDV()">+ Thêm dịch vụ</button>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <% if (quanLy) { %>
             <!-- KHUNG FORM THÊM / SỬA DỊCH VỤ NGAY TRÊN 1 TRANG -->
-            <div id="khungFormDichVu" class="panel form-card" style="display: none;">
-                <h3 id="tieuDeFormDV">Thêm dịch vụ mới</h3>
-                <form action="<%= prefix %>/dichvu" method="post">
+            <div id="khungFormDichVu" class="inline-panel" style="display: none;">
+                <div class="inline-card-header">
+                    <h4 id="tieuDeFormDV">Thêm dịch vụ mới</h4>
+                    <button type="button" class="btn-outline-ynwa btn-row" onclick="dongFormDV()">Đóng</button>
+                </div>
+
+                <div id="loiFormDV" class="inline-form-error" style="display: none;"></div>
+
+                <form id="formDichVu" action="<%= prefix %>/dichvu" method="post" novalidate onsubmit="return kiemTraFormDV()">
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                     <input type="hidden" name="action" value="luu">
                     <input type="hidden" name="id" id="formDichVuId" value="">
 
-                    <div class="form-grid">
-                        <div class="form-field">
-                            <label>Tên dịch vụ *</label>
+                    <div class="inline-form-grid">
+                        <div class="field-box">
+                            <label for="formTenDichVu">Tên dịch vụ *</label>
                             <input type="text" name="tenDichVu" id="formTenDichVu" placeholder="VD: Giặt ủi, Massage..." required>
                         </div>
 
-                        <div class="form-field">
-                            <label>Loại dịch vụ</label>
+                        <div class="field-box">
+                            <label for="formLoaiDV">Loại dịch vụ</label>
                             <select name="loai" id="formLoaiDV">
                                 <option value="PHONG">Dịch vụ phòng</option>
                                 <option value="SPA">Spa</option>
@@ -118,115 +575,261 @@
                             </select>
                         </div>
 
-                        <div class="form-field">
-                            <label>Đơn giá (VNĐ) *</label>
-                            <input type="text" name="donGia" id="formDonGia" placeholder="VD: 100000" required>
+                        <div class="field-box">
+                            <label for="formDonGia">Đơn giá (VNĐ) *</label>
+                            <input type="text" name="donGia" id="formDonGia" inputmode="numeric" autocomplete="off" placeholder="VD: 100000" required>
+                            <span class="field-hint">Nhập số nguyên liền (VD: 150000), tối đa 10.000.000.000 đ.</span>
                         </div>
 
-                        <div class="form-field">
-                            <label class="checkbox-wrap">
+                        <div class="field-box">
+                            <label>Trạng thái kinh doanh</label>
+                            <label class="checkbox-card" for="formDangBan">
                                 <input type="checkbox" name="dangBan" id="formDangBan" checked>
                                 <span>Đang bán</span>
                             </label>
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 8px;">
-                        <button type="submit" class="btn-sm" style="cursor: pointer;">Lưu dịch vụ</button>
-                        <button type="button" class="btn-outline" style="cursor: pointer;" onclick="dongFormDV()">Hủy</button>
+                    <div class="inline-form-actions">
+                        <button type="submit" class="btn-primary-ynwa">Lưu dịch vụ</button>
+                        <button type="button" class="btn-outline-ynwa" onclick="dongFormDV()">Hủy</button>
                     </div>
                 </form>
             </div>
+            <% } %>
+
+            <!-- BỘ LỌC NHANH -->
+            <div class="panel filter-panel">
+                <div class="filter-group">
+                    <div class="search-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="oTimDichVu" placeholder="Tìm tên dịch vụ, loại..." onkeyup="locDichVu()">
+                    </div>
+
+                    <select id="locLoaiDV" onchange="locDichVu()">
+                        <option value="">-- Tất cả loại --</option>
+                        <option value="PHONG">Dịch vụ phòng</option>
+                        <option value="SPA">Spa</option>
+                        <option value="PHONG_HOP">Phòng họp</option>
+                        <option value="DUA_DON">Đưa đón</option>
+                    </select>
+
+                    <select id="locTrangThaiDV" onchange="locDichVu()">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="true">Đang bán</option>
+                        <option value="false">Ngừng bán</option>
+                    </select>
+
+                    <button type="button" class="btn-outline-ynwa" onclick="xoaLocDichVu()">Xóa lọc</button>
+                </div>
+            </div>
+
+            <!-- ĐẾM TỔNG SỐ DỊCH VỤ -->
+            <c:set var="soDichVu" value="0"/>
+            <c:forEach var="tmpCount" items="${dsDichVu}">
+                <c:set var="soDichVu" value="${soDichVu + 1}"/>
+            </c:forEach>
 
             <!-- DANH MỤC DỊCH VỤ -->
             <div class="panel">
-                <div class="toolbar" style="flex-wrap: wrap; gap: 12px;">
-                    <input type="text" id="oTimDichVu" class="search-input"
-                           placeholder="Tìm tên dịch vụ, loại..." onkeyup="locDichVu()">
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <button type="button" class="btn-sm" style="cursor: pointer;" onclick="moFormThemDV()">+ Thêm dịch vụ</button>
-                        <% if (!quanLy) { %>
-                            <a href="<%= ctx %>/letan/goidichvu" class="btn-outline">+ Gọi dịch vụ cho phòng</a>
-                        <% } %>
+                <div class="panel-head-row">
+                    <div class="head-title-wrap">
+                        <span class="head-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                        </span>
+                        <h3>Danh sách dịch vụ</h3>
                     </div>
+                    <span class="count-chip" id="soDichVuHienThi">${soDichVu} dịch vụ</span>
                 </div>
 
-                <table id="bangDichVu">
-                    <tr>
-                        <th>ID</th>
-                        <th>Tên dịch vụ</th>
-                        <th>Loại</th>
-                        <th>Đơn giá</th>
-                        <th>Trạng thái</th>
-                        <th style="width: <%= quanLy ? "140px" : "240px" %>;">Thao tác</th>
-                    </tr>
-                    <c:choose>
-                        <c:when test="${empty dsDichVu}">
-                            <tr><td colspan="6" class="empty">Chưa có dữ liệu dịch vụ</td></tr>
-                        </c:when>
-                        <c:otherwise>
-                            <c:forEach var="s" items="${dsDichVu}">
-                                <tr class="dong-dichvu">
-                                    <td><strong>#${s.id}</strong></td>
-                                    <td><strong><c:out value="${s.tenDichVu}"/></strong></td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${s.loai == 'PHONG'}">Dịch vụ phòng</c:when>
-                                            <c:when test="${s.loai == 'SPA'}">Spa</c:when>
-                                            <c:when test="${s.loai == 'PHONG_HOP'}">Phòng họp</c:when>
-                                            <c:when test="${s.loai == 'DUA_DON'}">Đưa đón</c:when>
-                                            <c:otherwise><c:out value="${s.loai}"/></c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td>${s.donGia}</td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${s.dangBan}">
-                                                <span class="badge-ban">Đang bán</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge-ngung">Ngừng bán</span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td style="white-space: nowrap;">
-                                        <button type="button" class="btn-edit-sm"
-                                                data-id="${s.id}"
-                                                data-ten="<c:out value='${s.tenDichVu}'/>"
-                                                data-loai="${s.loai}"
-                                                data-gia="${s.donGia}"
-                                                data-dangban="${s.dangBan}"
-                                                onclick="moFormSuaDV(this)">
-                                            Sửa
-                                        </button>
-                                        <form action="<%= prefix %>/dichvu" method="post" style="display:inline"
-                                              onsubmit="return confirm('Xóa dịch vụ này?')">
-                                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                                            <input type="hidden" name="action" value="xoa">
-                                            <input type="hidden" name="id" value="${s.id}">
-                                            <button type="submit" class="btn-danger-sm">Xóa</button>
-                                        </form>
-                                        <% if (!quanLy) { %>
-                                            <c:if test="${s.dangBan}">
-                                                <a href="<%= ctx %>/letan/goidichvu?dichVuId=${s.id}" class="btn-edit-sm" style="margin-left: 4px;">Gọi cho phòng</a>
-                                            </c:if>
-                                        <% } %>
-                                    </td>
-                                </tr>
-                            </c:forEach>
-                        </c:otherwise>
-                    </c:choose>
-                </table>
+                <div class="table-responsive">
+                    <table id="bangDichVu">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên dịch vụ</th>
+                                <th>Loại</th>
+                                <th class="num-col">Đơn giá</th>
+                                <th>Trạng thái</th>
+                                <th class="actions-col">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <c:choose>
+                                <c:when test="${empty dsDichVu}">
+                                    <tr><td colspan="6" class="empty">Chưa có dữ liệu dịch vụ</td></tr>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:forEach var="s" items="${dsDichVu}">
+                                        <tr class="dong-dichvu" data-loai="${s.loai}" data-dangban="${s.dangBan}">
+                                            <td><strong>#${s.id}</strong></td>
+                                            <td><strong><c:out value="${s.tenDichVu}"/></strong></td>
+                                            <td>
+                                                <c:choose>
+                                                    <c:when test="${s.loai == 'PHONG'}">
+                                                        <span class="cat-chip cat-phong">Dịch vụ phòng</span>
+                                                    </c:when>
+                                                    <c:when test="${s.loai == 'SPA'}">
+                                                        <span class="cat-chip cat-spa">Spa</span>
+                                                    </c:when>
+                                                    <c:when test="${s.loai == 'PHONG_HOP'}">
+                                                        <span class="cat-chip cat-hop">Phòng họp</span>
+                                                    </c:when>
+                                                    <c:when test="${s.loai == 'DUA_DON'}">
+                                                        <span class="cat-chip cat-duadon">Đưa đón</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="cat-chip cat-other"><c:out value="${s.loai}"/></span>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td class="num-col price-val">
+                                                <c:choose>
+                                                    <c:when test="${s.donGia != null}">
+                                                        <fmt:formatNumber value="${s.donGia}" pattern="#,##0"/> đ
+                                                    </c:when>
+                                                    <c:otherwise>-</c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td>
+                                                <c:choose>
+                                                    <c:when test="${s.dangBan}">
+                                                        <span class="badge badge-ok">Đang bán</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="badge badge-out">Ngừng bán</span>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <div class="row-actions">
+                                                    <% if (!quanLy) { %>
+                                                        <c:choose>
+                                                            <c:when test="${s.dangBan}">
+                                                                <a href="<%= ctx %>/letan/goidichvu?dichVuId=${s.id}" class="btn-primary-ynwa btn-row">Gọi cho phòng</a>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <span style="font-size: 12px; color: var(--text-muted, #76695E);">&mdash;</span>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    <% } else { %>
+                                                        <button type="button" class="btn-outline-ynwa btn-row"
+                                                                data-id="${s.id}"
+                                                                data-ten="<c:out value='${s.tenDichVu}'/>"
+                                                                data-loai="${s.loai}"
+                                                                data-gia="<c:if test='${s.donGia != null}'><fmt:formatNumber value='${s.donGia}' pattern='0' groupingUsed='false'/></c:if>"
+                                                                data-dangban="${s.dangBan}"
+                                                                onclick="moFormSuaDV(this)">
+                                                            Sửa
+                                                        </button>
+                                                        <form action="<%= prefix %>/dichvu" method="post" style="display:inline"
+                                                              onsubmit="return confirm('Xóa dịch vụ này?')">
+                                                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                                            <input type="hidden" name="action" value="xoa">
+                                                            <input type="hidden" name="id" value="${s.id}">
+                                                            <button type="submit" class="btn-danger-ynwa btn-row">Xóa</button>
+                                                        </form>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                    <tr id="dongKhongTimThay" style="display: none;">
+                                        <td colspan="6" class="empty">Không tìm thấy dịch vụ phù hợp bộ lọc</td>
+                                    </tr>
+                                </c:otherwise>
+                            </c:choose>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-
         </div>
     </div>
 
 </div>
 
 <script>
+    <% if (quanLy) { %>
+    var GIA_TOI_DA_STR = '10000000000';
+
+    function xoaLoiFormDV() {
+        var hopLoi = document.getElementById('loiFormDV');
+        if (hopLoi) {
+            hopLoi.style.display = 'none';
+            hopLoi.textContent = '';
+        }
+        document.getElementById('formTenDichVu').classList.remove('is-invalid');
+        document.getElementById('formDonGia').classList.remove('is-invalid');
+    }
+
+    function hienLoiFormDV(thongBao, oInput) {
+        var hopLoi = document.getElementById('loiFormDV');
+        if (hopLoi) {
+            hopLoi.textContent = thongBao;
+            hopLoi.style.display = 'block';
+        }
+        if (oInput) {
+            oInput.classList.add('is-invalid');
+            oInput.focus();
+        }
+    }
+
+    function kiemTraFormDV() {
+        xoaLoiFormDV();
+
+        var oTen = document.getElementById('formTenDichVu');
+        var oGia = document.getElementById('formDonGia');
+        var ten = (oTen.value || '').trim();
+        var gia = (oGia.value || '').trim();
+
+        if (!ten) {
+            hienLoiFormDV('Vui lòng nhập tên dịch vụ.', oTen);
+            return false;
+        }
+        if (!gia) {
+            hienLoiFormDV('Vui lòng nhập đơn giá.', oGia);
+            return false;
+        }
+        if (!/^\d+$/.test(gia)) {
+            hienLoiFormDV('Đơn giá phải là số nguyên liền (VD: 150000), không nhập chữ, ký tự đặc biệt hay dấu chấm/phẩy.', oGia);
+            return false;
+        }
+
+        var giaChuan = gia.replace(/^0+/, '');
+        if (!giaChuan) {
+            hienLoiFormDV('Đơn giá phải lớn hơn 0.', oGia);
+            return false;
+        }
+        if (giaChuan.length > GIA_TOI_DA_STR.length ||
+                (giaChuan.length === GIA_TOI_DA_STR.length && giaChuan > GIA_TOI_DA_STR)) {
+            hienLoiFormDV('Đơn giá quá lớn (tối đa 10.000.000.000 đ).', oGia);
+            return false;
+        }
+
+        oTen.value = ten;
+        oGia.value = giaChuan;
+        return true;
+    }
+
+    document.getElementById('formTenDichVu').addEventListener('input', function () {
+        this.classList.remove('is-invalid');
+        if (!document.getElementById('formDonGia').classList.contains('is-invalid')) {
+            var hopLoi = document.getElementById('loiFormDV');
+            if (hopLoi) hopLoi.style.display = 'none';
+        }
+    });
+
+    document.getElementById('formDonGia').addEventListener('input', function () {
+        this.classList.remove('is-invalid');
+        if (!document.getElementById('formTenDichVu').classList.contains('is-invalid')) {
+            var hopLoi = document.getElementById('loiFormDV');
+            if (hopLoi) hopLoi.style.display = 'none';
+        }
+    });
+
     function moFormThemDV() {
-        document.getElementById('tieuDeFormDV').innerText = 'Thêm dịch vụ mới';
+        xoaLoiFormDV();
+        document.getElementById('tieuDeFormDV').textContent = 'Thêm dịch vụ mới';
         document.getElementById('formDichVuId').value = '';
         document.getElementById('formTenDichVu').value = '';
         document.getElementById('formLoaiDV').value = 'PHONG';
@@ -240,11 +843,17 @@
     }
 
     function moFormSuaDV(btn) {
-        document.getElementById('tieuDeFormDV').innerText = 'Sửa dịch vụ #' + btn.dataset.id;
+        xoaLoiFormDV();
+        document.getElementById('tieuDeFormDV').textContent = 'Sửa dịch vụ #' + btn.dataset.id;
         document.getElementById('formDichVuId').value = btn.dataset.id;
         document.getElementById('formTenDichVu').value = btn.dataset.ten || '';
         document.getElementById('formLoaiDV').value = btn.dataset.loai || 'PHONG';
-        document.getElementById('formDonGia').value = btn.dataset.gia || '';
+
+        var giaGoc = (btn.dataset.gia || '').trim();
+        if (/^\d+\.0+$/.test(giaGoc)) {
+            giaGoc = giaGoc.replace(/\.0+$/, '');
+        }
+        document.getElementById('formDonGia').value = giaGoc;
         document.getElementById('formDangBan').checked = (btn.dataset.dangban === 'true');
 
         var khung = document.getElementById('khungFormDichVu');
@@ -254,16 +863,43 @@
     }
 
     function dongFormDV() {
+        xoaLoiFormDV();
         document.getElementById('khungFormDichVu').style.display = 'none';
     }
+    <% } %>
 
     function locDichVu() {
-        var tuKhoa = document.getElementById('oTimDichVu').value.toLowerCase();
+        var tuKhoa = (document.getElementById('oTimDichVu').value || '').toLowerCase().trim();
+        var loai = document.getElementById('locLoaiDV').value;
+        var trangThai = document.getElementById('locTrangThaiDV').value;
+
         var cacDong = document.querySelectorAll('#bangDichVu .dong-dichvu');
+        var dem = 0;
+
         for (var i = 0; i < cacDong.length; i++) {
-            var noiDung = cacDong[i].innerText.toLowerCase();
-            cacDong[i].style.display = noiDung.indexOf(tuKhoa) > -1 ? '' : 'none';
+            var dong = cacDong[i];
+            var noiDung = (dong.textContent || '').toLowerCase();
+            var khopText = !tuKhoa || noiDung.indexOf(tuKhoa) > -1;
+            var khopLoai = !loai || dong.dataset.loai === loai;
+            var khopTT = !trangThai || dong.dataset.dangban === trangThai;
+
+            var hien = khopText && khopLoai && khopTT;
+            dong.style.display = hien ? '' : 'none';
+            if (hien) dem++;
         }
+
+        var chip = document.getElementById('soDichVuHienThi');
+        if (chip) chip.textContent = dem + ' dịch vụ';
+
+        var dongTrong = document.getElementById('dongKhongTimThay');
+        if (dongTrong) dongTrong.style.display = (dem === 0 && cacDong.length > 0) ? '' : 'none';
+    }
+
+    function xoaLocDichVu() {
+        document.getElementById('oTimDichVu').value = '';
+        document.getElementById('locLoaiDV').value = '';
+        document.getElementById('locTrangThaiDV').value = '';
+        locDichVu();
     }
 </script>
 </body>

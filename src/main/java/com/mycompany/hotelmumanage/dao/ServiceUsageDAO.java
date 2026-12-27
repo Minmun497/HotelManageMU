@@ -8,12 +8,12 @@ import java.util.List;
 
 public class ServiceUsageDAO {
 
-    // Thêm một dòng sử dụng dịch vụ. Trả về false nếu không thỏa điều kiện (không thêm gì).
+    // Thêm một dòng sử dụng dịch vụ (mọi loại dịch vụ đang bán). Trả về false nếu không thỏa điều kiện.
     public boolean them(int datPhongId, int dichVuId, int soLuong, String ghiChu) throws SQLException {
         String sql = "INSERT INTO dich_vu_su_dung (dat_phong_id, dich_vu_id, so_luong, don_gia, ngay_su_dung, ghi_chu) "
                 + "SELECT d.id, v.id, ?, v.don_gia, CURDATE(), ? FROM dat_phong d, dich_vu v "
                 + "WHERE d.id = ? AND d.trang_thai = 'DA_NHAN_PHONG' "
-                + "AND v.id = ? AND v.dang_ban = 1 AND v.loai = 'PHONG'";
+                + "AND v.id = ? AND v.dang_ban = 1";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, soLuong);

@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.mycompany.hotelmumanage.dao.BookingDAO"%>
 <%@page import="com.mycompany.hotelmumanage.model.User"%>
 <%@taglib prefix="c" uri="jakarta.tags.core"%>
 <%
@@ -27,6 +28,18 @@
         else sbActive = "tongquan";
     }
     pageContext.setAttribute("sbActive", sbActive);
+
+    User sbCurrentUser = (User) session.getAttribute("user");
+    int sbChoXacNhan = 0;
+    if (sbCurrentUser != null
+            && ("QUAN_LY".equals(sbCurrentUser.getVaiTro()) || "LE_TAN".equals(sbCurrentUser.getVaiTro()))) {
+        try {
+            sbChoXacNhan = new BookingDAO().demTatCaDonChoXacNhan();
+        } catch (Exception ignored) {
+            sbChoXacNhan = 0;
+        }
+    }
+    pageContext.setAttribute("sbChoXacNhan", sbChoXacNhan);
 %>
 <c:set var="sbCtx" value="${pageContext.request.contextPath}"/>
 <c:set var="sbVaiTro" value="${sessionScope.user != null ? sessionScope.user.vaiTro : ''}"/>
@@ -131,6 +144,23 @@
         font-weight: 600;
     }
     .app > .sidebar a.active svg { opacity: 1; color: #C9A58E; }
+    .app > .sidebar a .nav-badge-pending {
+        margin-left: auto;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #DC2626;
+        color: #FFFFFF;
+        font-family: "Inter", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 20px;
+        text-align: center;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.28);
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
     .app > .sidebar .sidebar-footer {
         margin-top: auto;
         padding-top: 18px;
@@ -358,6 +388,9 @@
                     <path d="m9 16 2 2 4-4"/>
                 </svg>
                 <span>Đặt phòng</span>
+                <c:if test="${sbChoXacNhan > 0}">
+                    <span class="nav-badge-pending" title="${sbChoXacNhan} đơn chờ xác nhận">${sbChoXacNhan > 99 ? '99+' : sbChoXacNhan}</span>
+                </c:if>
             </a>
 
             <a href="${sbCtx}/quanly/checkin" class="${sbActive == 'checkin' ? 'active' : ''}">
@@ -434,6 +467,9 @@
                     <path d="m9 16 2 2 4-4"/>
                 </svg>
                 <span>Đặt phòng</span>
+                <c:if test="${sbChoXacNhan > 0}">
+                    <span class="nav-badge-pending" title="${sbChoXacNhan} đơn chờ xác nhận">${sbChoXacNhan > 99 ? '99+' : sbChoXacNhan}</span>
+                </c:if>
             </a>
 
             <a href="${sbCtx}/letan/checkin" class="${sbActive == 'checkin' ? 'active' : ''}">

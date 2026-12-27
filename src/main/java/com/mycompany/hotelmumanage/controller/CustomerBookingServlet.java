@@ -45,12 +45,8 @@ public class CustomerBookingServlet extends HttpServlet {
         }
 
         try {
-            String action = req.getParameter("action");
-            if ("dat".equals(action)) {
-                req.setAttribute("dsLoaiPhong", layDsLoaiPhongQuaDem());
-                req.getRequestDispatcher("/WEB-INF/views/khachhang/datphong-khach-form.jsp").forward(req, resp);
-                return;
-            }
+            // Dù có ?action=dat hay không đều render donkhach.jsp;
+            // nếu có ?action=dat thì donkhach.jsp tự mở modal trên nền mờ.
             hienDanhSach(req, resp, user);
         } catch (SQLException e) {
             throw new ServletException(e);
@@ -79,6 +75,7 @@ public class CustomerBookingServlet extends HttpServlet {
             if (k == null) {
                 req.setAttribute("loi", "Tài khoản chưa có hồ sơ khách hàng, vui lòng liên hệ lễ tân");
                 req.setAttribute("dsDatPhong", Collections.emptyList());
+                req.setAttribute("dsLoaiPhong", layDsLoaiPhongQuaDem());
                 req.getRequestDispatcher("/WEB-INF/views/khachhang/donkhach.jsp").forward(req, resp);
                 return;
             }
@@ -92,6 +89,7 @@ public class CustomerBookingServlet extends HttpServlet {
             if (!bookingDao.huyDonCuaKhach(id, k.getId())) {
                 req.setAttribute("loi", "Không thể hủy đơn này (đơn không tồn tại, không phải của bạn hoặc đã được xử lý)");
                 req.setAttribute("dsDatPhong", bookingDao.timTheoKhach(k.getId()));
+                req.setAttribute("dsLoaiPhong", layDsLoaiPhongQuaDem());
                 req.getRequestDispatcher("/WEB-INF/views/khachhang/donkhach.jsp").forward(req, resp);
                 return;
             }
@@ -112,7 +110,7 @@ public class CustomerBookingServlet extends HttpServlet {
 
         List<RoomType> dsLoaiPhong = layDsLoaiPhongQuaDem();
         if (!loaiPhongHopLe(loaiPhongId, dsLoaiPhong)) {
-            baoLoiDatPhong(req, resp, "Loại phòng không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+            baoLoiDatPhong(req, resp, k, "Loại phòng không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
         }
 
@@ -120,11 +118,11 @@ public class CustomerBookingServlet extends HttpServlet {
         try {
             den = LocalDate.parse(ngayDenNhap);
         } catch (DateTimeParseException e) {
-            baoLoiDatPhong(req, resp, "Ngày đến không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+            baoLoiDatPhong(req, resp, k, "Ngày đến không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
         }
         if (den.isBefore(LocalDate.now())) {
-            baoLoiDatPhong(req, resp, "Ngày đến không được trước hôm nay", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+            baoLoiDatPhong(req, resp, k, "Ngày đến không được trước hôm nay", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
         }
 
@@ -132,16 +130,16 @@ public class CustomerBookingServlet extends HttpServlet {
         try {
             di = LocalDate.parse(ngayDiNhap);
         } catch (DateTimeParseException e) {
-            baoLoiDatPhong(req, resp, "Ngày đi không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+            baoLoiDatPhong(req, resp, k, "Ngày đi không hợp lệ", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
         }
         if (!di.isAfter(den)) {
-            baoLoiDatPhong(req, resp, "Ngày đi phải sau ngày đến (tối thiểu 1 đêm)", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+            baoLoiDatPhong(req, resp, k, "Ngày đi phải sau ngày đến (tối thiểu 1 đêm)", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
         }
 
         if (bookingDao.demDonChoXacNhan(k.getId()) >= 3) {
-            baoLoiDatPhong(req, resp,
+            baoLoiDatPhong(req, resp, k,
                     "Bạn đang có tối đa 3 đơn chờ xác nhận, vui lòng chờ lễ tân xử lý hoặc hủy bớt",
                     dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
@@ -151,7 +149,7 @@ public class CustomerBookingServlet extends HttpServlet {
         LocalDateTime diLuc = di.atTime(GioQuyDinh.GIO_TRA, 0);
         List<Room> dsPhongTrong = roomDao.timPhongTrong(denLuc, diLuc, loaiPhongId);
         if (dsPhongTrong.isEmpty()) {
-            baoLoiDatPhong(req, resp,
+            baoLoiDatPhong(req, resp, k,
                     "Không còn phòng trống loại này trong khoảng ngày đã chọn",
                     dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
             return;
@@ -171,7 +169,7 @@ public class CustomerBookingServlet extends HttpServlet {
             }
         }
 
-        baoLoiDatPhong(req, resp, "Phòng vừa có người đặt, vui lòng thử lại", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
+        baoLoiDatPhong(req, resp, k, "Phòng vừa có người đặt, vui lòng thử lại", dsLoaiPhong, loaiPhongId, ngayDenNhap, ngayDiNhap);
     }
 
     private List<RoomType> layDsLoaiPhongQuaDem() throws SQLException {
@@ -192,15 +190,16 @@ public class CustomerBookingServlet extends HttpServlet {
         return false;
     }
 
-    private void baoLoiDatPhong(HttpServletRequest req, HttpServletResponse resp, String loi,
+    private void baoLoiDatPhong(HttpServletRequest req, HttpServletResponse resp, Customer k, String loi,
             List<RoomType> dsLoaiPhong, int loaiChon, String ngayDenNhap, String ngayDiNhap)
-            throws ServletException, IOException {
+            throws SQLException, ServletException, IOException {
         req.setAttribute("loi", loi);
         req.setAttribute("ngayDenNhap", ngayDenNhap);
         req.setAttribute("ngayDiNhap", ngayDiNhap);
         req.setAttribute("loaiChon", loaiChon);
         req.setAttribute("dsLoaiPhong", dsLoaiPhong);
-        req.getRequestDispatcher("/WEB-INF/views/khachhang/datphong-khach-form.jsp").forward(req, resp);
+        req.setAttribute("dsDatPhong", bookingDao.timTheoKhach(k.getId()));
+        req.getRequestDispatcher("/WEB-INF/views/khachhang/donkhach.jsp").forward(req, resp);
     }
 
     private void hienDanhSach(HttpServletRequest req, HttpServletResponse resp, User user)
@@ -212,6 +211,7 @@ public class CustomerBookingServlet extends HttpServlet {
         } else {
             req.setAttribute("dsDatPhong", bookingDao.timTheoKhach(k.getId()));
         }
+        req.setAttribute("dsLoaiPhong", layDsLoaiPhongQuaDem());
         req.getRequestDispatcher("/WEB-INF/views/khachhang/donkhach.jsp").forward(req, resp);
     }
 

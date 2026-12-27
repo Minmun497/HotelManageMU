@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ page import="com.mycompany.hotelmumanage.model.User" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard - YOU'LL NEVER WALK ALONE HOTEL</title>
-    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css?v=2">
+    <link rel="stylesheet" href="<%= ctx %>/static/css/style.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -28,22 +28,22 @@
             <div class="user">
                 <div class="user-pill">
                     <span class="user-avatar"><%= chuDau %></span>
-                    <span><%= tenHienThi %> &bull; Quản lý</span>
+                    <span><c:out value="${sessionScope.user.tenDangNhap}"/> &bull; Quản lý</span>
                 </div>
                 <a href="<%= ctx %>/logout" class="btn">Đăng xuất</a>
             </div>
         </div>
 
         <div class="content">
-            <div class="panel" style="padding: 20px 28px;">
+            <div class="panel" style="padding: 20px 26px;">
                 <div class="toolbar" style="margin-bottom: 0;">
                     <div>
                         <div class="pretitle">Tổng quan vận hành</div>
                         <h3 style="margin-bottom: 0;">Ngày <c:out value="${homNay}"/></h3>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <a href="<%= prefix %>/sodophong" class="btn-outline">Mở sơ đồ phòng</a>
-                        <a href="<%= prefix %>/baocao" class="btn">Xem báo cáo</a>
+                        <a href="<%= prefix %>/sodophong" class="btn-outline-ynwa">Mở sơ đồ phòng</a>
+                        <a href="<%= prefix %>/baocao" class="btn-primary-ynwa">Xem báo cáo</a>
                     </div>
                 </div>
             </div>

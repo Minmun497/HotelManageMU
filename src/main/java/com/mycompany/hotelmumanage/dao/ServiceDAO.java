@@ -28,6 +28,17 @@ public class ServiceDAO {
         return ds;
     }
 
+    public List<Service> layDangBan() throws SQLException {
+        List<Service> ds = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                 "SELECT * FROM dich_vu WHERE dang_ban = 1 ORDER BY loai, id");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) ds.add(doc(rs));
+        }
+        return ds;
+    }
+
     public Service layTheoId(int id) throws SQLException {
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement("SELECT * FROM dich_vu WHERE id = ?")) {
@@ -70,16 +81,16 @@ public class ServiceDAO {
             ps.executeUpdate();
         }
     }
-    
-    // Dịch vụ phòng đang bán, để khách/nhân viên chọn khi gọi dịch vụ
+
+    // Dịch vụ phòng đang bán (giữ lại nếu chỗ khác còn gọi)
     public List<Service> layDichVuPhong() throws SQLException {
-    List<Service> ds = new ArrayList<>();
-    try (Connection c = DBConnection.getConnection();
-         PreparedStatement ps = c.prepareStatement(
-             "SELECT * FROM dich_vu WHERE loai = 'PHONG' AND dang_ban = 1 ORDER BY id");
-         ResultSet rs = ps.executeQuery()) {
-        while (rs.next()) ds.add(doc(rs));
-    }
-    return ds;
+        List<Service> ds = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                 "SELECT * FROM dich_vu WHERE loai = 'PHONG' AND dang_ban = 1 ORDER BY id");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) ds.add(doc(rs));
+        }
+        return ds;
     }
 }
