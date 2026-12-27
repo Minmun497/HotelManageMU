@@ -152,8 +152,12 @@ public class CheckInOutServlet extends HttpServlet {
                     req.getSession().setAttribute("flashHoaDonDpId", id);
                 }
             } else if ("huy".equals(action)) {
-                huyDon(id);
-                req.getSession().setAttribute("flashOk", "Đã hủy đơn đặt phòng #" + id + ".");
+                if (bookingDao.doiTrangThai(id, "HUY", "DA_XAC_NHAN")) {
+                    req.getSession().setAttribute("flashOk", "Đã hủy đơn đặt phòng #" + id + ".");
+                } else {
+                    req.getSession().setAttribute("flashLoi",
+                            "Không hủy được: đơn không tồn tại hoặc không còn ở trạng thái Đã xác nhận.");
+                }
             } else {
                 resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
                 return;
@@ -225,8 +229,8 @@ public class CheckInOutServlet extends HttpServlet {
     private List<DonInfo> layDanhSachDangO(String kw) throws SQLException {
         String sql = "SELECT d.id, d.ngay_den, d.ngay_di, "
                 + "k.ho_ten, k.sdt, p.so_phong, "
-                + "COALESCE((SELECT SUM(s.so_luong * dv.don_gia) FROM dich_vu_su_dung s "
-                + "JOIN dich_vu dv ON s.dich_vu_id = dv.id WHERE s.dat_phong_id = d.id), 0) AS tien_dv "
+                + "COALESCE((SELECT SUM(s.so_luong * s.don_gia) FROM dich_vu_su_dung s "
+                + "WHERE s.dat_phong_id = d.id), 0) AS tien_dv "
                 + "FROM dat_phong d "
                 + "JOIN khach_hang k ON d.khach_hang_id = k.id "
                 + "JOIN phong p ON d.phong_id = p.id "
@@ -280,15 +284,6 @@ public class CheckInOutServlet extends HttpServlet {
                 return rs.getInt(1);
             }
             return 0;
-        }
-    }
-
-    private void huyDon(int datPhongId) throws SQLException {
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     "UPDATE dat_phong SET trang_thai = 'HUY' WHERE id = ? AND trang_thai = 'DA_XAC_NHAN'")) {
-            ps.setInt(1, datPhongId);
-            ps.executeUpdate();
         }
     }
 
