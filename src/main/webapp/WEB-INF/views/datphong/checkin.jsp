@@ -277,7 +277,7 @@
                                         </c:choose>
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        <a href="${ctx}/letan/goidichvu?datPhongId=${b.id}" class="btn-outline">+ Dịch vụ</a>
+                                        <a href="${prefix}/goidichvu?datPhongId=${b.id}" class="btn-outline">+ Dịch vụ</a>
                                         <form action="${base}" method="post" style="display:inline; margin-left: 4px;"
                                               data-so-phong="<c:out value='${b.soPhong}'/>"
                                               onsubmit="return confirm('Xác nhận Check-out phòng ' + this.dataset.soPhong + ' và lập hoá đơn thanh toán?')">
