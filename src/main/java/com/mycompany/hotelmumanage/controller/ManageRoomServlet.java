@@ -111,6 +111,9 @@ public class ManageRoomServlet extends HttpServlet {
                     }
                 }
             } else if ("luu".equals(action)) {
+                boolean veSoDo = "sodophong".equals(req.getParameter("redirect"));
+                String soDoUrl = req.getContextPath() + "/quanly/sodophong";
+
                 Room r = new Room();
                 String soPhongRaw = req.getParameter("soPhong");
                 r.setSoPhong(soPhongRaw == null ? "" : soPhongRaw.trim());
@@ -120,7 +123,12 @@ public class ManageRoomServlet extends HttpServlet {
                 String tangStr = (tangRaw == null) ? "" : tangRaw.trim();
                 if (!tangStr.isEmpty()) {
                     try {
-                        r.setTang(Integer.valueOf(tangStr));
+                        int tangVal = Integer.parseInt(tangStr);
+                        if (tangVal < 0) {
+                            loi = "Tầng không được là số âm";
+                        } else {
+                            r.setTang(Integer.valueOf(tangVal));
+                        }
                     } catch (NumberFormatException e) {
                         loi = "Tầng phải là số";
                     }
@@ -130,7 +138,7 @@ public class ManageRoomServlet extends HttpServlet {
                 try {
                     r.setLoaiPhongId(Integer.parseInt(loaiStr == null ? "" : loaiStr.trim()));
                 } catch (NumberFormatException e) {
-                    if (loi == null) loi = "Tầng phải là số và phải chọn loại phòng";
+                    if (loi == null) loi = "Vui lòng chọn loại phòng";
                 }
 
                 String idStr = req.getParameter("id");
@@ -155,13 +163,35 @@ public class ManageRoomServlet extends HttpServlet {
                     if (loi == null) {
                         if (r.getSoPhong().isEmpty()) loi = "Số phòng không được để trống";
                         else if (r.getLoaiPhongId() <= 0) loi = "Vui lòng chọn loại phòng";
-                        else if (dao.tonTaiSoPhong(r.getSoPhong(), 0)) loi = "Số phòng đã tồn tại";
+                        else if (dao.tonTaiSoPhong(r.getSoPhong(), 0)) loi = "Số phòng " + r.getSoPhong() + " đã tồn tại";
                     }
                     if (loi != null) {
+                        if (veSoDo) {
+                            chuyenVeSoDoLoi(req, resp, soDoUrl, loi, r.getSoPhong(), tangStr, r.getLoaiPhongId());
+                            return;
+                        }
                         chuyenVeForm(req, resp, loi, r, tangRaw, null);
                         return;
                     }
-                    dao.them(r);
+                    try {
+                        dao.them(r);
+                    } catch (SQLIntegrityConstraintViolationException e) {
+                        String loiTrung = "Số phòng " + r.getSoPhong() + " đã tồn tại";
+                        if (veSoDo) {
+                            chuyenVeSoDoLoi(req, resp, soDoUrl, loiTrung, r.getSoPhong(), tangStr, r.getLoaiPhongId());
+                            return;
+                        }
+                        chuyenVeForm(req, resp, loiTrung, r, tangRaw, null);
+                        return;
+                    }
+                    if (veSoDo) {
+                        HttpSession session = req.getSession();
+                        String moTaTang = (r.getTang() != null) ? (" (Tầng " + r.getTang() + ")") : "";
+                        session.setAttribute("flashOk", "Đã thêm phòng " + r.getSoPhong() + moTaTang + " thành công!");
+                        session.setAttribute("flashPhongMoi", r.getSoPhong());
+                        resp.sendRedirect(soDoUrl);
+                        return;
+                    }
                 } else {
                     Room hienTai = dao.layTheoId(r.getId());
                     if (hienTai == null) {
@@ -287,5 +317,21 @@ public class ManageRoomServlet extends HttpServlet {
             req.setAttribute("trangThaiChon", trangThaiChon);
         }
         hienForm(req, resp);
+    }
+
+    private void chuyenVeSoDoLoi(HttpServletRequest req, HttpServletResponse resp, String soDoUrl,
+                                 String loi, String soPhong, String tangNhap, int loaiPhongId)
+            throws IOException {
+        HttpSession session = req.getSession();
+        session.setAttribute("flashLoi", loi);
+        session.setAttribute("flashMoModal", Boolean.TRUE);
+        session.setAttribute("flashSoPhong", soPhong == null ? "" : soPhong);
+        session.setAttribute("flashTang", tangNhap == null ? "" : tangNhap);
+        session.setAttribute("flashLoaiPhongId", loaiPhongId);
+        String tenTang = req.getParameter("tenTang");
+        if (tenTang != null && !tenTang.trim().isEmpty()) {
+            session.setAttribute("flashTenTang", tenTang.trim());
+        }
+        resp.sendRedirect(soDoUrl);
     }
 }

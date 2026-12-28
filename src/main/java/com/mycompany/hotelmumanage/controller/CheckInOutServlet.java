@@ -127,6 +127,9 @@ public class CheckInOutServlet extends HttpServlet {
         }
 
         String base = req.getContextPath() + req.getServletPath();
+        String rolePrefix = req.getServletPath().startsWith("/quanly") ? "/quanly" : "/letan";
+        String prefix = req.getContextPath() + rolePrefix;
+
         String action = req.getParameter("action");
         int id = soNguyen(req.getParameter("id"), 0);
 
@@ -148,7 +151,13 @@ public class CheckInOutServlet extends HttpServlet {
                 if (loi != null) {
                     req.getSession().setAttribute("flashLoi", loi);
                 } else {
-                    req.getSession().setAttribute("flashOk", "Check-out thành công đơn #" + id + "! Phòng đã chuyển sang trạng thái Đang dọn dẹp.");
+                    boolean kiemTraThietBi = "1".equals(req.getParameter("kiemTraThietBi"));
+                    if (kiemTraThietBi) {
+                        resp.sendRedirect(prefix + "/kiemke?datPhongId=" + id + "&fromCheckout=1");
+                        return;
+                    }
+                    req.getSession().setAttribute("flashOk",
+                            "Check-out thành công đơn #" + id + "! Phòng đã chuyển sang trạng thái Đang dọn dẹp.");
                     req.getSession().setAttribute("flashHoaDonDpId", id);
                 }
             } else if ("huy".equals(action)) {

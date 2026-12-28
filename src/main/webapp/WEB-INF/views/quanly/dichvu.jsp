@@ -164,6 +164,37 @@
             text-decoration: none;
         }
 
+        .btn-danger-solid-ynwa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 18px;
+            margin-left: 0;
+            border-radius: 10px;
+            border: none;
+            background: #C8281D;
+            color: #FFFFFF;
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(200, 40, 29, 0.24);
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+        .btn-danger-solid-ynwa:hover:not(:disabled) {
+            background: #A51D14;
+            transform: translateY(-1px);
+        }
+        .btn-danger-solid-ynwa:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
         .btn-row,
         a.btn-row,
         a.btn-row:link,
@@ -175,26 +206,231 @@
             font-size: 12.5px;
         }
 
-        /* Alert */
-        .alert-box--error {
-            padding: 12px 16px;
+        /* Alert nâng cấp */
+        @keyframes ynwaSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ynwa-alert {
+            box-sizing: border-box;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 16px;
             margin-bottom: 18px;
             border-radius: 12px;
             font-size: 13.5px;
-            font-weight: 500;
-            background: var(--err-bg, #FCEAEA);
-            color: var(--err-text, #B91C1C);
-            border: 1px solid var(--err-border, #F5B5B5);
+            line-height: 1.45;
+            box-shadow: 0 4px 14px rgba(22, 16, 12, 0.06);
+            animation: ynwaSlideIn 0.22s ease-out;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
+        .ynwa-alert.is-closing {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        .alert-box--error {
+            background: #FFF6F5;
+            color: #912018;
+            border: 1px solid #F3C4BF;
+            border-left: 4px solid #D92D20;
+        }
+        .alert-box--success {
+            background: #F2FBF5;
+            color: #166534;
+            border: 1px solid #BCE5CA;
+            border-left: 4px solid #16A34A;
+        }
+        .ynwa-alert__icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .alert-box--error .ynwa-alert__icon {
+            background: #FEE4E2;
+            color: #D92D20;
+        }
+        .alert-box--success .ynwa-alert__icon {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+        .ynwa-alert__body {
+            flex: 1;
+            min-width: 0;
+        }
+        .ynwa-alert__title {
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+        }
+        .ynwa-alert__text {
+            font-weight: 500;
+            opacity: 0.94;
+        }
+        .ynwa-alert__close {
+            border: none;
+            background: transparent;
+            color: currentColor;
+            opacity: 0.58;
+            font-size: 19px;
+            line-height: 1;
+            padding: 3px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 0.15s ease, background 0.15s ease;
+        }
+        .ynwa-alert__close:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
         .inline-form-error {
             padding: 10px 14px;
             margin-bottom: 14px;
             border-radius: 10px;
             font-size: 13px;
             font-weight: 600;
-            background: #FCEAEA;
-            color: #B91C1C;
-            border: 1px solid #F5B5B5;
+            background: #FFF6F5;
+            color: #912018;
+            border: 1px solid #F3C4BF;
+            border-left: 4px solid #D92D20;
+        }
+
+        /* Modal xác nhận xóa (không dùng backdrop-filter để tối ưu FPS) */
+        .ynwa-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(24, 18, 13, 0.56);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .ynwa-modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ynwa-modal {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 468px;
+            background: #FFFFFF;
+            border: 1px solid var(--sand-200, #EADBCB);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 22px 48px rgba(18, 12, 8, 0.28);
+            transform: translateY(10px) scale(0.97);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ynwa-modal-backdrop.is-open .ynwa-modal {
+            transform: translateY(0) scale(1);
+        }
+        .ynwa-modal__head {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 20px 22px 12px;
+        }
+        .ynwa-modal__icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #FEE4E2;
+            color: #C8281D;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ynwa-modal__titles {
+            flex: 1;
+            min-width: 0;
+        }
+        .ynwa-modal__titles h4 {
+            margin: 0 0 3px;
+            font-family: var(--font-2, "Manrope", "Inter", sans-serif);
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--espresso-900, #1F1712);
+        }
+        .ynwa-modal__titles p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-muted, #76695E);
+        }
+        .ynwa-modal__close {
+            border: none;
+            background: transparent;
+            color: var(--text-muted, #76695E);
+            font-size: 20px;
+            line-height: 1;
+            padding: 4px 7px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .ynwa-modal__close:hover {
+            background: var(--sand-100, #F4EDE4);
+            color: var(--espresso-900, #1F1712);
+        }
+        .ynwa-modal__body {
+            padding: 4px 22px 18px;
+        }
+        .ynwa-modal__target {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border-radius: 11px;
+            background: var(--sand-50, #FAF7F2);
+            border: 1px solid var(--sand-200, #EADBCB);
+        }
+        .ynwa-modal__target-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--espresso-900, #1F1712);
+            word-break: break-word;
+        }
+        .ynwa-modal__target-meta {
+            font-size: 12.5px;
+            color: var(--text-muted, #76695E);
+            margin-top: 2px;
+        }
+        .ynwa-modal__note {
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #FFF6F5;
+            color: #912018;
+            border: 1px solid #F3C4BF;
+        }
+        .ynwa-modal__note--warn {
+            background: var(--warn-bg, #FEF5DC);
+            color: var(--warn-text, #92400E);
+            border-color: #F6DFA0;
+        }
+        .ynwa-modal__foot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 14px 22px 18px;
+            background: #FCFAF7;
+            border-top: 1px solid var(--border-hairline, rgba(31, 23, 18, 0.08));
         }
 
         /* Hero */
@@ -500,6 +736,13 @@
             .filter-group select {
                 width: 100%;
             }
+            .ynwa-modal__foot {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+            .ynwa-modal__foot button {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -522,7 +765,30 @@
 
         <div class="content">
             <c:if test="${not empty loi}">
-                <div class="alert-box--error"><c:out value="${loi}"/></div>
+                <div id="hopCanhBaoLoi" class="ynwa-alert alert-box--error" role="alert">
+                    <span class="ynwa-alert__icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                    <div class="ynwa-alert__body">
+                        <div class="ynwa-alert__title">Không thể thực hiện thao tác</div>
+                        <div class="ynwa-alert__text"><c:out value="${loi}"/></div>
+                    </div>
+                    <button type="button" class="ynwa-alert__close" aria-label="Đóng thông báo" onclick="dongCanhBao('hopCanhBaoLoi')">&times;</button>
+                </div>
+            </c:if>
+
+            <c:set var="msgOk" value="${not empty thongBao ? thongBao : thanhCong}"/>
+            <c:if test="${not empty msgOk}">
+                <div id="hopCanhBaoOk" class="ynwa-alert alert-box--success" role="status">
+                    <span class="ynwa-alert__icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div class="ynwa-alert__body">
+                        <div class="ynwa-alert__title">Thành công</div>
+                        <div class="ynwa-alert__text"><c:out value="${msgOk}"/></div>
+                    </div>
+                    <button type="button" class="ynwa-alert__close" aria-label="Đóng thông báo" onclick="dongCanhBao('hopCanhBaoOk')">&times;</button>
+                </div>
             </c:if>
 
             <div class="panel dash-hero">
@@ -713,7 +979,7 @@
                                                             </c:otherwise>
                                                         </c:choose>
                                                     <% } else { %>
-                                                        <button type="button" class="btn-outline-ynwa btn-row"
+                                                        <button type="button" class="btn-outline-ynwa btn-row js-btn-sua-dv"
                                                                 data-id="${s.id}"
                                                                 data-ten="<c:out value='${s.tenDichVu}'/>"
                                                                 data-loai="${s.loai}"
@@ -722,12 +988,19 @@
                                                                 onclick="moFormSuaDV(this)">
                                                             Sửa
                                                         </button>
-                                                        <form action="<%= prefix %>/dichvu" method="post" style="display:inline"
-                                                              onsubmit="return confirm('Xóa dịch vụ này?')">
+                                                        <form action="<%= prefix %>/dichvu" method="post" style="display:inline">
                                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                             <input type="hidden" name="action" value="xoa">
                                                             <input type="hidden" name="id" value="${s.id}">
-                                                            <button type="submit" class="btn-danger-ynwa btn-row">Xóa</button>
+                                                            <button type="button" class="btn-danger-ynwa btn-row"
+                                                                    data-id="${s.id}"
+                                                                    data-ten="<c:out value='${s.tenDichVu}'/>"
+                                                                    data-loai="${s.loai}"
+                                                                    data-gia="<c:if test='${s.donGia != null}'><fmt:formatNumber value='${s.donGia}' pattern='#,##0'/> đ</c:if>"
+                                                                    data-dangban="${s.dangBan}"
+                                                                    onclick="moModalXoaDV(this)">
+                                                                Xóa
+                                                            </button>
                                                         </form>
                                                     <% } %>
                                                 </div>
@@ -748,9 +1021,69 @@
 
 </div>
 
+<% if (quanLy) { %>
+<div id="modalXoaDV" class="ynwa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalXoaTitle" aria-hidden="true">
+    <div class="ynwa-modal">
+        <div class="ynwa-modal__head">
+            <span class="ynwa-modal__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </span>
+            <div class="ynwa-modal__titles">
+                <h4 id="modalXoaTitle">Xác nhận xóa dịch vụ</h4>
+                <p>Kiểm tra kỹ thông tin trước khi tiếp tục.</p>
+            </div>
+            <button type="button" class="ynwa-modal__close" aria-label="Đóng" onclick="dongModalXoaDV()">&times;</button>
+        </div>
+
+        <div class="ynwa-modal__body">
+            <div class="ynwa-modal__target">
+                <div>
+                    <div class="ynwa-modal__target-name" id="modalXoaTen">-</div>
+                    <div class="ynwa-modal__target-meta" id="modalXoaMeta">-</div>
+                </div>
+                <span id="modalXoaBadge" class="badge badge-out">Ngừng bán</span>
+            </div>
+            <div id="modalXoaGhiChu" class="ynwa-modal__note">
+                Dịch vụ sẽ được gỡ khỏi danh sách quản lý. Lịch sử hoá đơn cũ vẫn được giữ nguyên.
+            </div>
+        </div>
+
+        <div class="ynwa-modal__foot">
+            <button type="button" id="btnSuaTuModalDV" class="btn-outline-ynwa" style="display:none;" onclick="chuyenSangSuaTuModal()">Sửa trạng thái</button>
+            <button type="button" id="btnHuyXoaDV" class="btn-outline-ynwa" onclick="dongModalXoaDV()">Hủy</button>
+            <button type="button" id="btnXacNhanXoaDV" class="btn-danger-solid-ynwa" onclick="xacNhanXoaDV()">Xác nhận xóa</button>
+        </div>
+    </div>
+</div>
+<% } %>
+
 <script>
+    function dongCanhBao(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('is-closing');
+        setTimeout(function () { el.style.display = 'none'; }, 200);
+    }
+
+    (function () {
+        var okBanner = document.getElementById('hopCanhBaoOk');
+        if (okBanner) {
+            setTimeout(function () { dongCanhBao('hopCanhBaoOk'); }, 5000);
+        }
+    })();
+
     <% if (quanLy) { %>
     var GIA_TOI_DA_STR = '10000000000';
+    var LOAI_DV_LABEL = {
+        PHONG: 'Dịch vụ phòng',
+        SPA: 'Spa',
+        PHONG_HOP: 'Phòng họp',
+        DUA_DON: 'Đưa đón'
+    };
+
+    var formCanXoaDV = null;
+    var nutMoModalXoa = null;
+    var nutSuaTuModal = null;
 
     function xoaLoiFormDV() {
         var hopLoi = document.getElementById('loiFormDV');
@@ -866,6 +1199,92 @@
         xoaLoiFormDV();
         document.getElementById('khungFormDichVu').style.display = 'none';
     }
+
+    function moModalXoaDV(btn) {
+        nutMoModalXoa = btn;
+        formCanXoaDV = btn.closest('form');
+        var dong = btn.closest('tr');
+        nutSuaTuModal = dong ? dong.querySelector('.js-btn-sua-dv') : null;
+
+        var id = btn.dataset.id || '';
+        var ten = btn.dataset.ten || '';
+        var loai = btn.dataset.loai || '';
+        var tenLoai = LOAI_DV_LABEL[loai] || loai;
+        var gia = btn.dataset.gia || '-';
+        var dangBan = btn.dataset.dangban === 'true';
+
+        document.getElementById('modalXoaTen').textContent = ten;
+        document.getElementById('modalXoaMeta').textContent =
+            'Mã #' + id + (tenLoai ? ' • ' + tenLoai : '') + ' • ' + gia;
+
+        var badge = document.getElementById('modalXoaBadge');
+        var note = document.getElementById('modalXoaGhiChu');
+        var btnSua = document.getElementById('btnSuaTuModalDV');
+
+        if (dangBan) {
+            badge.className = 'badge badge-ok';
+            badge.textContent = 'Đang bán';
+            note.className = 'ynwa-modal__note ynwa-modal__note--warn';
+            note.textContent = 'Dịch vụ đang bật "Đang bán". Nếu đã từng phát sinh sử dụng, hãy bấm "Sửa trạng thái" để bỏ tick "Đang bán" trước khi xóa.';
+            if (btnSua) btnSua.style.display = nutSuaTuModal ? '' : 'none';
+        } else {
+            badge.className = 'badge badge-out';
+            badge.textContent = 'Ngừng bán';
+            note.className = 'ynwa-modal__note';
+            note.textContent = 'Dịch vụ đang ở trạng thái Ngừng bán. Xác nhận sẽ gỡ dịch vụ này khỏi danh sách quản lý (lịch sử hoá đơn cũ vẫn giữ nguyên).';
+            if (btnSua) btnSua.style.display = 'none';
+        }
+
+        var btnOk = document.getElementById('btnXacNhanXoaDV');
+        btnOk.disabled = false;
+        btnOk.textContent = 'Xác nhận xóa';
+
+        var modal = document.getElementById('modalXoaDV');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.getElementById('btnHuyXoaDV').focus();
+    }
+
+    function dongModalXoaDV(khongTraFocus) {
+        var modal = document.getElementById('modalXoaDV');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        var nutCu = nutMoModalXoa;
+        formCanXoaDV = null;
+        nutMoModalXoa = null;
+        nutSuaTuModal = null;
+        if (!khongTraFocus && nutCu) {
+            nutCu.focus();
+        }
+    }
+
+    function chuyenSangSuaTuModal() {
+        var btnSuaRow = nutSuaTuModal;
+        dongModalXoaDV(true);
+        if (btnSuaRow) {
+            moFormSuaDV(btnSuaRow);
+        }
+    }
+
+    function xacNhanXoaDV() {
+        if (!formCanXoaDV) return;
+        var btnOk = document.getElementById('btnXacNhanXoaDV');
+        btnOk.disabled = true;
+        btnOk.textContent = 'Đang xóa...';
+        formCanXoaDV.submit();
+    }
+
+    document.getElementById('modalXoaDV').addEventListener('click', function (e) {
+        if (e.target === this) dongModalXoaDV();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        var modal = document.getElementById('modalXoaDV');
+        if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+            dongModalXoaDV();
+        }
+    });
     <% } %>
 
     function locDichVu() {

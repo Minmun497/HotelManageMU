@@ -6,8 +6,10 @@
     User currentUser = (User) session.getAttribute("user");
     boolean quanLy = currentUser != null && "QUAN_LY".equals(currentUser.getVaiTro());
     String ctx = request.getContextPath();
-    String prefix = ctx + (quanLy ? "/quanly" : "/letan");
+    String rolePath = quanLy ? "/quanly" : "/letan";
+    String prefix = ctx + rolePath;
     String baseUrl = prefix + "/phong";
+    String baseRelUrl = rolePath + "/phong";
 
     String tenHienThi = (currentUser != null && currentUser.getTenDangNhap() != null)
             ? currentUser.getTenDangNhap() : "";
@@ -871,7 +873,7 @@
                     <div class="pagination">
                         <c:choose>
                             <c:when test="${trang > 1}">
-                                <c:url var="prevUrl" value="<%= baseUrl %>">
+                                <c:url var="prevUrl" value="<%= baseRelUrl %>">
                                     <c:param name="tuKhoa" value="${tuKhoa}"/>
                                     <c:param name="loaiPhongId" value="${loaiPhongId}"/>
                                     <c:param name="trangThai" value="${trangThai}"/>
@@ -885,7 +887,7 @@
                         </c:choose>
 
                         <c:forEach begin="1" end="${tongTrang}" var="i">
-                            <c:url var="pageUrl" value="<%= baseUrl %>">
+                            <c:url var="pageUrl" value="<%= baseRelUrl %>">
                                 <c:param name="tuKhoa" value="${tuKhoa}"/>
                                 <c:param name="loaiPhongId" value="${loaiPhongId}"/>
                                 <c:param name="trangThai" value="${trangThai}"/>
@@ -896,7 +898,7 @@
 
                         <c:choose>
                             <c:when test="${trang < tongTrang}">
-                                <c:url var="nextUrl" value="<%= baseUrl %>">
+                                <c:url var="nextUrl" value="<%= baseRelUrl %>">
                                     <c:param name="tuKhoa" value="${tuKhoa}"/>
                                     <c:param name="loaiPhongId" value="${loaiPhongId}"/>
                                     <c:param name="trangThai" value="${trangThai}"/>

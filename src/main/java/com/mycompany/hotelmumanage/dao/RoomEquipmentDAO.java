@@ -14,7 +14,9 @@ public class RoomEquipmentDAO {
 
     // JOIN với thiet_bi để có tên và loại thiết bị
     private static final String SELECT_JOIN =
-    "SELECT pt.*, t.ten_thiet_bi, t.loai FROM phong_thiet_bi pt JOIN thiet_bi t ON pt.thiet_bi_id = t.id ";
+        "SELECT pt.*, t.ten_thiet_bi, t.loai, t.don_gia AS gia_den_bu "
+        + "FROM phong_thiet_bi pt JOIN thiet_bi t ON pt.thiet_bi_id = t.id ";
+
 
     private RoomEquipment doc(ResultSet rs) throws SQLException {
         RoomEquipment r = new RoomEquipment();
@@ -26,6 +28,8 @@ public class RoomEquipmentDAO {
         r.setGhiChu(rs.getString("ghi_chu"));
         r.setTenThietBi(rs.getString("ten_thiet_bi"));
         r.setLoai(rs.getString("loai"));
+        r.setGiaDenBu(rs.getLong("gia_den_bu"));
+
         return r;
     }
 

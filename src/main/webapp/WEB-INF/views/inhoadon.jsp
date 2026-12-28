@@ -85,10 +85,32 @@
             </c:otherwise>
         </c:choose>
 
+        <c:if test="${not empty dsDenBu}">
+            <h4>Phí đền bù thiết bị</h4>
+            <table>
+                <tr><th>Thiết bị</th><th>SL</th><th>Mức độ</th><th>Bên chịu</th><th class="so">Đơn giá</th><th class="so">Khách trả</th><th>Ghi chú</th></tr>
+                <c:forEach var="cp" items="${dsDenBu}">
+                    <tr>
+                        <td><c:out value="${cp.tenThietBi}"/></td>
+                        <td>${cp.soLuong}</td>
+                        <td>${cp.tinhTrangLabel}</td>
+                        <td>${cp.nguoiChiuLabel}</td>
+                        <td class="so"><fmt:formatNumber value="${cp.donGia}" pattern="#,##0"/> đ</td>
+                        <td class="so"><fmt:formatNumber value="${cp.thanhTien}" pattern="#,##0"/> đ</td>
+                        <td><c:out value="${empty cp.ghiChu ? '-' : cp.ghiChu}"/></td>
+                    </tr>
+                </c:forEach>
+                <tr><td colspan="5"><b>Cộng phí đền bù (Khách chịu)</b></td><td class="so"><b><fmt:formatNumber value="${phiDenBu}" pattern="#,##0"/> đ</b></td><td></td></tr>
+            </table>
+        </c:if>
+
         <h4>Tổng kết</h4>
         <table>
             <tr><td>Tiền phòng</td><td class="so"><fmt:formatNumber value="${tienPhong}" pattern="#,##0"/> đ</td></tr>
             <tr><td>Tiền dịch vụ</td><td class="so"><fmt:formatNumber value="${tienDichVu}" pattern="#,##0"/> đ</td></tr>
+            <c:if test="${phiDenBu > 0}">
+                <tr><td>Phí đền bù thiết bị</td><td class="so"><fmt:formatNumber value="${phiDenBu}" pattern="#,##0"/> đ</td></tr>
+            </c:if>
             <tr><td><b>Tổng cộng</b></td><td class="so"><b><fmt:formatNumber value="${tong}" pattern="#,##0"/> đ</b></td></tr>
             <tr><td>Giảm giá</td><td class="so">- <fmt:formatNumber value="${hoaDon.giamGia}" pattern="#,##0"/> đ</td></tr>
             <tr><td>Tiền cọc đã nhận</td><td class="so">- <fmt:formatNumber value="${booking.tienCoc}" pattern="#,##0"/> đ</td></tr>

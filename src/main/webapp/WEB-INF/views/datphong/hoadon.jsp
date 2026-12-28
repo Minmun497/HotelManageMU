@@ -431,8 +431,16 @@
             color: var(--ok-text, #166534);
             font-weight: 600;
         }
+        .sub-meta--bad {
+            color: var(--err-text, #B91C1C);
+            font-weight: 600;
+        }
         .discount-col {
             color: #B45309;
+        }
+        .denbu-col {
+            color: var(--err-text, #B91C1C);
+            font-weight: 600;
         }
         .due-col {
             font-weight: 800;
@@ -471,8 +479,10 @@
         }
         .badge-ok { background: var(--ok-bg, #E6F6EC); color: var(--ok-text, #166534); }
         .badge-wait { background: var(--warn-bg, #FEF5DC); color: var(--warn-text, #92400E); }
+        .badge-bad { background: var(--err-bg, #FCEAEA); color: var(--err-text, #B91C1C); }
         .badge-ok::before,
-        .badge-wait::before {
+        .badge-wait::before,
+        .badge-bad::before {
             content: "";
             width: 6px;
             height: 6px;
@@ -1154,7 +1164,12 @@
                                                         </c:if>
                                                     </td>
                                                     <td><span class="room-code"><c:out value="${h.soPhong}"/></span></td>
-                                                    <td class="num-col"><fmt:formatNumber value="${h.tongHienThi}" pattern="#,##0"/> đ</td>
+                                                    <td class="num-col">
+                                                        <fmt:formatNumber value="${h.tongHienThi}" pattern="#,##0"/> đ
+                                                        <c:if test="${h.tienDenBu > 0}">
+                                                            <span class="sub-meta sub-meta--bad">Gồm đền bù <fmt:formatNumber value="${h.tienDenBu}" pattern="#,##0"/> đ</span>
+                                                        </c:if>
+                                                    </td>
                                                     <td class="num-col discount-col"><fmt:formatNumber value="${h.giamGia}" pattern="#,##0"/> đ</td>
                                                     <td class="num-col"><fmt:formatNumber value="${h.tienCoc}" pattern="#,##0"/> đ</td>
                                                     <td class="num-col">
@@ -1350,6 +1365,58 @@
                         </c:choose>
                     </div>
 
+                    <!-- KIỂM KÊ & ĐỀN BÙ THIẾT BỊ -->
+                    <div class="panel">
+                        <div class="panel-head-row">
+                            <div class="head-title-wrap">
+                                <span class="head-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+                                </span>
+                                <div>
+                                    <h3>Kiểm kê &amp; đền bù thiết bị phòng <c:out value="${booking.soPhong}"/></h3>
+                                    <span class="sub-meta">Các khoản hư hỏng, mất mát thiết bị được cộng trực tiếp vào tổng tiền hoá đơn.</span>
+                                </div>
+                            </div>
+                            <a href="${kiemKeUrl}?datPhongId=${booking.id}" class="btn-outline-ynwa no-print">
+                                ${hoaDon.daThanhToan ? 'Xem kiểm kê' : 'Mở trang kiểm kê'} &rarr;
+                            </a>
+                        </div>
+                        <c:choose>
+                            <c:when test="${empty dsDenBu}">
+                                <p class="empty-soft">Không ghi nhận hư hỏng hoặc đền bù thiết bị cho đơn này.</p>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="table-responsive">
+                                    <table>
+    <thead>
+        <tr>
+            <th>Thiết bị</th>
+            <th class="num-col">SL</th>
+            <th class="num-col">Đơn giá</th>
+            <th class="num-col">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        <c:forEach var="db" items="${dsDenBu}">
+            <tr>
+                <td><strong><c:out value="${db.tenThietBi}"/></strong></td>
+                <td class="num-col">${db.soLuong}</td>
+                <td class="num-col"><fmt:formatNumber value="${db.donGia}" pattern="#,##0"/> đ</td>
+                <td class="num-col due-col"><fmt:formatNumber value="${db.thanhTien}" pattern="#,##0"/> đ</td>
+            </tr>
+        </c:forEach>
+        <tr class="total-row">
+            <td colspan="3">Cộng tiền đền bù</td>
+            <td class="num-col denbu-col"><fmt:formatNumber value="${tienDenBu}" pattern="#,##0"/> đ</td>
+        </tr>
+    </tbody>
+</table>
+
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+
                     <!-- TỔNG KẾT & THANH TOÁN -->
                     <div class="panel">
                         <div class="panel-head-row">
@@ -1372,6 +1439,10 @@
                                         <tr>
                                             <td>Dịch vụ</td>
                                             <td><fmt:formatNumber value="${tienDichVu}" pattern="#,##0"/> đ</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Đền bù thiết bị</td>
+                                            <td class="${tienDenBu > 0 ? 'denbu-col' : ''}"><fmt:formatNumber value="${tienDenBu}" pattern="#,##0"/> đ</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Tổng tiền</strong></td>

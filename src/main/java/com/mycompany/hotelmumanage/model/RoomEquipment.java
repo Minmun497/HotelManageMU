@@ -12,6 +12,8 @@ public class RoomEquipment {
     // Lấy thêm từ bảng thiet_bi (JOIN) để hiển thị, không lưu vào phong_thiet_bi
     private String tenThietBi;
     private String loai;
+    private long giaDenBu; // lấy từ thiet_bi.don_gia
+
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -29,4 +31,7 @@ public class RoomEquipment {
     public void setTenThietBi(String tenThietBi) { this.tenThietBi = tenThietBi; }
     public String getLoai() { return loai; }
     public void setLoai(String loai) { this.loai = loai; }
+    public long getGiaDenBu() { return giaDenBu; }
+    public void setGiaDenBu(long giaDenBu) { this.giaDenBu = giaDenBu; }
+
 }

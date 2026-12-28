@@ -1,9 +1,11 @@
 package com.mycompany.hotelmumanage.controller;
 
 import com.mycompany.hotelmumanage.dao.BookingDAO;
+import com.mycompany.hotelmumanage.dao.CompensationDAO;
 import com.mycompany.hotelmumanage.dao.InvoiceDAO;
 import com.mycompany.hotelmumanage.dao.ServiceUsageDAO;
 import com.mycompany.hotelmumanage.model.Booking;
+import com.mycompany.hotelmumanage.model.Compensation;
 import com.mycompany.hotelmumanage.model.Invoice;
 import com.mycompany.hotelmumanage.model.RoomStay;
 import com.mycompany.hotelmumanage.model.ServiceUsage;
@@ -21,6 +23,7 @@ import java.util.List;
 public class InvoiceServlet extends HttpServlet {
 
     private static final List<String> PHUONG_THUC = List.of("TIEN_MAT", "CHUYEN_KHOAN");
+    private static final CompensationDAO COMPENSATION_DAO = new CompensationDAO();
 
     private final BookingDAO bookingDao = new BookingDAO();
     private final InvoiceDAO invoiceDao = new InvoiceDAO();
@@ -33,6 +36,7 @@ public class InvoiceServlet extends HttpServlet {
             String base = req.getContextPath() + req.getServletPath();
             req.setAttribute("base", base);
             req.setAttribute("danhSachDatPhongUrl", danhSachDatPhongUrl(req));
+            req.setAttribute("kiemKeUrl", kiemKeUrl(req));
 
             int datPhongId = soNguyen(req.getParameter("datPhongId"), 0);
             if (datPhongId <= 0) {
@@ -61,6 +65,7 @@ public class InvoiceServlet extends HttpServlet {
             String base = req.getContextPath() + req.getServletPath();
             req.setAttribute("base", base);
             req.setAttribute("danhSachDatPhongUrl", danhSachDatPhongUrl(req));
+            req.setAttribute("kiemKeUrl", kiemKeUrl(req));
 
             int datPhongId = soNguyen(req.getParameter("datPhongId"), 0);
             if (!chuanBi(req, datPhongId)) {
@@ -159,21 +164,26 @@ public class InvoiceServlet extends HttpServlet {
         Invoice hoaDon = invoiceDao.layTheoDatPhong(datPhongId);
         List<RoomStay> doanO = invoiceDao.layDoanO(datPhongId);
         List<ServiceUsage> dsDichVu = usageDao.layTheoDatPhong(datPhongId);
+        List<Compensation> dsDenBu = COMPENSATION_DAO.layTheoDatPhong(datPhongId);
 
         long tienPhong = 0;
         for (RoomStay r : doanO) tienPhong += r.getThanhTien();
         long tienDichVu = 0;
         for (ServiceUsage u : dsDichVu) tienDichVu += u.getThanhTien();
+        long tienDenBu = 0;
+        for (Compensation db : dsDenBu) tienDenBu += db.getThanhTien();
         long tong = (hoaDon.isDaThanhToan() && hoaDon.getTongTien() != null)
                 ? hoaDon.getTongTien()
-                : tienPhong + tienDichVu;
+                : tienPhong + tienDichVu + tienDenBu;
 
         req.setAttribute("booking", booking);
         req.setAttribute("hoaDon", hoaDon);
         req.setAttribute("doanO", doanO);
         req.setAttribute("dsDichVu", dsDichVu);
+        req.setAttribute("dsDenBu", dsDenBu);
         req.setAttribute("tienPhong", tienPhong);
         req.setAttribute("tienDichVu", tienDichVu);
+        req.setAttribute("tienDenBu", tienDenBu);
         req.setAttribute("tong", tong);
         req.setAttribute("conLai", tong - hoaDon.getGiamGia() - booking.getTienCoc());
     }
@@ -185,6 +195,10 @@ public class InvoiceServlet extends HttpServlet {
 
     private String danhSachDatPhongUrl(HttpServletRequest req) {
         return req.getContextPath() + req.getServletPath().replace("hoadon", "datphong");
+    }
+
+    private String kiemKeUrl(HttpServletRequest req) {
+        return req.getContextPath() + req.getServletPath().replace("hoadon", "kiemke");
     }
 
     private int soNguyen(String s, int macDinh) {

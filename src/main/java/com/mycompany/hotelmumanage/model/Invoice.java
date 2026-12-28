@@ -18,7 +18,10 @@ public class Invoice {
     private String soPhong;
     private long tienCoc;
     private long tamTinh;
+    private long tienDenBu;
 
+    public long getTienDenBu() { return tienDenBu; }
+    public void setTienDenBu(long tienDenBu) { this.tienDenBu = tienDenBu; }
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public int getDatPhongId() { return datPhongId; }

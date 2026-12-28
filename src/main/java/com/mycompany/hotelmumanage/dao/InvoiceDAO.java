@@ -41,7 +41,10 @@ public class InvoiceDAO {
             "SELECT h.*, d.tien_coc, k.ho_ten AS ten_khach, k.sdt AS sdt_khach, p.so_phong, "
             + "COALESCE((SELECT SUM(s.so_luong * s.don_gia) "
             + "          FROM dich_vu_su_dung s "
-            + "          WHERE s.dat_phong_id = d.id), 0) AS tien_dich_vu "
+            + "          WHERE s.dat_phong_id = d.id), 0) AS tien_dich_vu, "
+            + "COALESCE((SELECT SUM(db.so_luong * db.don_gia) "
+            + "          FROM den_bu db "
+            + "          WHERE db.dat_phong_id = d.id), 0) AS tien_den_bu "
             + "FROM hoa_don h "
             + "JOIN dat_phong d ON h.dat_phong_id = d.id "
             + "JOIN khach_hang k ON d.khach_hang_id = k.id "
@@ -79,7 +82,9 @@ public class InvoiceDAO {
                     h.setSdtKhach(rs.getString("sdt_khach"));
                     h.setSoPhong(rs.getString("so_phong"));
                     h.setTienCoc(rs.getLong("tien_coc"));
-                    h.setTamTinh(rs.getLong("tien_dich_vu"));
+                    long tienDenBu = rs.getLong("tien_den_bu");
+                    h.setTienDenBu(tienDenBu);
+                    h.setTamTinh(rs.getLong("tien_dich_vu") + tienDenBu);
                     ds.add(h);
                 }
             }

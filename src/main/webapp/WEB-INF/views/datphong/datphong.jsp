@@ -78,14 +78,21 @@
             box-shadow: 0 4px 12px rgba(142, 101, 64, 0.22);
             transition: var(--transition, all 0.22s ease);
         }
-        .btn-primary-ynwa:hover,
+        .btn-primary-ynwa:hover:not(:disabled),
         a.btn-primary-ynwa:hover,
-        button.btn-primary-ynwa:hover {
+        button.btn-primary-ynwa:hover:not(:disabled) {
             background: var(--espresso-800, #2E2219);
             color: #FFFFFF;
             text-decoration: none;
             transform: translateY(-1px);
             box-shadow: 0 6px 16px rgba(26, 19, 14, 0.22);
+        }
+        .btn-primary-ynwa:disabled,
+        button.btn-primary-ynwa:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-dark-ynwa,
@@ -152,13 +159,18 @@
             box-shadow: none;
             transition: var(--transition, all 0.22s ease);
         }
-        .btn-outline-ynwa:hover,
+        .btn-outline-ynwa:hover:not(:disabled),
         a.btn-outline-ynwa:hover,
-        button.btn-outline-ynwa:hover {
+        button.btn-outline-ynwa:hover:not(:disabled) {
             background: var(--sand-100, #F4EDE4);
             border-color: var(--sand-400, #C9A58E);
             color: var(--espresso-900, #1F1712);
             text-decoration: none;
+        }
+        .btn-outline-ynwa:disabled,
+        button.btn-outline-ynwa:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .btn-danger-ynwa,
@@ -196,6 +208,40 @@
             text-decoration: none;
         }
 
+        .btn-danger-solid-ynwa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 18px;
+            margin-left: 0;
+            border-radius: 10px;
+            border: none;
+            background: #C8281D;
+            color: #FFFFFF;
+            font-family: var(--font-1, "Inter", sans-serif);
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: 0;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(200, 40, 29, 0.24);
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+        .btn-danger-solid-ynwa:hover:not(:disabled) {
+            background: #A51D14;
+            transform: translateY(-1px);
+        }
+        .btn-danger-solid-ynwa:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
         .btn-row,
         a.btn-row,
         a.btn-row:link,
@@ -207,26 +253,273 @@
             font-size: 12.5px;
         }
 
-        /* Alerts */
-        .alert-box--error {
-            padding: 12px 16px;
-            margin-bottom: 18px;
-            border-radius: 12px;
-            font-size: 13.5px;
-            font-weight: 500;
-            background: var(--err-bg, #FCEAEA);
-            color: var(--err-text, #B91C1C);
-            border: 1px solid var(--err-border, #F5B5B5);
+        /* Alert nâng cấp đồng bộ dichvu.jsp & khachhang.jsp */
+        @keyframes ynwaSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .alert-box--ok {
-            padding: 12px 16px;
+        .ynwa-alert {
+            box-sizing: border-box;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 16px;
             margin-bottom: 18px;
             border-radius: 12px;
             font-size: 13.5px;
+            line-height: 1.45;
+            box-shadow: 0 4px 14px rgba(22, 16, 12, 0.06);
+            animation: ynwaSlideIn 0.22s ease-out;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .ynwa-alert.is-closing {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        .alert-box--error {
+            background: #FFF6F5;
+            color: #912018;
+            border: 1px solid #F3C4BF;
+            border-left: 4px solid #D92D20;
+        }
+        .alert-box--success {
+            background: #F2FBF5;
+            color: #166534;
+            border: 1px solid #BCE5CA;
+            border-left: 4px solid #16A34A;
+        }
+        .ynwa-alert__icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .alert-box--error .ynwa-alert__icon {
+            background: #FEE4E2;
+            color: #D92D20;
+        }
+        .alert-box--success .ynwa-alert__icon {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+        .ynwa-alert__body {
+            flex: 1;
+            min-width: 0;
+        }
+        .ynwa-alert__title {
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+        }
+        .ynwa-alert__text {
+            font-weight: 500;
+            opacity: 0.94;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .ynwa-alert__close {
+            width: auto;
+            min-height: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+            color: currentColor;
+            opacity: 0.58;
+            font-size: 19px;
             font-weight: 600;
-            background: var(--ok-bg, #E6F6EC);
-            color: var(--ok-text, #166534);
-            border: 1px solid #B6E7C8;
+            line-height: 1;
+            padding: 3px 6px;
+            border-radius: 6px;
+            text-transform: none;
+            letter-spacing: 0;
+            box-shadow: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 0.15s ease, background 0.15s ease;
+        }
+        .ynwa-alert__close:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.06);
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Modal xác nhận dùng chung (không dùng backdrop-filter để tối ưu FPS) */
+        .ynwa-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(24, 18, 13, 0.56);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .ynwa-modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ynwa-modal {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 484px;
+            background: #FFFFFF;
+            border: 1px solid var(--sand-200, #EADBCB);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 22px 48px rgba(18, 12, 8, 0.28);
+            transform: translateY(10px) scale(0.97);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ynwa-modal-backdrop.is-open .ynwa-modal {
+            transform: translateY(0) scale(1);
+        }
+        .ynwa-modal__head {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 20px 22px 12px;
+        }
+        .ynwa-modal__icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #FEE4E2;
+            color: #C8281D;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ynwa-modal__icon--primary {
+            background: var(--sand-100, #F4EDE4);
+            color: var(--sand-600, #8F6844);
+        }
+        .ynwa-modal__titles {
+            flex: 1;
+            min-width: 0;
+        }
+        .ynwa-modal__titles h4 {
+            margin: 0 0 3px;
+            font-family: var(--font-2, "Manrope", "Inter", sans-serif);
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--espresso-900, #1F1712);
+        }
+        .ynwa-modal__titles p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-muted, #76695E);
+            white-space: normal;
+        }
+        .ynwa-modal__close {
+            width: auto;
+            min-height: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+            color: var(--text-muted, #76695E);
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 4px 7px;
+            border-radius: 8px;
+            text-transform: none;
+            letter-spacing: 0;
+            box-shadow: none;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .ynwa-modal__close:hover {
+            background: var(--sand-100, #F4EDE4);
+            color: var(--espresso-900, #1F1712);
+            transform: none;
+            box-shadow: none;
+        }
+        .ynwa-modal__body {
+            padding: 4px 22px 18px;
+        }
+        .ynwa-modal__target {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 12px;
+            border-radius: 11px;
+            background: var(--sand-50, #FAF7F2);
+            border: 1px solid var(--sand-200, #EADBCB);
+        }
+        .ynwa-modal__target-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--espresso-900, #1F1712);
+            word-break: break-word;
+        }
+        .ynwa-modal__target-meta {
+            font-size: 12.5px;
+            color: var(--text-muted, #76695E);
+            margin-top: 3px;
+            line-height: 1.45;
+            font-variant-numeric: tabular-nums;
+            word-break: break-word;
+        }
+        .ynwa-modal__target-coc {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 6px;
+            padding: 2px 9px;
+            border-radius: 6px;
+            background: #FFFFFF;
+            border: 1px solid var(--sand-200, #EADBCB);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--espresso-800, #2E2219);
+            font-variant-numeric: tabular-nums;
+        }
+        .ynwa-modal__badges {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .ynwa-modal__note {
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #FFF6F5;
+            color: #912018;
+            border: 1px solid #F3C4BF;
+            white-space: normal;
+        }
+        .ynwa-modal__note--warn {
+            background: var(--warn-bg, #FEF5DC);
+            color: var(--warn-text, #92400E);
+            border-color: #F6DFA0;
+        }
+        .ynwa-modal__note--info {
+            background: var(--info-bg, #E8F1FD);
+            color: var(--info-text, #1D4ED8);
+            border-color: #C5DCFA;
+        }
+        .ynwa-modal__foot {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 14px 22px 18px;
+            background: #FCFAF7;
+            border-top: 1px solid var(--border-hairline, rgba(31, 23, 18, 0.08));
         }
 
         /* Hero */
@@ -509,6 +802,13 @@
                 width: 100%;
                 min-width: 0;
             }
+            .ynwa-modal__foot {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+            .ynwa-modal__foot button {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -531,10 +831,30 @@
 
         <div class="content">
             <c:if test="${not empty loi}">
-                <div class="alert-box--error"><c:out value="${loi}"/></div>
+                <div id="hopCanhBaoLoi" class="ynwa-alert alert-box--error" role="alert">
+                    <span class="ynwa-alert__icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                    <div class="ynwa-alert__body">
+                        <div class="ynwa-alert__title">Không thể thực hiện thao tác</div>
+                        <div class="ynwa-alert__text"><c:out value="${loi}"/></div>
+                    </div>
+                    <button type="button" class="ynwa-alert__close" aria-label="Đóng thông báo" onclick="dongCanhBao('hopCanhBaoLoi')">&times;</button>
+                </div>
             </c:if>
-            <c:if test="${param.dat == 'ok'}">
-                <div class="alert-box--ok">Tạo đặt phòng thành công!</div>
+
+            <c:set var="msgOk" value="${not empty thongBao ? thongBao : (not empty thanhCong ? thanhCong : (param.dat == 'ok' ? 'Tạo đặt phòng thành công!' : ''))}"/>
+            <c:if test="${not empty msgOk}">
+                <div id="hopCanhBaoOk" class="ynwa-alert alert-box--success" role="status">
+                    <span class="ynwa-alert__icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div class="ynwa-alert__body">
+                        <div class="ynwa-alert__title">Thành công</div>
+                        <div class="ynwa-alert__text"><c:out value="${msgOk}"/></div>
+                    </div>
+                    <button type="button" class="ynwa-alert__close" aria-label="Đóng thông báo" onclick="dongCanhBao('hopCanhBaoOk')">&times;</button>
+                </div>
             </c:if>
 
             <div class="panel dash-hero">
@@ -651,15 +971,15 @@
                                 </c:when>
                                 <c:otherwise>
                                     <c:forEach var="b" items="${dsDatPhong}">
+                                        <fmt:formatNumber value="${b.tienCoc}" pattern="#,##0" var="tienCocFmt"/>
+                                        <c:set var="coCoc" value="${b.tienCoc != null && b.tienCoc > 0}"/>
                                         <tr>
                                             <td><strong>#${b.id}</strong></td>
                                             <td><strong><c:out value="${b.tenKhach}"/></strong></td>
                                             <td><span class="room-code"><c:out value="${b.soPhong}"/></span></td>
                                             <td class="date-cell"><c:out value="${b.ngayDenHienThi}"/></td>
                                             <td class="date-cell"><c:out value="${b.ngayDiHienThi}"/></td>
-                                            <td class="num-col price-val">
-                                                <fmt:formatNumber value="${b.tienCoc}" pattern="#,##0"/> đ
-                                            </td>
+                                            <td class="num-col price-val">${tienCocFmt} đ</td>
                                             <td>
                                                 <div class="status-stack">
                                                     <c:choose>
@@ -705,12 +1025,23 @@
                                                             <input type="hidden" name="id" value="${b.id}">
                                                             <button type="submit" class="btn-primary-ynwa btn-row">Xác nhận</button>
                                                         </form>
-                                                        <form action="${base}" method="post" style="display:inline"
-                                                              onsubmit="return confirm('Từ chối đặt phòng này?')">
+                                                        <form action="${base}" method="post" style="display:inline">
                                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                             <input type="hidden" name="action" value="tuchoi">
                                                             <input type="hidden" name="id" value="${b.id}">
-                                                            <button type="submit" class="btn-danger-ynwa btn-row">Từ chối</button>
+                                                            <button type="button" class="btn-danger-ynwa btn-row"
+                                                                    data-mode="tuchoi"
+                                                                    data-id="${b.id}"
+                                                                    data-khach="<c:out value='${b.tenKhach}'/>"
+                                                                    data-phong="<c:out value='${b.soPhong}'/>"
+                                                                    data-ngay-den="<c:out value='${b.ngayDenHienThi}'/>"
+                                                                    data-ngay-di="<c:out value='${b.ngayDiHienThi}'/>"
+                                                                    data-coc="${tienCocFmt} đ"
+                                                                    data-co-coc="${coCoc}"
+                                                                    data-tt-label="<c:out value='${b.trangThaiHienThi}'/>"
+                                                                    data-tt-class="badge badge-wait"
+                                                                    data-no-show="${b.quaNgayDen}"
+                                                                    onclick="moModalDP(this)">Từ chối</button>
                                                         </form>
                                                     </c:if>
 
@@ -723,18 +1054,23 @@
                                                                 <button type="submit" class="btn-primary-ynwa btn-row">Nhận phòng</button>
                                                             </form>
                                                         </c:if>
-                                                        <c:set var="msgHuy" value="Hủy đặt phòng này?"/>
-                                                        <c:if test="${b.tienCoc > 0}">
-                                                            <fmt:formatNumber value="${b.tienCoc}" pattern="#,##0" var="tienCocFmt"/>
-                                                            <c:set var="msgHuy" value="Hủy đặt phòng này? Đơn có tiền cọc ${tienCocFmt} đ: hoàn lại cho khách."/>
-                                                        </c:if>
-                                                        <form action="${base}" method="post" style="display:inline"
-                                                              data-msg="<c:out value='${msgHuy}'/>"
-                                                              onsubmit="return confirm(this.dataset.msg);">
+                                                        <form action="${base}" method="post" style="display:inline">
                                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                             <input type="hidden" name="action" value="huy">
                                                             <input type="hidden" name="id" value="${b.id}">
-                                                            <button type="submit" class="btn-danger-ynwa btn-row">Hủy</button>
+                                                            <button type="button" class="btn-danger-ynwa btn-row"
+                                                                    data-mode="huy"
+                                                                    data-id="${b.id}"
+                                                                    data-khach="<c:out value='${b.tenKhach}'/>"
+                                                                    data-phong="<c:out value='${b.soPhong}'/>"
+                                                                    data-ngay-den="<c:out value='${b.ngayDenHienThi}'/>"
+                                                                    data-ngay-di="<c:out value='${b.ngayDiHienThi}'/>"
+                                                                    data-coc="${tienCocFmt} đ"
+                                                                    data-co-coc="${coCoc}"
+                                                                    data-tt-label="<c:out value='${b.trangThaiHienThi}'/>"
+                                                                    data-tt-class="badge badge-ok"
+                                                                    data-no-show="${b.quaNgayDen}"
+                                                                    onclick="moModalDP(this)">Hủy</button>
                                                         </form>
                                                     </c:if>
 
@@ -743,12 +1079,23 @@
                                                         <button type="button" class="btn-outline-ynwa btn-row"
                                                                 data-so-phong="<c:out value='${b.soPhong}'/>"
                                                                 onclick="moGiaHan(${b.id}, this.dataset.soPhong)">Gia hạn</button>
-                                                        <form action="${base}" method="post" style="display:inline"
-                                                              onsubmit="return confirm('Trả phòng cho khách này?')">
+                                                        <form action="${base}" method="post" style="display:inline">
                                                             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                                                             <input type="hidden" name="action" value="traphong">
                                                             <input type="hidden" name="id" value="${b.id}">
-                                                            <button type="submit" class="btn-primary-ynwa btn-row">Trả phòng</button>
+                                                            <button type="button" class="btn-primary-ynwa btn-row"
+                                                                    data-mode="traphong"
+                                                                    data-id="${b.id}"
+                                                                    data-khach="<c:out value='${b.tenKhach}'/>"
+                                                                    data-phong="<c:out value='${b.soPhong}'/>"
+                                                                    data-ngay-den="<c:out value='${b.ngayDenHienThi}'/>"
+                                                                    data-ngay-di="<c:out value='${b.ngayDiHienThi}'/>"
+                                                                    data-coc="${tienCocFmt} đ"
+                                                                    data-co-coc="${coCoc}"
+                                                                    data-tt-label="<c:out value='${b.trangThaiHienThi}'/>"
+                                                                    data-tt-class="badge badge-in"
+                                                                    data-no-show="${b.quaNgayDen}"
+                                                                    onclick="moModalDP(this)">Trả phòng</button>
                                                         </form>
                                                     </c:if>
 
@@ -770,7 +1117,57 @@
 
 </div>
 
+<div id="modalXacNhanDP" class="ynwa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDPTitle" aria-hidden="true">
+    <div class="ynwa-modal">
+        <div class="ynwa-modal__head">
+            <span id="modalDPIcon" class="ynwa-modal__icon" aria-hidden="true">
+                <svg id="iconDPCheckout" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <svg id="iconDPDanger" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </span>
+            <div class="ynwa-modal__titles">
+                <h4 id="modalDPTitle">Xác nhận thao tác</h4>
+                <p id="modalDPSub">Kiểm tra kỹ thông tin đơn đặt phòng trước khi tiếp tục.</p>
+            </div>
+            <button type="button" class="ynwa-modal__close" aria-label="Đóng" onclick="dongModalDP()">&times;</button>
+        </div>
+
+        <div class="ynwa-modal__body">
+            <div class="ynwa-modal__target">
+                <div style="min-width: 0;">
+                    <div class="ynwa-modal__target-name" id="modalDPTen">-</div>
+                    <div class="ynwa-modal__target-meta" id="modalDPMeta">-</div>
+                    <span class="ynwa-modal__target-coc" id="modalDPCoc">Tiền cọc: 0 đ</span>
+                </div>
+                <div class="ynwa-modal__badges">
+                    <span id="modalDPBadge" class="badge badge-other">-</span>
+                    <span id="modalDPNoShow" class="badge-noshow" style="display:none;">Quá ngày đến (no-show)</span>
+                </div>
+            </div>
+            <div id="modalDPGhiChu" class="ynwa-modal__note">-</div>
+        </div>
+
+        <div class="ynwa-modal__foot">
+            <button type="button" id="btnHuyDP" class="btn-outline-ynwa" onclick="dongModalDP()">Hủy</button>
+            <button type="button" id="btnXacNhanDP" class="btn-primary-ynwa" onclick="xacNhanDP()">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
 <script>
+    function dongCanhBao(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('is-closing');
+        setTimeout(function () { el.style.display = 'none'; }, 200);
+    }
+
+    (function () {
+        var okBanner = document.getElementById('hopCanhBaoOk');
+        if (okBanner) {
+            setTimeout(function () { dongCanhBao('hopCanhBaoOk'); }, 5000);
+        }
+    })();
+
     function moGiaHan(id, soPhong) {
         var idInput = document.getElementById('giaHanId');
         var title = document.getElementById('tieuDeGiaHan');
@@ -787,6 +1184,135 @@
         var box = document.getElementById('boxGiaHan');
         if (box) box.style.display = 'none';
     }
+
+    var formCanXuLyDP = null;
+    var nutMoModalDP = null;
+    var dangGuiDP = false;
+    var nhanDangXuLyDP = 'Đang xử lý...';
+
+    function moModalDP(btn) {
+        nutMoModalDP = btn;
+        formCanXuLyDP = btn.closest('form');
+        dangGuiDP = false;
+
+        var mode = btn.dataset.mode || '';
+        var id = btn.dataset.id || '';
+        var khach = btn.dataset.khach || '-';
+        var phong = btn.dataset.phong || '-';
+        var ngayDen = btn.dataset.ngayDen || '-';
+        var ngayDi = btn.dataset.ngayDi || '-';
+        var coc = btn.dataset.coc || '0 đ';
+        var coCoc = btn.dataset.coCoc === 'true';
+        var ttLabel = btn.dataset.ttLabel || '';
+        var ttClass = btn.dataset.ttClass || 'badge badge-other';
+        var noShow = btn.dataset.noShow === 'true';
+
+        document.getElementById('modalDPTen').textContent = 'Đơn #' + id + ' — ' + khach;
+        document.getElementById('modalDPMeta').textContent = 'Phòng ' + phong + ' • ' + ngayDen + ' → ' + ngayDi;
+        document.getElementById('modalDPCoc').textContent = 'Tiền cọc: ' + coc;
+
+        var badge = document.getElementById('modalDPBadge');
+        badge.className = ttClass;
+        badge.textContent = ttLabel;
+
+        var noShowEl = document.getElementById('modalDPNoShow');
+        noShowEl.style.display = noShow ? 'inline-flex' : 'none';
+
+        var iconWrap = document.getElementById('modalDPIcon');
+        var iconCheckout = document.getElementById('iconDPCheckout');
+        var iconDanger = document.getElementById('iconDPDanger');
+        var title = document.getElementById('modalDPTitle');
+        var sub = document.getElementById('modalDPSub');
+        var note = document.getElementById('modalDPGhiChu');
+        var btnOk = document.getElementById('btnXacNhanDP');
+        var btnHuy = document.getElementById('btnHuyDP');
+
+        btnOk.disabled = false;
+        btnHuy.disabled = false;
+
+        if (mode === 'traphong') {
+            iconWrap.className = 'ynwa-modal__icon ynwa-modal__icon--primary';
+            iconCheckout.style.display = '';
+            iconDanger.style.display = 'none';
+            title.textContent = 'Xác nhận trả phòng';
+            sub.textContent = 'Hoàn tất lưu trú và chuyển sang xuất hóa đơn.';
+            note.className = 'ynwa-modal__note ynwa-modal__note--info';
+            note.textContent = coCoc
+                ? 'Đơn sẽ chuyển sang trạng thái Đã trả phòng và sẵn sàng xuất hóa đơn. Tiền cọc ' + coc + ' sẽ được đối trừ khi thanh toán.'
+                : 'Đơn sẽ chuyển sang trạng thái Đã trả phòng và sẵn sàng xuất hóa đơn thanh toán cho khách.';
+            btnOk.className = 'btn-primary-ynwa';
+            btnOk.textContent = 'Xác nhận trả phòng';
+            nhanDangXuLyDP = 'Đang trả phòng...';
+        } else if (mode === 'tuchoi') {
+            iconWrap.className = 'ynwa-modal__icon';
+            iconCheckout.style.display = 'none';
+            iconDanger.style.display = '';
+            title.textContent = 'Xác nhận từ chối đặt phòng';
+            sub.textContent = 'Kiểm tra kỹ thông tin trước khi từ chối đơn.';
+            note.className = 'ynwa-modal__note';
+            note.textContent = coCoc
+                ? 'Đơn đặt phòng sẽ bị từ chối và không thể hoàn tác. Lưu ý kiểm tra tiền cọc ' + coc + ' (nếu đã thu).'
+                : 'Đơn đặt phòng sẽ bị từ chối và chuyển sang trạng thái Đã hủy. Thao tác này không thể hoàn tác.';
+            btnOk.className = 'btn-danger-solid-ynwa';
+            btnOk.textContent = 'Xác nhận từ chối';
+            nhanDangXuLyDP = 'Đang từ chối...';
+        } else {
+            iconWrap.className = 'ynwa-modal__icon';
+            iconCheckout.style.display = 'none';
+            iconDanger.style.display = '';
+            title.textContent = 'Xác nhận hủy đặt phòng';
+            sub.textContent = 'Kiểm tra kỹ tiền cọc và thời gian lưu trú.';
+            if (coCoc) {
+                note.className = 'ynwa-modal__note ynwa-modal__note--warn';
+                note.textContent = 'Đơn này có tiền cọc ' + coc + ' — cần hoàn lại cho khách khi hủy. Thao tác không thể hoàn tác.';
+            } else {
+                note.className = 'ynwa-modal__note';
+                note.textContent = 'Đơn đặt phòng sẽ chuyển sang trạng thái Đã hủy và giải phóng lịch phòng. Thao tác không thể hoàn tác.';
+            }
+            btnOk.className = 'btn-danger-solid-ynwa';
+            btnOk.textContent = 'Xác nhận hủy đơn';
+            nhanDangXuLyDP = 'Đang hủy...';
+        }
+
+        var modal = document.getElementById('modalXacNhanDP');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        btnHuy.focus();
+    }
+
+    function dongModalDP() {
+        var modal = document.getElementById('modalXacNhanDP');
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        var nutCu = nutMoModalDP;
+        formCanXuLyDP = null;
+        nutMoModalDP = null;
+        dangGuiDP = false;
+        if (nutCu) nutCu.focus();
+    }
+
+    function xacNhanDP() {
+        if (!formCanXuLyDP || dangGuiDP) return;
+        dangGuiDP = true;
+        var btnOk = document.getElementById('btnXacNhanDP');
+        var btnHuy = document.getElementById('btnHuyDP');
+        btnOk.disabled = true;
+        btnHuy.disabled = true;
+        btnOk.textContent = nhanDangXuLyDP;
+        formCanXuLyDP.submit();
+    }
+
+    document.getElementById('modalXacNhanDP').addEventListener('click', function (e) {
+        if (e.target === this) dongModalDP();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        var modal = document.getElementById('modalXacNhanDP');
+        if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+            dongModalDP();
+        }
+    });
 </script>
 </body>
 </html>

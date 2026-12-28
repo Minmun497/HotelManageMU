@@ -13,9 +13,11 @@
 
         if (sbPath.endsWith("/sodophong")) sbActive = "sodophong";
         else if (sbPath.endsWith("/baocao")) sbActive = "baocao";
+        else if (sbPath.endsWith("/thietbi")) sbActive = "thietbi";
+        else if (sbPath.endsWith("/kiemke")) sbActive = "kiemke";
         else if (sbPath.endsWith("/phong") || sbPath.endsWith("/loaiphong")
-                || sbPath.endsWith("/thietbi") || sbPath.endsWith("/phongthietbi")
-                || sbPath.endsWith("/donxong") || sbPath.endsWith("/kiemke")) sbActive = "phong";
+                || sbPath.endsWith("/phongthietbi")
+                || sbPath.endsWith("/donxong")) sbActive = "phong";
         else if (sbPath.endsWith("/phongtrong")) sbActive = "phongtrong";
         else if (sbPath.endsWith("/hoso")) sbActive = "hoso";
         else if (sbPath.endsWith("/datphong") || sbPath.endsWith("/phonghop")) sbActive = "datphong";
@@ -375,6 +377,15 @@
                 <span>Phòng</span>
             </a>
 
+            <a href="${sbCtx}/quanly/thietbi" class="${sbActive == 'thietbi' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                <span>Thiết bị</span>
+            </a>
+
             <a href="${sbCtx}/quanly/sodophong" class="${sbActive == 'sodophong' ? 'active' : ''}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 21V9"/>
@@ -399,6 +410,15 @@
                     <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
                 </svg>
                 <span>Check-in / Check-out</span>
+            </a>
+
+            <a href="${sbCtx}/quanly/kiemke" class="${sbActive == 'kiemke' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <path d="m9 14 2 2 4-4"/>
+                </svg>
+                <span>Kiểm kê</span>
             </a>
 
             <div class="nav-label">Khách &amp; Tài chính</div>
@@ -480,6 +500,15 @@
                 <span>Check-in / Check-out</span>
             </a>
 
+            <a href="${sbCtx}/letan/kiemke" class="${sbActive == 'kiemke' ? 'active' : ''}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                    <path d="m9 14 2 2 4-4"/>
+                </svg>
+                <span>Kiểm kê</span>
+            </a>
+
             <div class="nav-label">Khách &amp; Tài chính</div>
             <a href="${sbCtx}/letan/khachhang" class="${sbActive == 'khachhang' ? 'active' : ''}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -535,14 +564,6 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                 </svg>
                 <span>Hồ sơ</span>
-            </a>
-
-            <a href="${sbCtx}/logout">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
-                <span>Đăng xuất</span>
             </a>
         </c:when>
         <c:otherwise>
