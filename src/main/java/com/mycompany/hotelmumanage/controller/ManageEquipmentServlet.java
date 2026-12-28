@@ -94,6 +94,26 @@ public class ManageEquipmentServlet extends HttpServlet {
                     else if (moTa.length() > 255) loi = "Mô tả tối đa 255 ký tự";
                 }
 
+                String donGiaRaw = req.getParameter("donGia");
+                String donGiaTrim = (donGiaRaw == null) ? "" : donGiaRaw.trim();
+                if (donGiaTrim.isEmpty()) {
+                    if (loi == null) loi = "Giá đền bù không được để trống";
+                } else {
+                    try {
+                        long donGia = Long.parseLong(donGiaTrim);
+                        t.setDonGia(donGia);
+                        if (loi == null) {
+                            if (donGia < 0 || donGiaTrim.startsWith("+")) {
+                                loi = "Giá đền bù phải là số nguyên >= 0";
+                            } else if (donGia > 999_999_999_999L) {
+                                loi = "Giá đền bù tối đa 999.999.999.999";
+                            }
+                        }
+                    } catch (NumberFormatException e) {
+                        if (loi == null) loi = "Giá đền bù phải là số nguyên >= 0";
+                    }
+                }
+
                 // Đang sửa mà thiết bị đã bị xóa mất thì quay về danh sách
                 if (loi == null && t.getId() != 0 && dao.layTheoId(t.getId()) == null) {
                     resp.sendRedirect(req.getContextPath() + "/quanly/thietbi");
@@ -103,6 +123,7 @@ public class ManageEquipmentServlet extends HttpServlet {
                 if (loi != null) {
                     req.setAttribute("loi", loi);
                     req.setAttribute("thietBi", t);   // giữ lại chữ người dùng đã nhập
+                    req.setAttribute("donGiaNhap", donGiaRaw == null ? "" : donGiaRaw);
                     hienForm(req, resp);
                     return;
                 }

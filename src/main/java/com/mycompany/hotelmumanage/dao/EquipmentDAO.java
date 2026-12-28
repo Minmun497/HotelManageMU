@@ -18,6 +18,7 @@ public class EquipmentDAO {
         t.setTenThietBi(rs.getString("ten_thiet_bi"));
         t.setLoai(rs.getString("loai"));
         t.setMoTa(rs.getString("mo_ta"));
+        t.setDonGia(rs.getLong("don_gia"));
         return t;
     }
 
@@ -42,24 +43,26 @@ public class EquipmentDAO {
     }
 
     public void them(Equipment t) throws SQLException {
-        String sql = "INSERT INTO thiet_bi (ten_thiet_bi, loai, mo_ta) VALUES (?,?,?)";
+        String sql = "INSERT INTO thiet_bi (ten_thiet_bi, loai, mo_ta, don_gia) VALUES (?,?,?,?)";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, t.getTenThietBi());
             ps.setString(2, t.getLoai());   // null thì MySQL lưu NULL
             ps.setString(3, t.getMoTa());
+            ps.setLong(4, t.getDonGia());
             ps.executeUpdate();
         }
     }
 
     public void sua(Equipment t) throws SQLException {
-        String sql = "UPDATE thiet_bi SET ten_thiet_bi=?, loai=?, mo_ta=? WHERE id=?";
+        String sql = "UPDATE thiet_bi SET ten_thiet_bi=?, loai=?, mo_ta=?, don_gia=? WHERE id=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, t.getTenThietBi());
             ps.setString(2, t.getLoai());
             ps.setString(3, t.getMoTa());
-            ps.setInt(4, t.getId());
+            ps.setLong(4, t.getDonGia());
+            ps.setInt(5, t.getId());
             ps.executeUpdate();
         }
     }

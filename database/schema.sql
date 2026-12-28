@@ -213,8 +213,28 @@ CREATE TABLE `thiet_bi` (
   `ten_thiet_bi` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `loai` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `mo_ta` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `don_gia` decimal(12,0) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `den_bu`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `den_bu` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `dat_phong_id` int NOT NULL,
+  `phong_id` int NOT NULL,
+  `thiet_bi_id` int NOT NULL,
+  `so_luong` int NOT NULL DEFAULT '1',
+  `don_gia` decimal(12,0) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `dat_phong_id` (`dat_phong_id`),
+  KEY `phong_id` (`phong_id`),
+  KEY `thiet_bi_id` (`thiet_bi_id`),
+  CONSTRAINT `den_bu_ibfk_1` FOREIGN KEY (`dat_phong_id`) REFERENCES `dat_phong` (`id`),
+  CONSTRAINT `den_bu_ibfk_2` FOREIGN KEY (`phong_id`) REFERENCES `phong` (`id`),
+  CONSTRAINT `den_bu_ibfk_3` FOREIGN KEY (`thiet_bi_id`) REFERENCES `thiet_bi` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

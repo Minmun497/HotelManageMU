@@ -14,6 +14,19 @@
                                    value="<c:out value='${thietBi.tenThietBi}'/>" required></div>
         <div>Loại: <input type="text" name="loai" maxlength="50"
                           value="<c:out value='${thietBi.loai}'/>"></div>
+        <c:choose>
+            <c:when test="${donGiaNhap != null}">
+                <c:set var="giaHienThi" value="${donGiaNhap}"/>
+            </c:when>
+            <c:when test="${not empty thietBi}">
+                <c:set var="giaHienThi" value="${thietBi.donGia}"/>
+            </c:when>
+            <c:otherwise>
+                <c:set var="giaHienThi" value=""/>
+            </c:otherwise>
+        </c:choose>
+        <div>Giá đền bù (VNĐ): <input type="text" name="donGia" inputmode="numeric"
+                                        value="<c:out value='${giaHienThi}'/>" required></div>
         <div>Mô tả:<br>
             <textarea name="moTa" rows="3" cols="40" maxlength="255"><c:out value="${thietBi.moTa}"/></textarea>
         </div>
