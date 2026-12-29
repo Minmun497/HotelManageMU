@@ -12,10 +12,12 @@ import com.mycompany.hotelmumanage.util.DBConnection;
 
 public class RoomEquipmentDAO {
 
-    // JOIN với thiet_bi để có tên và loại thiết bị
+    // JOIN với thiet_bi và phong để có tên, loại, đơn giá thiết bị và số phòng
     private static final String SELECT_JOIN =
-        "SELECT pt.*, t.ten_thiet_bi, t.loai, t.don_gia AS gia_den_bu "
-        + "FROM phong_thiet_bi pt JOIN thiet_bi t ON pt.thiet_bi_id = t.id ";
+        "SELECT pt.*, t.ten_thiet_bi, t.loai, t.don_gia AS gia_den_bu, p.so_phong "
+        + "FROM phong_thiet_bi pt "
+        + "JOIN thiet_bi t ON pt.thiet_bi_id = t.id "
+        + "JOIN phong p ON pt.phong_id = p.id ";
 
 
     private RoomEquipment doc(ResultSet rs) throws SQLException {
@@ -29,6 +31,7 @@ public class RoomEquipmentDAO {
         r.setTenThietBi(rs.getString("ten_thiet_bi"));
         r.setLoai(rs.getString("loai"));
         r.setGiaDenBu(rs.getLong("gia_den_bu"));
+        r.setSoPhong(rs.getString("so_phong"));
 
         return r;
     }
@@ -43,6 +46,43 @@ public class RoomEquipmentDAO {
             }
         }
         return ds;
+    }
+
+    // Lấy thiết bị của mọi phòng thuộc đơn (trong lich_su_phong hoặc phòng hiện tại của dat_phong)
+    public List<RoomEquipment> layTheoDatPhong(int datPhongId) throws SQLException {
+        List<RoomEquipment> ds = new ArrayList<>();
+        String sql = SELECT_JOIN
+                + "WHERE pt.phong_id IN ("
+                + "    SELECT l.phong_id FROM lich_su_phong l WHERE l.dat_phong_id = ? "
+                + "    UNION "
+                + "    SELECT d.phong_id FROM dat_phong d WHERE d.id = ?"
+                + ") "
+                + "ORDER BY (pt.phong_id = (SELECT phong_id FROM dat_phong WHERE id = ?)) DESC, p.so_phong, t.ten_thiet_bi";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, datPhongId);
+            ps.setInt(2, datPhongId);
+            ps.setInt(3, datPhongId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) ds.add(doc(rs));
+            }
+        }
+        return ds;
+    }
+
+    public boolean phongThuocDatPhong(int datPhongId, int phongId) throws SQLException {
+        String sql = "SELECT 1 FROM dat_phong d WHERE d.id = ? AND ("
+                + "d.phong_id = ? OR EXISTS (SELECT 1 FROM lich_su_phong l WHERE l.dat_phong_id = d.id AND l.phong_id = ?)"
+                + ")";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, datPhongId);
+            ps.setInt(2, phongId);
+            ps.setInt(3, phongId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     public RoomEquipment layTheoId(int id) throws SQLException {

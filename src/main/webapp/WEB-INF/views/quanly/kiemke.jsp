@@ -332,7 +332,7 @@
                     <div class="panel">
                         <div class="panel-head-row">
                             <div class="head-title-wrap">
-                                <h3>1. Thiết bị trong phòng <c:out value="${booking.soPhong}"/></h3>
+                                <h3>1. Thiết bị trong phòng của đơn #${booking.id}</h3>
                                 <span class="count-chip">${dsThietBiPhong.size()} thiết bị</span>
                             </div>
                         </div>
@@ -341,6 +341,7 @@
                             <table class="ynwa-table">
                                 <thead>
                                     <tr>
+                                        <th>Phòng</th>
                                         <th>Thiết bị</th>
                                         <th>Loại</th>
                                         <th class="num-col">SL</th>
@@ -353,7 +354,7 @@
                                     <c:choose>
                                         <c:when test="${empty dsThietBiPhong}">
                                             <tr>
-                                                <td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">
+                                                <td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">
                                                     Phòng này chưa được gán thiết bị nào.
                                                 </td>
                                             </tr>
@@ -363,6 +364,7 @@
                                                 <c:set var="ttHienTai" value="${loiId == tb.id ? tinhTrangNhap : tb.tinhTrang}"/>
                                                 <c:set var="gcHienTai" value="${loiId == tb.id ? ghiChuNhap : tb.ghiChu}"/>
                                                 <tr>
+                                                    <td><span class="room-badge"><c:out value="${tb.soPhong}"/></span></td>
                                                     <td><strong><c:out value="${tb.tenThietBi}"/></strong></td>
                                                     <td style="color:var(--text-muted);"><c:out value="${empty tb.loai ? '-' : tb.loai}"/></td>
                                                     <td class="num-col">${tb.soLuong}</td>
@@ -390,6 +392,7 @@
                                                         <c:if test="${not daThanhToan}">
                                                             <button type="button" class="btn-warn-ynwa btn-denbu-trigger"
                                                                     data-id="${tb.id}"
+                                                                    data-phong="<c:out value='${tb.soPhong}'/>"
                                                                     data-ten="<c:out value='${tb.tenThietBi}'/>"
                                                                     data-max-sl="${tb.soLuong}"
                                                                     data-gia="${tb.giaDenBu}"
@@ -419,6 +422,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
+                                        <th>Phòng</th>
                                         <th>Thiết bị</th>
                                         <th class="num-col">SL</th>
                                         <th class="num-col">Đơn giá</th>
@@ -432,7 +436,7 @@
                                     <c:choose>
                                         <c:when test="${empty dsDenBu}">
                                             <tr>
-                                                <td colspan="${daThanhToan ? 5 : 6}" style="text-align:center; padding:26px; color:var(--text-muted);">
+                                                <td colspan="${daThanhToan ? 6 : 7}" style="text-align:center; padding:26px; color:var(--text-muted);">
                                                     Chưa có khoản đền bù nào cho đơn đặt phòng này.
                                                 </td>
                                             </tr>
@@ -441,6 +445,7 @@
                                             <c:forEach var="db" items="${dsDenBu}">
                                                 <tr>
                                                     <td>#${db.id}</td>
+                                                    <td><span class="room-badge"><c:out value="${db.soPhong}"/></span></td>
                                                     <td><strong><c:out value="${db.tenThietBi}"/></strong></td>
                                                     <td class="num-col">${db.soLuong}</td>
                                                     <td class="num-col"><fmt:formatNumber value="${db.donGia}" pattern="#,##0"/> đ</td>
@@ -487,7 +492,6 @@
     <div id="modalDenBu" class="ynwa-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true"
          data-reopen-id="${moModalDenBu ? loiDenBuId : ''}"
          data-init-sl="<c:out value='${soLuongDenBuNhap}'/>"
-         data-init-dg="<c:out value='${donGiaDenBuNhap}'/>"
          data-init-tt="<c:out value='${tinhTrangDenBuNhap}'/>"
          data-init-gc="<c:out value='${ghiChuDenBuNhap}'/>">
         <div class="ynwa-modal">
@@ -504,7 +508,7 @@
 
                 <div class="ynwa-modal__body">
                     <div class="modal-target-box">
-                        Phòng <strong><c:out value="${booking.soPhong}"/></strong> &mdash;
+                        Phòng <strong id="dbSoPhong"><c:out value="${booking.soPhong}"/></strong> &mdash;
                         <strong id="dbTenThietBi">-</strong>
                         <span id="dbSoLuongMax" style="color:var(--text-muted); font-size:12px;"></span>
                     </div>
@@ -525,8 +529,8 @@
                     </div>
 
                     <div class="ynwa-field">
-                        <label for="dbDonGia">Đơn giá đền bù (VNĐ / 1 cái)</label>
-                        <input type="text" name="donGiaDenBu" id="dbDonGia" inputmode="numeric" placeholder="Ví dụ: 500000" required>
+                        <label>Đơn giá đền bù (VNĐ / 1 cái)</label>
+                        <div class="modal-target-box" id="dbDonGiaHienThi" style="font-weight:700; color:var(--espresso-900);">0 đ</div>
                         <div id="dbGiaThamChieu" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
                         <div id="dbTamTinh" style="font-size:12.5px; font-weight:700; color:#B42318;"></div>
                     </div>
@@ -551,49 +555,48 @@
     </div>
 
     <script>
+        var currentRefGia = 0;
+
         function dinhDangVnd(n) {
             return Number(n || 0).toLocaleString('vi-VN') + ' đ';
         }
 
         function capNhatTamTinhDenBu() {
             var sl = parseInt(document.getElementById('dbSoLuong').value || '0', 10);
-            var dgRaw = (document.getElementById('dbDonGia').value || '').replace(/[.,\s]/g, '');
-            var dg = /^\d+$/.test(dgRaw) ? parseInt(dgRaw, 10) : 0;
             var tamTinhEl = document.getElementById('dbTamTinh');
-            tamTinhEl.textContent = (sl > 0 && dg > 0)
-                ? ('Thành tiền dự kiến: ' + dinhDangVnd(sl * dg))
+            tamTinhEl.textContent = (sl > 0 && currentRefGia > 0)
+                ? ('Thành tiền dự kiến: ' + dinhDangVnd(sl * currentRefGia))
                 : '';
         }
 
         function moModalDenBu(btn, initVals) {
             var modal = document.getElementById('modalDenBu');
             var maxSl = parseInt(btn.dataset.maxSl || '1', 10);
-            var refGia = parseInt(btn.dataset.gia || '0', 10);
+            currentRefGia = parseInt(btn.dataset.gia || '0', 10);
             document.getElementById('dbPhongThietBiId').value = btn.dataset.id || '';
+            document.getElementById('dbSoPhong').textContent = btn.dataset.phong || '-';
             document.getElementById('dbTenThietBi').textContent = btn.dataset.ten || '-';
             document.getElementById('dbSoLuongMax').textContent = '(tối đa trong phòng: ' + maxSl + ')';
+            document.getElementById('dbDonGiaHienThi').textContent = currentRefGia > 0
+                ? dinhDangVnd(currentRefGia)
+                : '0 đ (chưa cấu hình đơn giá)';
 
             var refEl = document.getElementById('dbGiaThamChieu');
-            refEl.textContent = refGia > 0
-                ? ('Giá tham chiếu từ danh mục: ' + dinhDangVnd(refGia) + ' (có thể sửa; biên bản chốt theo giá tại thời điểm lập).')
-                : 'Thiết bị chưa có giá tham chiếu trong danh mục, vui lòng nhập đơn giá.';
+            refEl.textContent = currentRefGia > 0
+                ? 'Đơn giá cố định theo danh mục thiết bị.'
+                : 'Thiết bị chưa có đơn giá trong danh mục (giá = 0), không thể lập đền bù.';
 
             var slEl = document.getElementById('dbSoLuong');
-            var dgEl = document.getElementById('dbDonGia');
             var ttEl = document.getElementById('dbTinhTrang');
             var gcEl = document.getElementById('dbGhiChu');
             slEl.max = maxSl;
 
             if (initVals) {
                 slEl.value = initVals.sl || '1';
-                dgEl.value = (initVals.dg !== undefined && initVals.dg !== '')
-                    ? initVals.dg
-                    : (refGia > 0 ? String(refGia) : '');
                 ttEl.value = initVals.tt || 'HONG';
                 gcEl.value = initVals.gc || '';
             } else {
                 slEl.value = '1';
-                dgEl.value = refGia > 0 ? String(refGia) : '';
                 ttEl.value = 'HONG';
                 gcEl.value = '';
             }
@@ -601,11 +604,7 @@
             capNhatTamTinhDenBu();
             modal.classList.add('is-open');
             modal.setAttribute('aria-hidden', 'false');
-            if (dgEl.value) {
-                gcEl.focus();
-            } else {
-                dgEl.focus();
-            }
+            gcEl.focus();
         }
 
         function dongModalDenBu() {
@@ -619,7 +618,6 @@
             var modal = document.getElementById('modalDenBu');
             if (!modal) return;
             document.getElementById('dbSoLuong').addEventListener('input', capNhatTamTinhDenBu);
-            document.getElementById('dbDonGia').addEventListener('input', capNhatTamTinhDenBu);
             modal.addEventListener('click', function (e) {
                 if (e.target === modal) dongModalDenBu();
             });
@@ -632,7 +630,6 @@
                 if (btn) {
                     moModalDenBu(btn, {
                         sl: modal.dataset.initSl,
-                        dg: modal.dataset.initDg,
                         tt: modal.dataset.initTt,
                         gc: modal.dataset.initGc
                     });

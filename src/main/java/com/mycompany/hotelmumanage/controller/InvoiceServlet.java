@@ -73,6 +73,9 @@ public class InvoiceServlet extends HttpServlet {
                 return;
             }
             long tong = (Long) req.getAttribute("tong");
+            long tienPhong = (Long) req.getAttribute("tienPhong");
+            long tienDichVu = (Long) req.getAttribute("tienDichVu");
+            long giamGiaToiDa = tienPhong + tienDichVu;
             Invoice hoaDon = (Invoice) req.getAttribute("hoaDon");
             String action = req.getParameter("action");
             String loi = null;
@@ -81,8 +84,8 @@ public class InvoiceServlet extends HttpServlet {
                 String s = req.getParameter("giamGia");
                 try {
                     long giamGia = Long.parseLong(s == null ? "" : s.trim());
-                    if (giamGia < 0 || giamGia > tong) {
-                        loi = "Giảm giá phải từ 0 đến " + tong;
+                    if (giamGia < 0 || giamGia > giamGiaToiDa) {
+                        loi = "Giảm giá phải từ 0 đến " + giamGiaToiDa + " (không gồm tiền đền bù)";
                     } else if (!invoiceDao.capNhatGiamGia(hoaDon.getId(), giamGia)) {
                         loi = "Hóa đơn đã thanh toán, không sửa được giảm giá";
                     }

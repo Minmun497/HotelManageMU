@@ -181,7 +181,7 @@ public class RoomInspectionServlet extends HttpServlet {
             String ghiChu = (ghiChuRaw == null) ? "" : ghiChuRaw.trim();
 
             RoomEquipment thietBi = (id > 0) ? roomEquipmentDao.layTheoId(id) : null;
-            if (thietBi == null || thietBi.getPhongId() != booking.getPhongId()) {
+            if (thietBi == null || !roomEquipmentDao.phongThuocDatPhong(booking.getId(), thietBi.getPhongId())) {
                 req.setAttribute("loi", "Thiết bị trong phòng không tồn tại");
                 hienTrang(req, resp, booking, prefix);
                 return;
@@ -220,7 +220,6 @@ public class RoomInspectionServlet extends HttpServlet {
             throws SQLException, ServletException, IOException {
         int id = soNguyen(req.getParameter("id"), 0);
         String soLuongRaw = req.getParameter("soLuongDenBu");
-        String donGiaRaw = req.getParameter("donGiaDenBu");
         String tinhTrangRaw = req.getParameter("tinhTrangDenBu");
         String ghiChuRaw = req.getParameter("ghiChuDenBu");
         boolean capNhatTinhTrang = "1".equals(req.getParameter("capNhatTinhTrang"));
@@ -229,25 +228,21 @@ public class RoomInspectionServlet extends HttpServlet {
         String ghiChu = (ghiChuRaw == null) ? "" : ghiChuRaw.trim();
 
         RoomEquipment thietBi = (id > 0) ? roomEquipmentDao.layTheoId(id) : null;
-        if (thietBi == null || thietBi.getPhongId() != booking.getPhongId()) {
+        if (thietBi == null || !roomEquipmentDao.phongThuocDatPhong(booking.getId(), thietBi.getPhongId())) {
             req.setAttribute("loi", "Thiết bị trong phòng không tồn tại");
             hienTrang(req, resp, booking, prefix);
             return;
         }
 
         int soLuong = soNguyen(soLuongRaw, 0);
-        // Nếu bỏ trống ô đơn giá thì tự lấy từ thiet_bi.don_gia
-        long donGia = (donGiaRaw == null || donGiaRaw.isBlank())
-                ? thietBi.getGiaDenBu()
-                : parseTien(donGiaRaw);
         String loi = null;
 
         if (!TINH_TRANG_DEN_BU.contains(tinhTrang)) {
             loi = "Loại sự cố đền bù không hợp lệ";
         } else if (soLuong <= 0 || soLuong > thietBi.getSoLuong()) {
             loi = "Số lượng đền bù phải từ 1 đến " + thietBi.getSoLuong();
-        } else if (donGia <= 0 || donGia > 10_000_000_000L) {
-            loi = "Đơn giá đền bù phải lớn hơn 0 (vui lòng nhập giá hoặc cập nhật trong danh mục thiết bị)";
+        } else if (thietBi.getGiaDenBu() <= 0) {
+            loi = "Thiết bị chưa có đơn giá đền bù (giá = 0), không thể lập đền bù";
         } else if (ghiChu.length() > 255) {
             loi = "Ghi chú đền bù tối đa 255 ký tự";
         }
@@ -255,10 +250,9 @@ public class RoomInspectionServlet extends HttpServlet {
         if (loi == null) {
             Compensation d = new Compensation();
             d.setDatPhongId(booking.getId());
-            d.setPhongId(booking.getPhongId());
+            d.setPhongId(thietBi.getPhongId());
             d.setThietBiId(thietBi.getThietBiId());
             d.setSoLuong(soLuong);
-            d.setDonGia(donGia);
 
             // Bảng phong_thiet_bi chỉ có ENUM('TOT','HONG','DANG_SUA') nên MAT quy về HONG
             String tinhTrangPhongMoi = null;
@@ -283,7 +277,6 @@ public class RoomInspectionServlet extends HttpServlet {
             req.setAttribute("moModalDenBu", true);
             req.setAttribute("loiDenBuId", id);
             req.setAttribute("soLuongDenBuNhap", soLuongRaw);
-            req.setAttribute("donGiaDenBuNhap", donGiaRaw);
             req.setAttribute("tinhTrangDenBuNhap", tinhTrang);
             req.setAttribute("ghiChuDenBuNhap", ghiChuRaw);
             hienTrang(req, resp, booking, prefix);
@@ -291,7 +284,8 @@ public class RoomInspectionServlet extends HttpServlet {
         }
 
         req.getSession().setAttribute("flashOk",
-                "Đã lập biên bản đền bù cho \"" + thietBi.getTenThietBi() + "\" (SL: " + soLuong + ").");
+                "Đã lập biên bản đền bù cho \"" + thietBi.getTenThietBi()
+                        + "\" (Phòng " + thietBi.getSoPhong() + ", SL: " + soLuong + ").");
         resp.sendRedirect(redirectUrl);
     }
 
@@ -361,7 +355,7 @@ public class RoomInspectionServlet extends HttpServlet {
         req.setAttribute("hoadonUrl", daTraPhong
                 ? (prefix + "/hoadon?datPhongId=" + booking.getId())
                 : (prefix + "/hoadon"));
-        req.setAttribute("dsThietBiPhong", roomEquipmentDao.layTheoPhong(booking.getPhongId()));
+        req.setAttribute("dsThietBiPhong", roomEquipmentDao.layTheoDatPhong(booking.getId()));
         req.setAttribute("dsDenBu", dsDenBu);
         req.setAttribute("tongDenBu", tongDenBu);
         req.getRequestDispatcher("/WEB-INF/views/quanly/kiemke.jsp").forward(req, resp);
@@ -375,17 +369,6 @@ public class RoomInspectionServlet extends HttpServlet {
             return Integer.parseInt(chuoi);
         } catch (NumberFormatException e) {
             return macDinh;
-        }
-    }
-
-    private long parseTien(String s) {
-        if (s == null) return -1;
-        String cleaned = s.trim().replaceAll("[.,\\s]", "");
-        if (!cleaned.matches("\\d{1,12}")) return -1;
-        try {
-            return Long.parseLong(cleaned);
-        } catch (NumberFormatException e) {
-            return -1;
         }
     }
 }

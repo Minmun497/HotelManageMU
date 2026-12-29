@@ -9,10 +9,11 @@ public class RoomEquipment {
     private String tinhTrang;   // TOT / HONG / DANG_SUA
     private String ghiChu;      // có thể null
 
-    // Lấy thêm từ bảng thiet_bi (JOIN) để hiển thị, không lưu vào phong_thiet_bi
+    // Lấy thêm từ bảng thiet_bi và phong (JOIN) để hiển thị, không lưu vào phong_thiet_bi
     private String tenThietBi;
     private String loai;
     private long giaDenBu; // lấy từ thiet_bi.don_gia
+    private String soPhong;
 
 
     public int getId() { return id; }
@@ -33,5 +34,7 @@ public class RoomEquipment {
     public void setLoai(String loai) { this.loai = loai; }
     public long getGiaDenBu() { return giaDenBu; }
     public void setGiaDenBu(long giaDenBu) { this.giaDenBu = giaDenBu; }
+    public String getSoPhong() { return soPhong; }
+    public void setSoPhong(String soPhong) { this.soPhong = soPhong; }
 
 }

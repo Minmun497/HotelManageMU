@@ -832,6 +832,73 @@
                     </c:if>
                 </div>
 
+                <!-- BẢNG ĐỀN BÙ THIẾT BỊ -->
+                <div class="panel">
+                    <div class="panel-head-row">
+                        <div class="head-title-wrap">
+                            <span class="head-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="m9 14 2 2 4-4"/>
+                                </svg>
+                            </span>
+                            <h3>Đền bù thiết bị</h3>
+                        </div>
+                        <span class="count-chip">
+                            <c:choose>
+                                <c:when test="${empty dsDenBu}">0 khoản</c:when>
+                                <c:otherwise>${dsDenBu.size()} khoản</c:otherwise>
+                            </c:choose>
+                        </span>
+                    </div>
+
+                    <c:if test="${empty dsDenBu}">
+                        <div class="empty-inline">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <span>Không có khoản đền bù thiết bị nào trong kỳ lưu trú này.</span>
+                        </div>
+                    </c:if>
+
+                    <c:if test="${not empty dsDenBu}">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Thiết bị</th>
+                                        <th class="num-col">Số lượng</th>
+                                        <th class="num-col">Đơn giá</th>
+                                        <th class="num-col">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <c:forEach var="db" items="${dsDenBu}">
+                                        <tr>
+                                            <td>
+                                                <strong><c:out value="${db.tenThietBi}"/></strong>
+                                                <c:if test="${not empty db.soPhong}">
+                                                    <span class="room-code" style="margin-left:6px;"><c:out value="${db.soPhong}"/></span>
+                                                </c:if>
+                                            </td>
+                                            <td class="num-col">${db.soLuong}</td>
+                                            <td class="num-col"><fmt:formatNumber value="${db.donGia}" pattern="#,##0"/> đ</td>
+                                            <td class="num-col price-val"><fmt:formatNumber value="${db.thanhTien}" pattern="#,##0"/> đ</td>
+                                        </tr>
+                                    </c:forEach>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3">Cộng tiền đền bù</td>
+                                        <td class="num-col"><fmt:formatNumber value="${tienDenBu}" pattern="#,##0"/> đ</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </c:if>
+                </div>
+
                 <!-- TỔNG KẾT -->
                 <div class="panel">
                     <div class="panel-head-row">
@@ -876,6 +943,10 @@
                                 <div class="summary-row">
                                     <span>Dịch vụ đã dùng</span>
                                     <strong><fmt:formatNumber value="${tienDichVu}" pattern="#,##0"/> đ</strong>
+                                </div>
+                                <div class="summary-row ${tienDenBu > 0 ? 'is-deduct' : ''}">
+                                    <span>Đền bù thiết bị</span>
+                                    <strong><fmt:formatNumber value="${tienDenBu}" pattern="#,##0"/> đ</strong>
                                 </div>
                                 <div class="summary-row is-subtotal">
                                     <span>Tổng cộng</span>
