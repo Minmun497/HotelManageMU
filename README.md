@@ -27,8 +27,8 @@ Luồng xử lý: Servlet → DAO → MySQL.
 | Khách hàng | tự đăng ký tại `/register` | |
 
 ## Chức năng
-- **Quản lý:** toàn bộ chức năng của lễ tân, thêm loại phòng, phòng, dịch vụ, thiết bị, nhân viên, dashboard và báo cáo doanh thu.
-- **Lễ tân:** khách hàng, đặt phòng, nhận/trả phòng, gia hạn và chuyển phòng, phòng họp theo giờ, dịch vụ, hóa đơn, thanh toán, in hóa đơn, sơ đồ phòng, kiểm kê sau trả phòng.
+- **Quản lý:** toàn bộ chức năng của lễ tân, thêm quản lý loại phòng, phòng, danh mục dịch vụ, thiết bị và giá đền bù, nhân viên, dashboard và báo cáo doanh thu.
+- **Lễ tân:** khách hàng, đặt phòng, nhận/trả phòng, gia hạn và chuyển phòng, phòng họp theo giờ, xem danh mục và gọi dịch vụ, hóa đơn, thanh toán, in hóa đơn, sơ đồ phòng, kiểm kê thiết bị và ghi đền bù.
 - **Khách hàng:** đăng ký, xem phòng trống, gửi yêu cầu đặt phòng, xem và hủy đơn chờ xác nhận, xem hóa đơn, sửa hồ sơ.
 
 ## Quy tắc nghiệp vụ chính
@@ -36,9 +36,18 @@ Luồng xử lý: Servlet → DAO → MySQL.
 - Phòng họp: 07:00-22:00, tính theo block 30 phút, tối thiểu 60 phút.
 - Doanh thu = tiền phòng + dịch vụ − giảm giá (không trừ cọc), chỉ tính hóa đơn đã thanh toán, theo ngày tạo hóa đơn.
 
+- Chỉ nhận phòng được trong khoảng ngày đặt (phòng họp: đúng ngày họp).
+- Tiền dịch vụ tính theo giá tại lúc gọi, đổi giá sau không ảnh hưởng đơn cũ.
+
+## Đền bù thiết bị
+- Quản lý đặt giá đền bù cho từng thiết bị. Quản lý và lễ tân ghi thiết bị khách làm hỏng ở trang kiểm kê, khi khách đang ở hoặc đã trả mà chưa thanh toán; giá không sửa được lúc ghi.
+- Hóa đơn có mục đền bù riêng. Tiền đền không tính vào doanh thu, và giảm giá không áp lên tiền đền.
+
 ## Giới hạn đã biết
 - Không có unit test.
-- Kiểm kê thiết bị không tính phí đền bù.
+- Gọi dịch vụ mới hỗ trợ loại dịch vụ phòng.
+- Xóa biên bản đền bù đưa thiết bị về tình trạng tốt, kể cả khi đã hỏng từ trước.
+- Đặt phòng trong ngày, dù muộn, vẫn tính đủ 1 đêm.
 - Kiểm kê của đơn đã trả từ trước vẫn sửa được thiết bị của phòng đang có khách khác.
 - Tài khoản bị khóa khi đang đăng nhập vẫn dùng được đến hết phiên.
 - Phòng có khách quá hạn chưa trả vẫn có thể được đặt, lễ tân cần gia hạn hoặc trả phòng trước.
